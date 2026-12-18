@@ -1,0 +1,15 @@
+{
+  "name": "muse-chat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Web chat tạo video bằng CLI muse tự viết (điều khiển muse.ai qua Chrome)",
+  "bin": { "muse": "cli/muse.mjs" },
+  "scripts": {
+    "start": "node server.mjs",
+    "muse": "node cli/muse.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.57.0"
+  }
+}
