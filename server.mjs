@@ -215,7 +215,7 @@ function guiTep(req, res, tep, loai) {
     res.writeHead(206, { "content-type": loai, "content-range": `bytes ${dau}-${cuoi}/${kt}`, "accept-ranges": "bytes", "content-length": cuoi - dau + 1 });
     return fs.createReadStream(tep, { start: dau, end: cuoi }).pipe(res);
   }
-  res.writeHead(200, { "content-type": loai, "content-length": kt, "accept-ranges": "bytes" });
+  res.writeHead(200, { "content-type": loai, "content-length": kt, "accept-ranges": "bytes", ...(/html/.test(loai) ? { "cache-control": "no-cache" } : {}) });
   fs.createReadStream(tep).pipe(res);
 }
 const tenAnToan = (s) => /^[\w.-]+$/.test(s) && !s.includes("..");
