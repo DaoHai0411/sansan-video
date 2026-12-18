@@ -29,6 +29,29 @@
   .nut.chinh { background: var(--nhan); border-color: var(--nhan); color: #fff; }
   .nut.chinh:hover:not(:disabled) { background: var(--nhan2); }
 
+  .hsNut { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px 0 12px; border-radius: 9px; background: var(--mat2);
+    border: 1px solid var(--vien); font-size: 13px; max-width: 240px; }
+  .hsNut:hover { border-color: var(--nhan); }
+  .hsNut b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hsNut svg { width: 14px; height: 14px; color: var(--mo); flex: none; }
+  .bang { position: fixed; top: 56px; right: 16px; width: 340px; max-height: calc(100vh - 80px); overflow-y: auto; background: var(--mat);
+    border: 1px solid var(--vien); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.5); padding: 8px; z-index: 20; }
+  .bang[hidden] { display: none; }
+  .hs { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; min-height: 45px; }
+  .hs:hover { background: var(--mat2); }
+  .hs.chon { background: rgba(124,108,255,.12); }
+  .hs .ten { flex: 1; min-width: 0; cursor: pointer; }
+  .hs .ten b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hs .ten span { font-size: 12px; color: var(--mo); }
+  .hs .nho { height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--vien); background: var(--mat2); font-size: 12px; white-space: nowrap; }
+  .hs .nho:hover:not(:disabled) { border-color: var(--nhan); }
+  .hs .xoa { width: 28px; height: 28px; border-radius: 8px; color: var(--mo); display: grid; place-items: center; }
+  .hs .xoa:hover { color: var(--do); background: var(--mat2); }
+  .them { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--vien); margin-top: 6px; }
+  .them input { flex: 1; min-width: 0; height: 32px; background: var(--mat2); border: 1px solid var(--vien); border-radius: 9px; color: var(--chu); padding: 0 10px; font: inherit; font-size: 13px; }
+  .them input:focus { outline: none; border-color: var(--nhan); }
+  .cham.vang { background: var(--vang); }
+
   main { flex: 1; overflow-y: auto; padding: 20px 16px 8px; }
   .cot { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
   .trong { color: var(--mo); text-align: center; margin-top: 18vh; font-size: 15px; }
@@ -81,7 +104,8 @@
 
   @media not (min-width: 640px) {
     header { padding: 8px 12px; }
-    .tt span.chu { display: none; }
+    .hsNut { max-width: 150px; }
+    .bang { left: 8px; right: 8px; width: auto; top: 52px; }
     main { padding: 14px 10px 6px; }
     .tin { max-width: 94%; }
     footer { padding: 8px 10px; }
@@ -93,10 +117,16 @@
 <header>
   <div class="logo"><i></i>Muse Chat</div>
   <div class="tt">
-    <span class="cham" id="cham"></span><span class="chu" id="ttChu">Đang kiểm muse.ai…</span>
-    <button class="nut" id="nutDangNhap" hidden>Đăng nhập Muse</button>
+    <button class="hsNut" id="hsNut" title="Hồ sơ Muse">
+      <span class="cham" id="cham"></span><b id="hsTen">Muse</b>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
   </div>
 </header>
+<div class="bang" id="bang" hidden>
+  <div id="dsHs"></div>
+  <form class="them" id="formThem"><input id="tenMoi" maxlength="40" placeholder="Tên hồ sơ mới"><button class="nut" type="submit">Thêm</button></form>
+</div>
 
 <main id="khung"><div class="cot" id="cot"></div></main>
 
@@ -174,7 +204,8 @@ function veMay(m) {
       <textarea class="prompt" data-prompt="${m.id}" style="margin-top:10px">${esc(m.prompt)}</textarea>
       <div class="hang"><button class="nut ${daGui ? "" : "chinh"}" data-tao="${m.id}">Tạo lại</button></div>`;
   } else if (t === "huy") than = `<span class="phu" style="margin:0">Đã huỷ</span>`;
-  return `<div class="tin may" id="t-${m.id}"><div class="bong">${than}</div></div>`;
+  const nhanHs = m.hoSo && ["cho", "dang-tao", "xong", "loi"].includes(t) ? `<div class="phu"><span>${esc(tenHs(m.hoSo) || "hồ sơ đã xoá")}</span></div>` : "";
+  return `<div class="tin may" id="t-${m.id}"><div class="bong">${than}</div>${nhanHs}</div>`;
 }
 const ve = (m) => (m.vai === "nguoi" ? veNguoi(m) : veMay(m));
 
@@ -204,19 +235,50 @@ setInterval(() => {
   }
 }, 1000);
 
-// ─── Trạng thái Muse ─────────────────────────────────────────────────────
-let dangDangNhap = false;
-function veMuse(tt) {
-  const cham = $("#cham"), chu = $("#ttChu"), nut = $("#nutDangNhap");
-  cham.className = "cham";
-  if (dangDangNhap) { chu.textContent = "Đăng nhập trong cửa sổ Chrome vừa mở…"; nut.hidden = true; return; }
-  if (!tt) { chu.textContent = "Đang kiểm muse.ai…"; nut.hidden = true; return; }
-  if (tt.dang_nhap) { cham.classList.add("ok"); chu.textContent = "Đã kết nối Muse"; nut.hidden = true; }
-  else { cham.classList.add("khong"); chu.textContent = tt.loi || "Chưa đăng nhập Muse"; nut.hidden = false; }
+// ─── Hồ sơ Muse ──────────────────────────────────────────────────────────
+let hs = { ds: [], dangDung: null, dangDangNhap: null };
+const tenHs = (id) => hs.ds.find((h) => h.id === id)?.ten || "";
+function moTaTt(h) {
+  if (hs.dangDangNhap === h.id) return ["vang", "Đang đăng nhập trong cửa sổ Chrome…"];
+  const t = h.tt;
+  if (!t) return ["", "Chưa kiểm"];
+  if (t.het_han_muc) return ["vang", "Hết hạn mức"];
+  if (t.dang_nhap) return ["ok", "Đã đăng nhập"];
+  return ["khong", t.loi || "Chưa đăng nhập"];
 }
-let ttMuse = null;
-$("#nutDangNhap").onclick = async () => {
-  try { await api("/api/dang-nhap", {}); dangDangNhap = true; veMuse(ttMuse); } catch (e) { alert(e.message); }
+function veHs() {
+  const cur = hs.ds.find((h) => h.id === hs.dangDung);
+  $("#hsTen").textContent = cur ? cur.ten : "Muse";
+  $("#cham").className = "cham " + (cur ? moTaTt(cur)[0] : "");
+  $("#dsHs").innerHTML = hs.ds.map((h) => {
+    const [mau, chu] = moTaTt(h);
+    const dangMo = hs.dangDangNhap === h.id;
+    return `<div class="hs ${h.id === hs.dangDung ? "chon" : ""}">
+      <span class="cham ${mau}"></span>
+      <div class="ten" data-chon="${h.id}" title="Dùng hồ sơ này"><b>${esc(h.ten)}</b><span>${esc(chu)}</span></div>
+      <button class="nho" data-dn="${h.id}" ${hs.dangDangNhap ? "disabled" : ""}>${dangMo ? "Đang mở…" : h.tt?.dang_nhap ? "Đăng nhập lại" : "Đăng nhập"}</button>
+      ${hs.ds.length > 1 ? `<button class="xoa" data-xoa="${h.id}" title="Xoá hồ sơ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg></button>` : ""}
+    </div>`;
+  }).join("");
+}
+$("#hsNut").onclick = (e) => { e.stopPropagation(); $("#bang").hidden = !$("#bang").hidden; };
+document.addEventListener("click", (e) => { if (!$("#bang").hidden && !e.target.closest("#bang") && !e.target.closest("#hsNut")) $("#bang").hidden = true; });
+$("#dsHs").addEventListener("click", async (e) => {
+  const chon = e.target.closest("[data-chon]"), dn = e.target.closest("[data-dn]"), xoa = e.target.closest("[data-xoa]");
+  try {
+    if (chon) await api(`/api/ho-so/${chon.dataset.chon}/chon`, {});
+    if (dn) await api(`/api/ho-so/${dn.dataset.dn}/dang-nhap`, {});
+    if (xoa && confirm(`Xoá hồ sơ "${tenHs(xoa.dataset.xoa)}"? Đăng nhập Muse của hồ sơ này sẽ mất.`)) await api(`/api/ho-so/${xoa.dataset.xoa}/xoa`, {});
+  } catch (err) { alert(err.message); }
+});
+$("#dsHs").addEventListener("dblclick", async (e) => {
+  const t = e.target.closest("[data-chon]"); if (!t) return;
+  const ten = prompt("Tên hồ sơ", tenHs(t.dataset.chon));
+  if (ten && ten.trim()) api(`/api/ho-so/${t.dataset.chon}/doi-ten`, { ten }).catch((err) => alert(err.message));
+});
+$("#formThem").onsubmit = async (e) => {
+  e.preventDefault();
+  try { await api("/api/ho-so", { ten: $("#tenMoi").value }); $("#tenMoi").value = ""; } catch (err) { alert(err.message); }
 };
 
 // ─── Soạn tin ────────────────────────────────────────────────────────────
@@ -274,12 +336,12 @@ cot.addEventListener("click", async (e) => {
 // ─── Nạp + sự kiện ───────────────────────────────────────────────────────
 (async () => {
   const d = await api("/api/lich-su");
-  tinNhan = d.chat || []; dangDangNhap = !!d.dangDangNhap; ttMuse = d.muse; veTatCa(); veMuse(ttMuse);
+  tinNhan = d.chat || []; hs = d.hoSo || hs; veHs(); veTatCa();
   const es = new EventSource("/api/su-kien");
   es.addEventListener("tin", (e) => capNhatTin(JSON.parse(e.data)));
-  es.addEventListener("muse", (e) => { ttMuse = JSON.parse(e.data); veMuse(ttMuse); });
-  es.addEventListener("dang-nhap", (e) => { dangDangNhap = JSON.parse(e.data).dangDangNhap; veMuse(ttMuse); });
-  if (!ttMuse) { ttMuse = await api("/api/trang-thai").catch(() => null); veMuse(ttMuse); }
+  es.addEventListener("ho-so", (e) => { hs = JSON.parse(e.data); veHs(); });
+  const cur = hs.ds.find((h) => h.id === hs.dangDung);
+  if (cur && !cur.tt) { hs = await api("/api/trang-thai").catch(() => hs); veHs(); }
   nhap.focus();
 })();
 </script>

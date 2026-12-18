@@ -16,7 +16,9 @@ import { fileURLToPath } from "node:url";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = process.env.MUSE_DATA_DIR || path.join(GOC, "data");
-const HO_SO = path.join(DATA, "trinh-duyet");
+// Mỗi hồ sơ = một thư mục Chrome riêng = một tài khoản muse.ai. "mac-dinh" giữ thư mục cũ data/trinh-duyet.
+let HO_SO = path.join(DATA, "trinh-duyet");
+const thuMucHoSo = (id) => (id === "mac-dinh" ? path.join(DATA, "trinh-duyet") : path.join(DATA, "ho-so", id));
 const KHOA = path.join(DATA, "muse.lock");
 const MUSE_URL = "https://muse.ai/";
 
@@ -46,7 +48,7 @@ function docDoiSo(argv) {
     const a = argv[i];
     if (a === "--json" || a === "--hien") co[a.slice(2)] = true;
     else if (a === "--anh") co.anh.push(argv[++i]);
-    else if (["--khung", "--giay", "--ra", "--het-gio"].includes(a)) co[a.slice(2).replace("-", "_")] = argv[++i];
+    else if (["--khung", "--giay", "--ra", "--het-gio", "--ho-so"].includes(a)) co[a.slice(2).replace("-", "_")] = argv[++i];
     else if (a.startsWith("--")) throw new LoiMuse(MA.sai, "sai-lenh", `Không hiểu cờ ${a}`);
     else vitri.push(a);
   }
@@ -134,7 +136,15 @@ async function lenhDangNhap() {
   }
 }
 
-async function lenhTrangThai(co) {
+async function lenhTrangThai(co, lan = 1) {
+  try { return await kiemTrangThai(co); }
+  catch (e) {   // Chrome hồ sơ mới đôi khi tự đóng lần chạy đầu → thử lại một lần
+    if (lan < 2 && /has been closed|Target closed/i.test(String(e.message))) return lenhTrangThai(co, lan + 1);
+    throw e;
+  }
+}
+
+async function kiemTrangThai(co) {
   const ctx = await moChrome(co.hien);
   try {
     const page = ctx.pages()[0] || await ctx.newPage();
@@ -271,15 +281,19 @@ async function lenhVideo(vitri, co) {
 
 // ─── Chạy ─────────────────────────────────────────────────────────────────
 const HUONG_DAN = `muse — tạo video trên muse.ai
-  muse dang-nhap
-  muse trang-thai [--json]
-  muse video "<mô tả>" [--anh a.png]... [--khung 9:16|16:9|1:1] [--giay 10] [--ra THƯ_MỤC] [--hien] [--json]`;
+  muse dang-nhap [--ho-so muse-2]
+  muse trang-thai [--ho-so muse-2] [--json]
+  muse video "<mô tả>" [--anh a.png]... [--khung 9:16|16:9|1:1] [--giay 10] [--ra THƯ_MỤC] [--ho-so muse-2] [--hien] [--json]`;
 
 async function main() {
   let json = process.argv.includes("--json");
   try {
     const { lenh, vitri, co } = docDoiSo(process.argv.slice(2));
     json = !!co.json;
+    if (co.ho_so !== undefined) {
+      if (!/^[a-z0-9-]{1,40}$/.test(co.ho_so)) throw new LoiMuse(MA.sai, "sai-lenh", "--ho-so chỉ gồm chữ thường không dấu, số, gạch nối");
+      HO_SO = thuMucHoSo(co.ho_so);
+    }
     if (!lenh || lenh === "--help" || lenh === "help") { console.log(HUONG_DAN); return 0; }
     if (!["dang-nhap", "trang-thai", "video"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Không có lệnh ${lenh}`, HUONG_DAN);
     giuKhoa();
