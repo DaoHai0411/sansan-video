@@ -238,6 +238,27 @@
   .tron.gui:hover:not(:disabled) svg { animation: bay .6s ease-in-out infinite; }
   @keyframes bay { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
 
+  /* Con bot: quả cầu có mắt chớp, nhìn theo chuột, bong bóng chào */
+  .bot { position: relative; cursor: pointer; }
+  .bot .mat { position: absolute; left: 50%; top: 44%; display: flex; gap: 7px; transform: translate(calc(-50% + var(--mx, 0px)), calc(-50% + var(--my, 0px)));
+    transition: transform .15s ease-out; }
+  .bot .mat em { width: 5px; height: 8px; border-radius: 3px; background: #1b1440; animation: chop 4.5s infinite; transform-origin: center; }
+  @keyframes chop { 0%, 44%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.1); } }
+  .bot .ma { position: absolute; left: 50%; top: 66%; width: 16px; height: 16px; transform: translate(calc(-50% + var(--mx, 0px)), calc(-50% + var(--my, 0px)));
+    pointer-events: none; }
+  .bot .ma::before, .bot .ma::after { content: ""; position: absolute; top: 2px; width: 5px; height: 3px; border-radius: 50%; background: rgba(255,120,190,.55); }
+  .bot .ma::before { left: -8px; } .bot .ma::after { right: -8px; }
+  .bot.vay { animation: vay .9s ease-in-out; }
+  @keyframes vay { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg) scale(1.08); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); } }
+  .bot.vay .mat em { animation: cuoi .9s ease-in-out; }
+  @keyframes cuoi { 10%, 80% { height: 4px; border-radius: 4px 4px 1px 1px; } }
+  .chao { position: fixed; left: 84px; top: 18px; z-index: 30; max-width: 260px; padding: 10px 14px; border-radius: 18px 18px 18px 6px; background: #fff; color: #111;
+    font-size: 14px; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,.45); transform-origin: left top; animation: chaoVao .45s cubic-bezier(.34,1.56,.64,1); cursor: pointer; }
+  .chao[hidden] { display: none; }
+  .chao.ra { animation: chaoRa .25s ease-in forwards; }
+  @keyframes chaoVao { from { opacity: 0; transform: scale(.5) translateX(-10px); } }
+  @keyframes chaoRa { to { opacity: 0; transform: scale(.8) translateX(-6px); } }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   @media not (min-width: 640px) {
@@ -272,13 +293,14 @@
 <body>
 <aside class="menu" id="menu">
   <div class="dau">
-    <div class="logo"><i></i><b>Muse Chat</b></div>
+    <div class="logo"><i class="bot" id="bot" title="Chào anh!"><span class="mat"><em></em><em></em></span><span class="ma"></span></i><b>Muse Chat</b></div>
     <button class="thuGon" id="thuGon" title="Thu gọn menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
   </div>
   <a class="muc" href="#studio" data-trang="studio" title="Studio AI"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Studio AI</span></a>
   <a class="muc" href="#mini-app" data-trang="mini-app" title="Mini App"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span>Mini App</span></a>
   <a class="muc" href="#tao-app" data-trang="tao-app" title="Tạo app AI"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></span><span>Tạo app AI</span></a>
 </aside>
+<div class="chao" id="chao" hidden></div>
 <div class="phu-menu" id="phuMenu"></div>
 <div class="vung">
 <header>
@@ -351,6 +373,31 @@ document.querySelector("#thuGon").onclick = () => {
 document.querySelectorAll(".muc").forEach((el) => el.addEventListener("click", () => {
   el.classList.remove("nhay"); void el.offsetWidth; el.classList.add("nhay");
 }));
+// ─── Con bot chào ─────────────────────────────────────────────────────────────
+const bot = document.querySelector("#bot"), chao = document.querySelector("#chao");
+function cauChao() {
+  const g = Number(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh", hour: "numeric", hour12: false })) % 24;
+  const buoi = g < 11 ? "Chào buổi sáng anh! ☀️" : g < 14 ? "Trưa rồi, anh ăn cơm chưa? 🍚" : g < 18 ? "Chào buổi chiều anh! 🌤️" : g < 23 ? "Chào buổi tối anh! 🌙" : "Khuya rồi, anh nhớ nghỉ sớm nha 😴";
+  return [buoi, "Xin chào! Em là Muse, hôm nay mình làm video gì đây? 🎬", "Tả cảnh anh muốn, em lo phần còn lại ✨",
+    "Đính kèm ảnh nhân vật là em giữ đúng mặt luôn đó 📸", "Bấm vào em hoài là em chóng mặt á 😵‍💫"];
+}
+let soCau = 0, henChao;
+function noiChao(cau) {
+  clearTimeout(henChao);
+  chao.classList.remove("ra"); chao.hidden = true; void chao.offsetWidth;
+  chao.textContent = cau; chao.hidden = false;
+  bot.classList.remove("vay"); void bot.offsetWidth; bot.classList.add("vay");
+  henChao = setTimeout(() => { chao.classList.add("ra"); setTimeout(() => { chao.hidden = true; chao.classList.remove("ra"); }, 260); }, 5000);
+}
+bot.onclick = (e) => { e.stopPropagation(); const ds = cauChao(); noiChao(ds[soCau++ % ds.length]); };
+chao.onclick = () => { clearTimeout(henChao); chao.hidden = true; };
+setTimeout(() => { if (!matchMedia("(max-width: 639px)").matches) { noiChao(cauChao()[0]); soCau = 1; } }, 700);
+addEventListener("mousemove", (e) => {     // mắt nhìn theo chuột
+  const r = bot.getBoundingClientRect();
+  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
+  bot.style.setProperty("--mx", (dx / d * Math.min(4, d / 40)).toFixed(1) + "px");
+  bot.style.setProperty("--my", (dy / d * Math.min(3, d / 40)).toFixed(1) + "px");
+});
 document.querySelector("#moMenu").onclick = () => document.body.classList.add("moMenuDt");
 document.querySelector("#phuMenu").onclick = () => document.body.classList.remove("moMenuDt");
 const cot = $("#cot"), khung = $("#khung"), nhap = $("#nhap");
