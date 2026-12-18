@@ -32,7 +32,9 @@ const O_NHAP = [
 const DANG_XUAT = ["input[type='password']", "a[href*='auth.muse.ai']", "input[placeholder*='email' i]"];
 const MAU_HAN_MUC = [/usage limit/i, /weekly limit/i, /limit reached/i, /reached your limit/i, /out of credits/i,
   /upgrade to continue/i, /hết hạn mức/i, /hết lượt/i, /đã đạt giới hạn/i];
-const MAU_DANG_TAO = [/creating video/i, /creating clip/i, /generating/i, /đang tạo/i, /processing/i];
+// Muse từ chối / chặn vùng: báo ngay, không chờ. (Đo 18/12: "tính năng hiện không khả dụng cho tài khoản ở quốc gia/khu vực của anh")
+const MAU_KHU_VUC = [/quốc gia\s*\/?\s*khu vực/i, /không khả dụng/i, /not available (in|for) (your )?(country|region)/i, /isn'?t available in your/i];
+const MAU_TU_CHOI = [/chưa tạo được/i, /không thể tạo/i, /không tạo được/i, /can'?t create/i, /cannot create/i, /unable to (create|generate)/i];
 
 const MA = { ok: 0, sai: 2, chuaDangNhap: 3, ban: 11, hetGioDangNhap: 12, chrome: 24, traLoiChu: 42, giaoDien: 43, hetGio: 44 };
 
@@ -81,6 +83,8 @@ async function moChrome(hien) {
       headless: !hien,
       viewport: { width: 1280, height: 900 },
       acceptDownloads: true,
+      chromiumSandbox: true,                                   // bỏ cảnh báo --no-sandbox
+      ignoreDefaultArgs: ["--disable-extensions", "--enable-automation"],  // cho cài tiện ích (VPN) vào hồ sơ
       args: ["--disable-blink-features=AutomationControlled"],
     });
   } catch (e) {
@@ -251,7 +255,8 @@ async function lenhVideo(vitri, co) {
     const daGuiLuc = Date.now();
     const moc = moTa.replace(/\s+/g, " ").trim().slice(-40);
 
-    // Chờ video. Muse trả lời bằng chữ mà không có dấu "đang tạo" và chữ đứng yên 25 giây → coi là câu trả lời cuối.
+    // Chờ video. Chữ trả lời có câu chặn vùng / từ chối → báo ngay. Không có video mới và chữ đứng yên 120 giây → coi là trả lời chữ.
+    // (Không dựa vào chữ "đang tạo": Muse hay nói "em đang tạo…" rồi mới báo lỗi.)
     let chuCu = "", chuDoiLuc = Date.now();
     while (true) {
       const vids = (await videoMoi(page)).filter((v) => v.src);
@@ -265,11 +270,16 @@ async function lenhVideo(vitri, co) {
           duration_seconds: Math.round(san.d * 10) / 10, elapsed_seconds: Math.round((Date.now() - batDau) / 1000) };
       }
       const chu = await chuSauTinNhan(page, moc);
-      if (MAU_HAN_MUC.some((m) => m.test(chu))) throw new LoiMuse(MA.traLoiChu, "het-han-muc", "Muse báo hết hạn mức", chu.slice(0, 400));
+      const tra = chu.replace(/^[\s\S]*?Aspect ratio[^\n]*\n?/, "").trim();   // bỏ phần đuôi tin nhắn của mình
+      if (MAU_HAN_MUC.some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "het-han-muc", "Muse báo hết hạn mức", tra.slice(0, 400));
+      if (MAU_KHU_VUC.some((m) => m.test(tra)))
+        throw new LoiMuse(MA.traLoiChu, "khu-vuc", "Muse chặn tạo video ở khu vực này — cần bật VPN",
+          `Bật VPN (cả máy, hoặc tiện ích VPN cài trong cửa sổ Chrome của hồ sơ này) rồi bấm Tạo lại.\nMuse trả lời: ${tra.slice(0, 400)}`);
+      if (MAU_TU_CHOI.some((m) => m.test(tra)) && Date.now() - chuDoiLuc > 8000)
+        throw new LoiMuse(MA.traLoiChu, "tu-choi", "Muse không tạo video", tra.slice(0, 500));
       if (chu !== chuCu) { chuCu = chu; chuDoiLuc = Date.now(); }
-      const dangTao = MAU_DANG_TAO.some((m) => m.test(chu)) || vids.length > 0;
-      if (!dangTao && chu.length > 20 && Date.now() - chuDoiLuc > 25_000)
-        throw new LoiMuse(MA.traLoiChu, "tra-loi-chu", "Muse trả lời bằng chữ, không tạo video", chu.slice(0, 600));
+      if (!vids.length && tra.length > 20 && Date.now() - chuDoiLuc > 120_000)
+        throw new LoiMuse(MA.traLoiChu, "tra-loi-chu", "Muse trả lời bằng chữ, không tạo video", tra.slice(0, 600));
       if (Date.now() - daGuiLuc > hetGio)
         throw new LoiMuse(MA.hetGio, "het-gio", "Hết giờ chờ video — tin nhắn ĐÃ gửi", "Vào muse.ai xem, đừng gửi lại ngay kẻo tốn thêm hạn mức");
       await page.waitForTimeout(3000);
