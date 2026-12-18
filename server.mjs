@@ -338,6 +338,11 @@ const may = http.createServer(async (req, res) => {
   }
 });
 
+may.on("error", (e) => {
+  if (e.code === "EADDRINUSE") console.error(`Cổng ${CONG} đang bận: Muse Chat đã chạy ở cửa sổ khác. Tắt cửa sổ đó (Ctrl + C) rồi chạy lại.`);
+  else console.error(e);
+  process.exit(1);
+});
 may.listen(CONG, "127.0.0.1", () => {
   console.log(`[${gioVN()}] Muse Chat chạy ở http://127.0.0.1:${CONG}`);
   layTrangThai(hoSo.dangDung, true);
