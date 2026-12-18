@@ -216,6 +216,28 @@
   .vienTT b { display: block; font-size: 13px; line-height: 1.2; }
   .vienTT span { display: block; font-size: 12px; color: var(--mo); line-height: 1.2; }
   @keyframes vienVao { from { opacity: 0; transform: translate(-50%, -10px) scale(.95); } }
+  /* Biểu tượng nhảy: vào trang nảy lần lượt, rê chuột nảy, mục đang mở nhún đều */
+  .muc .bieu svg { transform-origin: 50% 100%; }
+  .muc .bieu { animation: nayVao .6s cubic-bezier(.34,1.56,.64,1) both; }
+  .muc:nth-of-type(1) .bieu { animation-delay: .05s; } .muc:nth-of-type(2) .bieu { animation-delay: .15s; } .muc:nth-of-type(3) .bieu { animation-delay: .25s; }
+  @keyframes nayVao { 0% { opacity: 0; transform: translateY(14px) scale(.6); } 60% { opacity: 1; transform: translateY(-5px) scale(1.08); } 100% { transform: none; } }
+  .muc:hover .bieu svg { animation: nay .7s cubic-bezier(.28,.84,.42,1) infinite; }
+  .muc.dang .bieu svg { animation: nhun 1.8s ease-in-out infinite; }
+  .muc.dang:hover .bieu svg { animation: nay .7s cubic-bezier(.28,.84,.42,1) infinite; }
+  @keyframes nay {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    20% { transform: translateY(0) scale(1.15, .85); }
+    45% { transform: translateY(-7px) scale(.92, 1.1); }
+    70% { transform: translateY(0) scale(1.08, .92); }
+    85% { transform: translateY(-1px) scale(.98, 1.02); } }
+  @keyframes nhun { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .muc.nhay .bieu { animation: bam .45s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes bam { 0% { transform: scale(1); } 35% { transform: scale(.82); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  .tron svg, .hsNut svg { transition: transform .2s cubic-bezier(.34,1.56,.64,1); }
+  .tron:hover:not(:disabled) svg { transform: translateY(-2px) scale(1.12); }
+  .tron.gui:hover:not(:disabled) svg { animation: bay .6s ease-in-out infinite; }
+  @keyframes bay { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   @media not (min-width: 640px) {
@@ -324,6 +346,9 @@ document.querySelector("#thuGon").onclick = () => {
   document.body.classList.toggle("gon");
   localStorage.setItem("menuGon", document.body.classList.contains("gon") ? "1" : "0");
 };
+document.querySelectorAll(".muc").forEach((el) => el.addEventListener("click", () => {
+  el.classList.remove("nhay"); void el.offsetWidth; el.classList.add("nhay");
+}));
 document.querySelector("#moMenu").onclick = () => document.body.classList.add("moMenuDt");
 document.querySelector("#phuMenu").onclick = () => document.body.classList.remove("moMenuDt");
 const cot = $("#cot"), khung = $("#khung"), nhap = $("#nhap");
