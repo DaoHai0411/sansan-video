@@ -155,6 +155,36 @@ async function lenhTrangThai(co, lan = 1) {
   }
 }
 
+// Hạn mức tuần trong Settings → Usage (đo 18/12): nút [data-testid=hatch-dock-more] mở menu, chọn "Settings", khối có
+// "Free plan" / "Weekly limit resets on Dec 25" / "25% used". Muse chỉ cho phần trăm, không cho số token.
+async function docHanMuc(page) {
+  const coKhoi = () => page.getByText(/Weekly limit|% used/i).count();
+  try {
+    if (!await coKhoi()) {
+      await page.locator("[data-testid='hatch-dock-more']").click({ timeout: 10_000 });
+      const st = page.getByText("Settings", { exact: true });
+      await st.first().waitFor({ timeout: 5000 });
+      await st.nth((await st.count()) - 1).click();
+      await page.getByText(/% used/i).first().waitFor({ timeout: 15_000 });
+    }
+    const chu = await page.evaluate(() => {
+      const el = [...document.querySelectorAll("*")].find((e) => e.childElementCount === 0 && /% used/i.test(e.textContent || ""));
+      let c = el;
+      for (let i = 0; i < 4 && c; i++) { c = c.parentElement; if (/resets|plan/i.test(c.innerText)) break; }
+      return c ? c.innerText : "";
+    });
+    const pt = chu.match(/(\d+(?:\.\d+)?)\s*%\s*used/i);
+    if (!pt) return null;
+    const ngay = chu.match(/resets\s+on\s+([A-Za-z]+\s+\d{1,2})/i)?.[1] || null;
+    const goi = chu.split("\n").map((t) => t.trim()).find((t) => /plan$/i.test(t)) || null;
+    await page.keyboard.press("Escape").catch(() => {});
+    return { da_dung: Number(pt[1]), hoi_lai: ngay, goi, luc: Date.now() };
+  } catch {
+    await page.keyboard.press("Escape").catch(() => {});
+    return null;
+  }
+}
+
 async function kiemTrangThai(co) {
   const ctx = await moChrome(co.hien);
   try {
@@ -162,7 +192,8 @@ async function kiemTrangThai(co) {
     const page = ctx.pages()[0] || await ctx.newPage();
     await moMuse(ctx, page);
     const t = await choTrang(page);
-    return { status: "ok", dang_nhap: t === "roi", trang_thai: t };
+    const han_muc = t === "roi" ? await docHanMuc(page) : null;
+    return { status: "ok", dang_nhap: t === "roi", trang_thai: t, han_muc };
   } finally {
     await ctx.close().catch(() => {});
   }
@@ -400,12 +431,17 @@ async function lenhVideo(vitri, co) {
         const buf = await taiVideo(page, san.src);
         const tep = path.join(ra, `muse-video-${crypto.randomBytes(4).toString("hex")}.mp4`);
         fs.writeFileSync(tep, buf, { flag: "wx" });
+        await page.keyboard.press("Escape").catch(() => {});      // đóng trình xem video
+        const han_muc = await docHanMuc(page);
         return { status: "ok", path: tep, bytes: buf.length, format: "mp4", width: san.w, height: san.h,
-          duration_seconds: Math.round(san.d * 10) / 10, elapsed_seconds: Math.round((Date.now() - batDau) / 1000) };
+          duration_seconds: Math.round(san.d * 10) / 10, elapsed_seconds: Math.round((Date.now() - batDau) / 1000), han_muc };
       }
       const chu = await chuSauTinNhan(page, moc);
       const tra = chu.replace(/^[\s\S]*?Aspect ratio[^\n]*\n?/, "").trim();   // bỏ phần đuôi tin nhắn của mình
-      if (MAU_HAN_MUC.some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "het-han-muc", "Muse báo hết hạn mức", tra.slice(0, 400));
+      if (MAU_HAN_MUC.some((m) => m.test(tra))) {
+        const hm = await docHanMuc(page);
+        throw Object.assign(new LoiMuse(MA.traLoiChu, "het-han-muc", "Muse báo hết hạn mức", tra.slice(0, 400)), { han_muc: hm });
+      }
       if (MAU_KHU_VUC.some((m) => m.test(tra)))
         throw new LoiMuse(MA.traLoiChu, "khu-vuc", "Muse chặn tạo video ở khu vực này — cần bật VPN",
           `Bật VPN (cả máy, hoặc tiện ích VPN cài trong cửa sổ Chrome của hồ sơ này) rồi bấm Tạo lại.\nMuse trả lời: ${tra.slice(0, 400)}`);
@@ -450,7 +486,7 @@ async function main() {
     return lenh === "trang-thai" && !kq.dang_nhap ? MA.chuaDangNhap : 0;
   } catch (e) {
     const l = e instanceof LoiMuse ? e : new LoiMuse(1, "loi-khac", String(e && e.message || e).split("\n")[0]);
-    if (json) console.log(JSON.stringify({ status: "fail", error: { type: l.loai, detail: l.message, remediation: l.goiY, exit_code: l.ma } }));
+    if (json) console.log(JSON.stringify({ status: "fail", error: { type: l.loai, detail: l.message, remediation: l.goiY, exit_code: l.ma }, ...(e && e.han_muc ? { han_muc: e.han_muc } : {}) }));
     else console.error(`Lỗi: ${l.message}${l.goiY ? `\n${l.goiY}` : ""}`);
     return l.ma;
   }

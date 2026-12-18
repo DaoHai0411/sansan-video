@@ -113,8 +113,17 @@ const thuMucHoSo = (id) => (id === "mac-dinh" ? path.join(DATA, "trinh-duyet") :
 const ttHoSo = {};                 // id → { dang_nhap, luc, loi }
 let dangDangNhap = null;           // id hồ sơ đang mở cửa sổ đăng nhập
 const timHoSo = (id) => hoSo.ds.find((h) => h.id === id);
+// Hạn mức tuần đọc từ Settings → Usage của muse.ai, lưu ra file để khởi động lại vẫn còn: id → { da_dung, hoi_lai, goi, luc }
+const TEP_HAN_MUC = path.join(DATA, "han-muc.json");
+let hanMuc = {};
+try { hanMuc = JSON.parse(fs.readFileSync(TEP_HAN_MUC, "utf8")) || {}; } catch {}
+function ghiHanMuc(id, hm) {
+  if (!hm || !Number.isFinite(hm.da_dung)) return;
+  hanMuc[id] = hm;
+  fs.writeFileSync(TEP_HAN_MUC, JSON.stringify(hanMuc, null, 1));
+}
 function goiHoSo() {
-  return { ds: hoSo.ds.map((h) => ({ ...h, tt: ttHoSo[h.id] || null })), dangDung: hoSo.dangDung, dangDangNhap };
+  return { ds: hoSo.ds.map((h) => ({ ...h, tt: ttHoSo[h.id] || null, hanMuc: hanMuc[h.id] || null })), dangDung: hoSo.dangDung, dangDangNhap };
 }
 const phatHoSo = () => phat("ho-so", goiHoSo());
 
@@ -141,7 +150,9 @@ async function chayHang() {
       m.video = path.basename(kq.path);
       m.thongTin = { giay: kq.duration_seconds, rong: kq.width, cao: kq.height, mat: kq.elapsed_seconds };
       ttHoSo[m.hoSo] = { dang_nhap: true, luc: Date.now() };
+      ghiHanMuc(m.hoSo, kq.han_muc);
     } else {
+      ghiHanMuc(m.hoSo, kq.han_muc);
       m.trangThai = "loi";
       m.loi = kq.error || { detail: "Lỗi không rõ" };
       if (kq.exit_code === 3) {
@@ -167,6 +178,7 @@ async function layTrangThai(id = hoSo.dangDung, ep = false) {
   dangKiem[id] ||= chayMuse(["trang-thai", "--ho-so", id], { hetGioMs: 90_000 }).then((kq) => {
     if (kq.exit_code === 11) return ttHoSo[id];          // CLI đang bận, giữ trạng thái cũ
     ttHoSo[id] = { dang_nhap: !!kq.dang_nhap, luc: Date.now(), loi: kq.status === "fail" ? kq.error?.detail : undefined };
+    ghiHanMuc(id, kq.han_muc);
     phatHoSo();
     return ttHoSo[id];
   }).finally(() => { delete dangKiem[id]; });
@@ -242,11 +254,16 @@ const may = http.createServer(async (req, res) => {
       hoSo.ds.push(h); luuHoSo(); phatHoSo();
       return guiJson(res, 200, { ok: true, hoSo: h });
     }
-    const mHs = /^\/api\/ho-so\/([a-z0-9-]+)\/(chon|doi-ten|xoa|dang-nhap|mo)$/.exec(p);
+    const mHs = /^\/api\/ho-so\/([a-z0-9-]+)\/(chon|doi-ten|xoa|dang-nhap|mo|han-muc)$/.exec(p);
     if (req.method === "POST" && mHs) {
       const [, id, viec] = mHs;
       const h = timHoSo(id);
       if (!h) return guiJson(res, 404, { loi: "Không có hồ sơ này" });
+      if (viec === "han-muc") {           // bấm làm mới % hạn mức
+        if (dangChay || dangDangNhap) return guiJson(res, 409, { loi: "Đang bận, đọc hạn mức sau khi xong" });
+        await layTrangThai(id, true);
+        return guiJson(res, 200, goiHoSo());
+      }
       if (viec === "chon") {
         hoSo.dangDung = id; luuHoSo(); phatHoSo();
         guiJson(res, 200, { ok: true });
@@ -268,7 +285,7 @@ const may = http.createServer(async (req, res) => {
         catch (e) { return guiJson(res, 409, { loi: `Không xoá được (${e.code}) — đóng cửa sổ Chrome của hồ sơ này rồi thử lại` }); }
         hoSo.ds = hoSo.ds.filter((x) => x.id !== id);
         if (hoSo.dangDung === id) hoSo.dangDung = hoSo.ds[0].id;
-        delete ttHoSo[id]; luuHoSo(); phatHoSo();
+        delete ttHoSo[id]; delete hanMuc[id]; fs.writeFileSync(TEP_HAN_MUC, JSON.stringify(hanMuc, null, 1)); luuHoSo(); phatHoSo();
         return guiJson(res, 200, { ok: true });
       }
       // dang-nhap / mo (mở Chrome của hồ sơ để cài VPN…)
