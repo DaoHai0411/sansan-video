@@ -7,7 +7,8 @@
 //
 // Hồ sơ Chrome riêng ở data/trinh-duyet (cookie muse.ai nằm đây, coi như mật khẩu). Mỗi lần chỉ một lệnh chạy (khoá).
 // Mã thoát: 0 xong · 2 sai lệnh · 3 chưa đăng nhập · 11 đang bận · 12 hết giờ đăng nhập · 24 không mở được Chrome ·
-//           42 Muse trả lời bằng chữ / hết hạn mức · 43 không thấy ô nhập / gửi không được · 44 hết giờ chờ video (có thể đã gửi).
+//           42 Muse trả lời bằng chữ / hết hạn mức · 43 không thấy ô nhập / gửi không được · 44 hết giờ chờ video (có thể đã gửi) ·
+//           45 không bật được VPN.
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";
@@ -36,7 +37,7 @@ const MAU_HAN_MUC = [/usage limit/i, /weekly limit/i, /limit reached/i, /reached
 const MAU_KHU_VUC = [/quốc gia\s*\/?\s*khu vực/i, /không khả dụng/i, /not available (in|for) (your )?(country|region)/i, /isn'?t available in your/i];
 const MAU_TU_CHOI = [/chưa tạo được/i, /không thể tạo/i, /không tạo được/i, /can'?t create/i, /cannot create/i, /unable to (create|generate)/i];
 
-const MA = { ok: 0, sai: 2, chuaDangNhap: 3, ban: 11, hetGioDangNhap: 12, chrome: 24, traLoiChu: 42, giaoDien: 43, hetGio: 44 };
+const MA = { ok: 0, sai: 2, chuaDangNhap: 3, ban: 11, hetGioDangNhap: 12, chrome: 24, traLoiChu: 42, giaoDien: 43, hetGio: 44, vpn: 45 };
 
 class LoiMuse extends Error {
   constructor(ma, loai, chiTiet, goiY = "") { super(chiTiet); this.ma = ma; this.loai = loai; this.goiY = goiY; }
@@ -127,6 +128,9 @@ async function lenhDangNhap({ cuaHang = false, giay = 290 } = {}) {
   let dong = false;
   ctx.on("close", () => { dong = true; });
   try {
+    // Đăng nhập Muse phải đang có VPN: Muse gắn khu vực vào phiên lúc đăng nhập (đo 18/12: IP Mỹ mà phiên đăng nhập
+    // từ VN vẫn bị "Video generation failed"). Không bật được VPN thì vẫn mở cửa sổ cho anh tự bật.
+    await batVpn(ctx).catch(() => {});
     const page = ctx.pages()[0] || await ctx.newPage();
     await page.goto(MUSE_URL, { waitUntil: "domcontentloaded" });
     if (cuaHang) {             // lệnh "mo": thêm tab Chrome Web Store tìm sẵn VPN
@@ -200,6 +204,43 @@ async function taiVideo(page, src) {
   return Buffer.from(b64, "base64");
 }
 
+// ─── VPN ──────────────────────────────────────────────────────────────────
+// Muse chặn tạo video ở VN. Urban VPN (tiện ích) tự ngắt mỗi lần Chrome mở lại ⇒ mỗi lượt tạo video tự bấm kết nối.
+// Đo 18/12 (Urban VPN Proxy 5.16.0): popup/index.html có button.play-button, .connection-state "Not connected" → "Connected"
+// sau ~6 giây, vị trí giữ lựa chọn cũ (United States). Popup đôi khi mở màn quảng cáo (Rate us / Invite) → bấm X góc trên.
+const URBAN_VPN = "eppiocemhmnlbhjplcgkofciiegomcon";
+
+async function batVpn(ctx) {
+  let co = ctx.serviceWorkers().some((w) => w.url().includes(URBAN_VPN));
+  for (let i = 0; i < 6 && !co; i++) {       // worker của tiện ích có thể lên chậm
+    await new Promise((r) => setTimeout(r, 500));
+    co = ctx.serviceWorkers().some((w) => w.url().includes(URBAN_VPN));
+  }
+  if (!co) return { vpn: "khong-co" };
+  const p = await ctx.newPage();
+  try {
+    await p.goto(`chrome-extension://${URBAN_VPN}/popup/index.html`, { waitUntil: "domcontentloaded" });
+    const trangThai = () => p.locator(".connection-state").first().innerText().then((t) => t.trim()).catch(() => "");
+    const nut = p.locator("button.play-button").first();
+    for (let i = 0; i < 8 && !(await nut.isVisible().catch(() => false)); i++) {
+      await p.waitForTimeout(1000);
+      if (await p.locator("text=/rate us|invite your friends|enjoy using/i").count()) await p.mouse.click(270, 24);
+    }
+    if (/^connected/i.test(await trangThai())) return { vpn: "da-bat" };
+    if (!await nut.isVisible().catch(() => false))
+      throw new LoiMuse(MA.vpn, "vpn", "Không thấy nút kết nối của Urban VPN", "Bấm Mở Chrome, mở Urban VPN xem có bật được không");
+    await nut.click();
+    const het = Date.now() + 40_000;
+    while (Date.now() < het) {
+      if (/^connected/i.test(await trangThai())) return { vpn: "da-bat" };
+      await p.waitForTimeout(1000);
+    }
+    throw new LoiMuse(MA.vpn, "vpn", "Urban VPN không kết nối được sau 40 giây", "Bấm Mở Chrome, mở Urban VPN đổi vị trí (United States) rồi thử lại");
+  } finally {
+    await p.close().catch(() => {});
+  }
+}
+
 async function lenhVideo(vitri, co) {
   const moTa = vitri.join(" ").trim();
   if (!moTa) throw new LoiMuse(MA.sai, "sai-lenh", "Thiếu mô tả video", 'muse video "mô tả cảnh"');
@@ -219,6 +260,7 @@ async function lenhVideo(vitri, co) {
 
   const ctx = await moChrome(co.hien);
   try {
+    await batVpn(ctx);
     const page = ctx.pages()[0] || await ctx.newPage();
     await page.goto(MUSE_URL, { waitUntil: "domcontentloaded", timeout: 45_000 });
     const t = await choTrang(page);
