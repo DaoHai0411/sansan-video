@@ -120,24 +120,23 @@ async function choTrang(page, giay = 25) {
 }
 
 // ─── Lệnh ─────────────────────────────────────────────────────────────────
+// Mở Chrome của hồ sơ cho anh tự làm (đăng nhập Muse, cài / bật tiện ích VPN…). Cửa sổ mở tới khi anh tự đóng hết tab
+// hoặc quá 5 phút; sau đó mở lại ẩn để kiểm đã đăng nhập chưa.
 async function lenhDangNhap() {
   const ctx = await moChrome(true);
+  let dong = false;
+  ctx.on("close", () => { dong = true; });
   try {
     const page = ctx.pages()[0] || await ctx.newPage();
     await page.goto(MUSE_URL, { waitUntil: "domcontentloaded" });
-    const het = Date.now() + 300_000;
-    while (Date.now() < het) {
-      if (page.isClosed()) throw new LoiMuse(MA.hetGioDangNhap, "dong-cua-so", "Cửa sổ đăng nhập đã bị đóng");
-      if (!/auth\.muse\.ai/i.test(page.url()) && await timMot(page, O_NHAP)) {
-        await page.waitForTimeout(2000);           // để cookie ghi xong
-        return { status: "ok", dang_nhap: true };
-      }
-      await page.waitForTimeout(1500);
-    }
-    throw new LoiMuse(MA.hetGioDangNhap, "het-gio-dang-nhap", "Quá 5 phút chưa đăng nhập xong", "Chạy lại muse dang-nhap");
+    const het = Date.now() + 290_000;
+    while (!dong && Date.now() < het && ctx.pages().length) await new Promise((r) => setTimeout(r, 1000));
   } finally {
     await ctx.close().catch(() => {});
   }
+  const kq = await kiemTrangThai({});
+  if (!kq.dang_nhap) throw new LoiMuse(MA.hetGioDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Bấm Đăng nhập lại, đăng nhập xong thì tự đóng cửa sổ");
+  return { status: "ok", dang_nhap: true };
 }
 
 async function lenhTrangThai(co, lan = 1) {
