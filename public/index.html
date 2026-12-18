@@ -191,16 +191,16 @@
   .chip.bat { background: rgba(8,102,255,.16); border-color: rgba(8,102,255,.55); }
 
   /* Thanh menu dạng cột biểu tượng, chữ nhỏ bên dưới */
-  .menu { width: 92px; padding: 14px 8px; background: var(--nen); border-right: 1px solid #1f1f22; align-items: center; }
+  .menu { width: 92px; padding: 14px 8px; background: #18181a; border-right: 1px solid #2a2a2d; align-items: center; }
   .menu .dau { flex-direction: column; height: auto; padding: 0; margin-bottom: 36px; }
   .menu .dau .logo b, .menu .thuGon { display: none; }
   .logo i { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0, #ffd9f0 18%, #a98bff 48%, #0866ff 100%);
     box-shadow: 0 0 22px rgba(120,110,255,.45); animation: tho 4s ease-in-out infinite; }
   @keyframes tho { 50% { transform: scale(1.06); box-shadow: 0 0 30px rgba(120,110,255,.7); } }
-  .muc { flex-direction: column; justify-content: center; gap: 4px; width: 76px; height: auto; padding: 8px 0; border-radius: 16px; font-size: 12px;
+  .muc { flex-direction: column; justify-content: center; gap: 2px; width: 80px; height: auto; padding: 6px 0 8px; border-radius: 16px; font-size: 12px;
     color: var(--mo); margin-bottom: 6px; white-space: normal; text-align: center; line-height: 1.25; transition: background .15s, color .15s, transform .1s; }
-  .muc .bieu { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; transition: background .15s; }
-  .muc .bieu svg { width: 22px; height: 22px; }
+  .muc .bieu { width: 54px; height: 54px; border-radius: 50%; border: 0; background: transparent; transition: background .15s; }
+  .muc .bieu svg { width: 28px; height: 28px; stroke-width: 1.7; }
   .muc:hover { background: transparent; color: var(--chu); }
   .muc:hover .bieu { background: var(--mat2); }
   .muc.dang { background: transparent; box-shadow: none; color: var(--chu); }
@@ -254,6 +254,8 @@
     .menu .dau { flex-direction: row; justify-content: flex-start; margin-bottom: 20px; padding: 0 6px; }
     .menu .dau .logo b { display: initial; }
     .muc { flex-direction: row; justify-content: flex-start; width: auto; gap: 12px; padding: 4px 6px; font-size: 15px; }
+    .muc .bieu { width: 44px; height: 44px; }
+    .muc .bieu svg { width: 24px; height: 24px; }
     .tieuDe { display: none; }
     .vienTT { top: 12px; }
     header { padding: 10px 12px; }
