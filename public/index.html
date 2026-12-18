@@ -34,7 +34,7 @@
   .hsNut:hover { border-color: var(--nhan); }
   .hsNut b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hsNut svg { width: 14px; height: 14px; color: var(--mo); flex: none; }
-  .bang { position: fixed; top: 56px; right: 16px; width: 340px; max-height: calc(100vh - 80px); overflow-y: auto; background: var(--mat);
+  .bang { position: fixed; top: 56px; right: 16px; width: 420px; max-height: calc(100vh - 80px); overflow-y: auto; background: var(--mat);
     border: 1px solid var(--vien); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.5); padding: 8px; z-index: 20; }
   .bang[hidden] { display: none; }
   .hs { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; min-height: 45px; }
@@ -239,7 +239,7 @@ setInterval(() => {
 let hs = { ds: [], dangDung: null, dangDangNhap: null };
 const tenHs = (id) => hs.ds.find((h) => h.id === id)?.ten || "";
 function moTaTt(h) {
-  if (hs.dangDangNhap === h.id) return ["vang", "Đang đăng nhập trong cửa sổ Chrome…"];
+  if (hs.dangDangNhap === h.id) return ["vang", "Đang mở cửa sổ Chrome — xong thì đóng cửa sổ"];
   const t = h.tt;
   if (!t) return ["", "Chưa kiểm"];
   if (t.het_han_muc) return ["vang", "Hết hạn mức"];
@@ -256,7 +256,8 @@ function veHs() {
     return `<div class="hs ${h.id === hs.dangDung ? "chon" : ""}">
       <span class="cham ${mau}"></span>
       <div class="ten" data-chon="${h.id}" title="Dùng hồ sơ này"><b>${esc(h.ten)}</b><span>${esc(chu)}</span></div>
-      <button class="nho" data-dn="${h.id}" ${hs.dangDangNhap ? "disabled" : ""}>${dangMo ? "Đang mở…" : h.tt?.dang_nhap ? "Đăng nhập lại" : "Đăng nhập"}</button>
+      <button class="nho" data-mo="${h.id}" ${hs.dangDangNhap ? "disabled" : ""} title="Mở Chrome của hồ sơ này để cài / bật VPN">${dangMo ? "Đang mở…" : "Mở Chrome"}</button>
+      ${dangMo ? "" : `<button class="nho" data-dn="${h.id}" ${hs.dangDangNhap ? "disabled" : ""}>${h.tt?.dang_nhap ? "Đăng nhập lại" : "Đăng nhập"}</button>`}
       ${hs.ds.length > 1 ? `<button class="xoa" data-xoa="${h.id}" title="Xoá hồ sơ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg></button>` : ""}
     </div>`;
   }).join("");
@@ -264,10 +265,11 @@ function veHs() {
 $("#hsNut").onclick = (e) => { e.stopPropagation(); $("#bang").hidden = !$("#bang").hidden; };
 document.addEventListener("click", (e) => { if (!$("#bang").hidden && !e.target.closest("#bang") && !e.target.closest("#hsNut")) $("#bang").hidden = true; });
 $("#dsHs").addEventListener("click", async (e) => {
-  const chon = e.target.closest("[data-chon]"), dn = e.target.closest("[data-dn]"), xoa = e.target.closest("[data-xoa]");
+  const chon = e.target.closest("[data-chon]"), dn = e.target.closest("[data-dn]"), xoa = e.target.closest("[data-xoa]"), mo = e.target.closest("[data-mo]");
   try {
     if (chon) await api(`/api/ho-so/${chon.dataset.chon}/chon`, {});
     if (dn) await api(`/api/ho-so/${dn.dataset.dn}/dang-nhap`, {});
+    if (mo) await api(`/api/ho-so/${mo.dataset.mo}/mo`, {});
     if (xoa && confirm(`Xoá hồ sơ "${tenHs(xoa.dataset.xoa)}"? Đăng nhập Muse của hồ sơ này sẽ mất.`)) await api(`/api/ho-so/${xoa.dataset.xoa}/xoa`, {});
   } catch (err) { alert(err.message); }
 });

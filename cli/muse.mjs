@@ -122,21 +122,25 @@ async function choTrang(page, giay = 25) {
 // ─── Lệnh ─────────────────────────────────────────────────────────────────
 // Mở Chrome của hồ sơ cho anh tự làm (đăng nhập Muse, cài / bật tiện ích VPN…). Cửa sổ mở tới khi anh tự đóng hết tab
 // hoặc quá 5 phút; sau đó mở lại ẩn để kiểm đã đăng nhập chưa.
-async function lenhDangNhap() {
+async function lenhDangNhap({ cuaHang = false, giay = 290 } = {}) {
   const ctx = await moChrome(true);
   let dong = false;
   ctx.on("close", () => { dong = true; });
   try {
     const page = ctx.pages()[0] || await ctx.newPage();
     await page.goto(MUSE_URL, { waitUntil: "domcontentloaded" });
-    const het = Date.now() + 290_000;
+    if (cuaHang) {             // lệnh "mo": thêm tab Chrome Web Store tìm sẵn VPN
+      const p2 = await ctx.newPage();
+      await p2.goto("https://chromewebstore.google.com/search/vpn", { waitUntil: "domcontentloaded" }).catch(() => {});
+    }
+    const het = Date.now() + giay * 1000;
     while (!dong && Date.now() < het && ctx.pages().length) await new Promise((r) => setTimeout(r, 1000));
   } finally {
     await ctx.close().catch(() => {});
   }
   const kq = await kiemTrangThai({});
-  if (!kq.dang_nhap) throw new LoiMuse(MA.hetGioDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Bấm Đăng nhập lại, đăng nhập xong thì tự đóng cửa sổ");
-  return { status: "ok", dang_nhap: true };
+  if (!kq.dang_nhap && !cuaHang) throw new LoiMuse(MA.hetGioDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Bấm Đăng nhập lại, đăng nhập xong thì tự đóng cửa sổ");
+  return { status: "ok", dang_nhap: kq.dang_nhap };
 }
 
 async function lenhTrangThai(co, lan = 1) {
@@ -291,6 +295,7 @@ async function lenhVideo(vitri, co) {
 // ─── Chạy ─────────────────────────────────────────────────────────────────
 const HUONG_DAN = `muse — tạo video trên muse.ai
   muse dang-nhap [--ho-so muse-2]
+  muse mo [--ho-so muse-2]                 mở Chrome của hồ sơ (muse.ai + Chrome Web Store) tới khi tự đóng, tối đa 20 phút
   muse trang-thai [--ho-so muse-2] [--json]
   muse video "<mô tả>" [--anh a.png]... [--khung 9:16|16:9|1:1] [--giay 10] [--ra THƯ_MỤC] [--ho-so muse-2] [--hien] [--json]`;
 
@@ -304,9 +309,10 @@ async function main() {
       HO_SO = thuMucHoSo(co.ho_so);
     }
     if (!lenh || lenh === "--help" || lenh === "help") { console.log(HUONG_DAN); return 0; }
-    if (!["dang-nhap", "trang-thai", "video"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Không có lệnh ${lenh}`, HUONG_DAN);
+    if (!["dang-nhap", "mo", "trang-thai", "video"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Không có lệnh ${lenh}`, HUONG_DAN);
     giuKhoa();
-    const kq = lenh === "dang-nhap" ? await lenhDangNhap() : lenh === "trang-thai" ? await lenhTrangThai(co) : await lenhVideo(vitri, co);
+    const kq = lenh === "dang-nhap" ? await lenhDangNhap() : lenh === "mo" ? await lenhDangNhap({ cuaHang: true, giay: 1200 })
+      : lenh === "trang-thai" ? await lenhTrangThai(co) : await lenhVideo(vitri, co);
     console.log(json ? JSON.stringify(kq) : (kq.path || (kq.dang_nhap ? "Đã đăng nhập muse.ai" : "Chưa đăng nhập muse.ai")));
     return lenh === "trang-thai" && !kq.dang_nhap ? MA.chuaDangNhap : 0;
   } catch (e) {

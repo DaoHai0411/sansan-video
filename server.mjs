@@ -242,7 +242,7 @@ const may = http.createServer(async (req, res) => {
       hoSo.ds.push(h); luuHoSo(); phatHoSo();
       return guiJson(res, 200, { ok: true, hoSo: h });
     }
-    const mHs = /^\/api\/ho-so\/([a-z0-9-]+)\/(chon|doi-ten|xoa|dang-nhap)$/.exec(p);
+    const mHs = /^\/api\/ho-so\/([a-z0-9-]+)\/(chon|doi-ten|xoa|dang-nhap|mo)$/.exec(p);
     if (req.method === "POST" && mHs) {
       const [, id, viec] = mHs;
       const h = timHoSo(id);
@@ -271,12 +271,12 @@ const may = http.createServer(async (req, res) => {
         delete ttHoSo[id]; luuHoSo(); phatHoSo();
         return guiJson(res, 200, { ok: true });
       }
-      // dang-nhap
+      // dang-nhap / mo (mở Chrome của hồ sơ để cài VPN…)
       if (dangChay) return guiJson(res, 409, { loi: "Đang tạo video, chờ xong rồi đăng nhập" });
       if (dangDangNhap) return guiJson(res, 409, { loi: "Đang mở cửa sổ đăng nhập của hồ sơ khác" });
       dangDangNhap = id; phatHoSo();
       guiJson(res, 200, { ok: true });
-      const kq = await chayMuse(["dang-nhap", "--ho-so", id], { hetGioMs: 330_000 });
+      const kq = await chayMuse([viec, "--ho-so", id], { hetGioMs: viec === "mo" ? 1_260_000 : 330_000 });
       dangDangNhap = null;
       ttHoSo[id] = { dang_nhap: kq.status === "ok", luc: Date.now(), loi: kq.status === "fail" ? kq.error?.detail : undefined };
       phatHoSo();
