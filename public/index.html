@@ -259,6 +259,178 @@
   @keyframes chaoVao { from { opacity: 0; transform: scale(.5) translateX(-10px); } }
   @keyframes chaoRa { to { opacity: 0; transform: scale(.8) translateX(-6px); } }
 
+
+  /* ═══ Trang App ═══ */
+  .appKhung { flex: 1; overflow-y: auto; padding: 76px 20px 40px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 70px); mask-image: linear-gradient(to bottom, transparent 0, #000 70px); }
+  .appKhung > div { max-width: 1180px; margin: 0 auto; }
+  .luoiApp[hidden], #appReview[hidden] { display: none; }
+  .theApp, .quayLai { text-decoration: none; color: var(--chu); }
+  .luoiApp { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .theApp { display: flex; gap: 14px; align-items: center; padding: 18px; border-radius: 22px; background: var(--mat2); text-align: left; color: var(--chu);
+    transition: transform .15s, background .15s; animation: hienTin .4s cubic-bezier(.2,.8,.2,1) both; }
+  .theApp:hover { background: #2e2e31; transform: translateY(-2px); }
+  .theApp .bieu { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; flex: none;
+    background: linear-gradient(135deg, #ff5e9c, #7c6cff); color: #fff; }
+  .theApp .bieu svg { width: 26px; height: 26px; }
+  .theApp:hover .bieu svg { animation: nay .7s cubic-bezier(.28,.84,.42,1) infinite; }
+  .theApp b { display: block; font-size: 16px; }
+  .theApp span { color: var(--mo); font-size: 13px; }
+  .quayLai { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--mat2); margin-bottom: 16px; font-size: 14px; }
+  .quayLai:hover { background: #313134; }
+  .rv { display: grid; grid-template-columns: 400px 1fr; gap: 20px; align-items: start; }
+  .rvForm { background: var(--mat); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 70px; }
+  .rvForm h3, .rvDs h3 { margin: 0; font-size: 17px; }
+  .truong { display: flex; flex-direction: column; gap: 6px; }
+  .truong > label { font-size: 13px; color: var(--mo); }
+  .truong input, .truong textarea, .thRv textarea { background: var(--mat2); border: 1px solid transparent; border-radius: 12px; color: var(--chu); font: inherit; font-size: 14px; padding: 8px 12px; }
+  .truong input { height: 40px; }
+  .truong textarea { min-height: 84px; resize: vertical; }
+  .truong input:focus, .truong textarea:focus, .thRv textarea:focus { outline: none; border-color: rgba(8,102,255,.6); }
+  .doi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .oAnh { display: flex; gap: 8px; flex-wrap: wrap; }
+  .oAnh .anh, .oAnh .them1 { width: 76px; height: 76px; border-radius: 14px; position: relative; flex: none; }
+  .oAnh .anh img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; display: block; }
+  .oAnh .anh button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--do); color: #fff; font-size: 13px; line-height: 22px; }
+  .oAnh .them1 { border: 1.5px dashed #46464b; display: grid; place-items: center; color: var(--mo); font-size: 26px; transition: border-color .15s, color .15s; }
+  .oAnh .them1:hover { border-color: var(--xanhMuse); color: var(--chu); }
+  .nhacTen { font-size: 13px; color: var(--mo); margin-left: 8px; }
+  .rvDs { display: flex; flex-direction: column; gap: 14px; }
+  .thRv { background: var(--mat); border-radius: 22px; padding: 16px; animation: hienTin .38s cubic-bezier(.2,.8,.2,1); }
+  .thRv .dau { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .thRv .nho3 { display: flex; }
+  .thRv .nho3 img { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; border: 2px solid var(--mat); margin-left: -10px; }
+  .thRv .nho3 img:first-child { margin-left: 0; border-radius: 50%; }
+  .thRv .dau b { display: block; font-size: 15px; }
+  .thRv .dau small { color: var(--mo); font-size: 12px; }
+  .nhanTT { margin-left: auto; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--mat2); color: var(--mo); white-space: nowrap; }
+  .nhanTT.xong { background: rgba(62,207,142,.15); color: var(--xanh); } .nhanTT.loi { background: rgba(255,107,107,.15); color: var(--do); }
+  .nhanTT.chay { background: rgba(8,102,255,.18); color: #7fb2ff; }
+  .thRv .muc2 { font-size: 12px; color: var(--mo); margin: 10px 0 6px; text-transform: uppercase; letter-spacing: .4px; }
+  .thRv .cau { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
+  .thRv .cau i { font-style: normal; color: var(--mo); font-size: 12px; width: 16px; padding-top: 9px; flex: none; }
+  .thRv textarea { width: 100%; min-height: 40px; resize: vertical; line-height: 1.45; }
+  .demChu { font-size: 12px; color: var(--mo); }
+  .buocs { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+  .buocs div { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--mo); }
+  .buocs div.dang { color: var(--chu); } .buocs div.xong { color: var(--xanh); }
+  .buocs .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--vien); flex: none; }
+  .buocs .xong .dot { border-color: var(--xanh); background: var(--xanh); }
+  .thRv video { max-height: 60vh; width: auto; max-width: 100%; margin: 0 auto; }
+  @media not (min-width: 900px) { .rv { grid-template-columns: 1fr; } .rvForm { position: static; } }
+  @media not (min-width: 640px) { .appKhung { padding: 66px 12px 30px; } .truong input, .truong textarea, .thRv textarea { font-size: 16px; } }
+
+  /* ═══ App Review — làm đẹp ═══ */
+  .rvHero { display: flex; align-items: center; gap: 16px; padding: 22px; border-radius: 26px; margin-bottom: 16px; position: relative; overflow: hidden;
+    background: radial-gradient(120% 140% at 0% 0%, rgba(255,94,156,.22), transparent 55%), radial-gradient(120% 140% at 100% 100%, rgba(8,102,255,.25), transparent 55%), var(--mat); }
+  .rvHero::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(120deg, rgba(255,94,156,.5), rgba(124,108,255,.35), rgba(8,102,255,.5)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .rvLogo { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; color: #fff; flex: none;
+    background: linear-gradient(135deg, #ff5e9c, #7c6cff 55%, #0866ff); box-shadow: 0 10px 30px rgba(124,108,255,.45); animation: tho 4s ease-in-out infinite; }
+  .rvLogo svg { width: 28px; height: 28px; }
+  .rvHeroChu h2 { margin: 0; font-size: 22px; letter-spacing: -.2px; }
+  .rvHeroChu p { margin: 2px 0 0; color: var(--mo); font-size: 14px; }
+  .rvBuoc { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mo); }
+  .rvBuoc span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .rvBuoc b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); color: var(--chu); font-size: 12px; }
+  .rvBuoc i { width: 22px; height: 1px; background: var(--vien); }
+  .quayLai { margin-bottom: 12px; }
+  .rvForm { border-radius: 26px; padding: 20px; gap: 12px; background: linear-gradient(180deg, #1f1f22, #19191b); box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .nhom { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; margin-top: 6px; }
+  .soNhom { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; font-size: 12px; color: #fff;
+    background: linear-gradient(135deg, #ff5e9c, #7c6cff); flex: none; }
+  .truong > label small { color: #6d727c; margin-left: 4px; }
+  .doiAnh { display: grid; grid-template-columns: auto 1fr; gap: 14px; }
+  .oAnh { padding: 4px; margin: -4px; border-radius: 18px; transition: background .15s; }
+  .oAnh.keo { background: rgba(8,102,255,.12); outline: 1.5px dashed rgba(8,102,255,.7); }
+  .oAnh .anh, .oAnh .them1 { width: 92px; height: 92px; border-radius: 18px; }
+  .oAnh .anh img { border-radius: 18px; box-shadow: 0 6px 18px rgba(0,0,0,.35); animation: hienTin .35s cubic-bezier(.2,.8,.2,1); }
+  #rvNguoi .anh img { border-radius: 50%; } #rvNguoi .them1 { border-radius: 50%; }
+  .oAnh .them1 { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px;
+    background: rgba(255,255,255,.03); border: 1.5px dashed #4a4a50; transition: border-color .2s, color .2s, background .2s, transform .15s; }
+  .oAnh .them1 svg { width: 24px; height: 24px; }
+  .oAnh .them1:hover { border-color: #7c6cff; color: #fff; background: rgba(124,108,255,.1); transform: translateY(-2px); }
+  .oAnh .them1:hover svg { animation: nay .7s cubic-bezier(.28,.84,.42,1) infinite; }
+  .truong input, .truong textarea { background: #2a2a2d; border-radius: 14px; transition: border-color .15s, box-shadow .15s, background .15s; }
+  .truong input:focus, .truong textarea:focus { background: #2d2d31; box-shadow: 0 0 0 4px rgba(8,102,255,.15); }
+  .nutLon { position: relative; overflow: hidden; height: 50px; border-radius: 999px; margin-top: 8px; font-size: 16px; font-weight: 600; color: #fff;
+    background: linear-gradient(100deg, #ff5e9c, #7c6cff 50%, #0866ff); box-shadow: 0 12px 30px rgba(124,108,255,.4); transition: transform .12s, box-shadow .2s, filter .2s; }
+  .nutLon::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+    animation: loe 2.8s ease-in-out infinite; }
+  @keyframes loe { 0%, 30% { left: -60%; } 70%, 100% { left: 120%; } }
+  .nutLon:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 14px 36px rgba(124,108,255,.55); }
+  .nutLon:active:not(:disabled) { transform: scale(.98); }
+  .nutLon span { position: relative; z-index: 1; }
+  .thRv { border-radius: 24px; padding: 18px; background: linear-gradient(180deg, #1f1f22, #19191b); box-shadow: 0 16px 40px rgba(0,0,0,.3); }
+  .thRv .nho3 img { width: 44px; height: 44px; }
+  .nhanTT { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; }
+  .nhanTT i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .nhanTT.chay i { animation: nhay 1.2s ease-in-out infinite; }
+  @keyframes nhay { 50% { opacity: .25; transform: scale(.7); } }
+  .tienDo { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
+  .tdThanh { flex: 1; height: 8px; border-radius: 999px; background: #2a2a2d; overflow: hidden; }
+  .tdThanh i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff5e9c, #7c6cff, #0866ff, #ff5e9c);
+    background-size: 300% 100%; animation: chay 3s linear infinite; transition: width .6s ease; }
+  @keyframes chay { to { background-position: 300% 0; } }
+  .tienDo b { font-size: 14px; min-width: 40px; text-align: right; }
+  .buocs div { padding: 8px 12px; border-radius: 12px; }
+  .buocs div.dang { background: rgba(8,102,255,.12); }
+  .buocs .xong .dot { display: grid; place-items: center; }
+  .buocs .xong .dot::after { content: "✓"; color: #0f0f10; font-size: 11px; font-weight: 700; line-height: 1; }
+  .khungDt { width: min(300px, 100%); margin: 4px auto 6px; padding: 8px; border-radius: 30px; background: #0b0b0c; position: relative;
+    box-shadow: 0 0 0 1px #2c2c30, 0 20px 50px rgba(0,0,0,.5), 0 0 60px rgba(124,108,255,.25); }
+  .khungDt.ngang { width: min(560px, 100%); border-radius: 22px; }
+  .khungDt video { width: 100%; max-height: none; border-radius: 22px; display: block; }
+  .khungDt.ngang video { border-radius: 14px; }
+  .rvTrong { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 48px 20px; border-radius: 24px;
+    border: 1.5px dashed #34343a; color: var(--mo); }
+  .rvTrong b { color: var(--chu); font-size: 16px; }
+  .rvTrongIc { font-size: 40px; animation: nhun 2s ease-in-out infinite; }
+  .theApp { padding: 22px; border-radius: 24px; position: relative; overflow: hidden;
+    background: radial-gradient(140% 120% at 0% 0%, rgba(255,94,156,.18), transparent 60%), var(--mat2); }
+  .theApp::after { content: "Mới"; position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: linear-gradient(90deg, #ff5e9c, #7c6cff); color: #fff; }
+  @media not (min-width: 900px) { .rvBuoc { display: none; } }
+  @media not (min-width: 640px) { .rvHero { padding: 16px; border-radius: 22px; } .rvLogo { width: 48px; height: 48px; } .rvHeroChu h2 { font-size: 19px; }
+    .doiAnh { grid-template-columns: 1fr; } .oAnh .anh, .oAnh .them1 { width: 84px; height: 84px; } }
+
+  /* ═══ Bot chạy: bấm vào bot → mọc tay chân, chạy ra giữa màn hình chào ═══ */
+  .botDi { position: fixed; left: 0; top: 0; width: 64px; height: 64px; z-index: 60; pointer-events: none; will-change: transform; }
+  .botDi .nguoiBot { position: absolute; inset: 0; transform-origin: 50% 100%; }
+  .botDi .than { position: absolute; inset: 0; border-radius: 50%; z-index: 2; pointer-events: auto; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #fff 0, #ffd9f0 18%, #a98bff 48%, #0866ff 100%); box-shadow: 0 0 26px rgba(120,110,255,.55); }
+  .botDi .than .mat { position: absolute; left: 50%; top: 42%; display: flex; gap: 11px; transform: translate(-50%, -50%); }
+  .botDi .than .mat em { width: 8px; height: 13px; border-radius: 5px; background: #1b1440; animation: chop 3.5s infinite; }
+  .botDi .than .ma::before, .botDi .than .ma::after { content: ""; position: absolute; top: 60%; width: 9px; height: 5px; border-radius: 50%; background: rgba(255,110,180,.6); }
+  .botDi .than .ma::before { left: 14px; } .botDi .than .ma::after { right: 14px; }
+  .botDi .mieng { position: absolute; left: 50%; top: 62%; width: 12px; height: 6px; transform: translateX(-50%); border-bottom: 2.5px solid #1b1440; border-radius: 0 0 10px 10px; }
+  .botDi .chi { position: absolute; background: #8f7dff; border-radius: 6px; transform: scale(0); transition: transform .25s cubic-bezier(.34,1.56,.64,1); z-index: 1; }
+  .botDi.moc .chi { transform: scale(1); }
+  .botDi .tay { width: 6px; height: 22px; top: 30px; transform-origin: 50% 2px; }
+  .botDi .tay.trai { left: -2px; rotate: 35deg; } .botDi .tay.phai { right: -2px; rotate: -35deg; }
+  .botDi .chan { width: 7px; height: 20px; top: 54px; transform-origin: 50% 0; border-radius: 4px 4px 6px 6px; }
+  .botDi .chan::after { content: ""; position: absolute; bottom: -3px; left: -3px; width: 13px; height: 6px; border-radius: 6px; background: #6f5cf0; }
+  .botDi .chan.trai { left: 19px; } .botDi .chan.phai { right: 19px; }
+  .botDi.chay .chan.trai { animation: buoc .32s ease-in-out infinite alternate; }
+  .botDi.chay .chan.phai { animation: buoc .32s ease-in-out infinite alternate-reverse; }
+  .botDi.chay .tay.trai { animation: dua .32s ease-in-out infinite alternate-reverse; }
+  .botDi.chay .tay.phai { animation: dua .32s ease-in-out infinite alternate; }
+  .botDi.chay .nguoiBot { animation: nhunChay .16s ease-in-out infinite alternate; }
+  @keyframes buoc { from { rotate: -32deg; } to { rotate: 32deg; } }
+  @keyframes dua { from { rotate: 70deg; } to { rotate: 10deg; } }
+  @keyframes nhunChay { from { translate: 0 0; } to { translate: 0 -5px; } }
+  .botDi.vayTay .tay.phai { animation: vayTay .35s ease-in-out infinite alternate; transform-origin: 50% 2px; }
+  @keyframes vayTay { from { rotate: -150deg; } to { rotate: -100deg; } }
+  .botDi.vayTay .nguoiBot { animation: lacNhe 1.4s ease-in-out infinite; }
+  @keyframes lacNhe { 0%, 100% { rotate: 0deg; } 50% { rotate: -6deg; } }
+  .botDi.quay .nguoiBot { scale: -1 1; }
+  .botDi .loiBot { position: absolute; bottom: calc(100% + 30px); left: 50%; translate: -50% 0; width: max-content; max-width: 280px; padding: 12px 16px;
+    border-radius: 20px; background: #fff; color: #111; font-size: 15px; line-height: 1.45; box-shadow: 0 14px 40px rgba(0,0,0,.45); pointer-events: auto; cursor: pointer;
+    transform-origin: 50% 100%; animation: chaoVao .4s cubic-bezier(.34,1.56,.64,1); }
+  .botDi .loiBot::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 8px solid transparent; border-top-color: #fff; }
+  .botDi .loiBot[hidden] { display: none; }
+  .botDi .bong { position: absolute; left: 50%; top: 78px; width: 46px; height: 8px; translate: -50% 0; border-radius: 50%; background: rgba(0,0,0,.45); filter: blur(3px); }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   @media not (min-width: 640px) {
@@ -346,7 +518,46 @@
   </div>
 </footer>
 </section>
-<section class="trang" data-trang="mini-app" hidden><div class="rong"><div><b>App</b>Sắp có</div></div></section>
+<section class="trang" data-trang="mini-app" hidden><div class="appKhung">
+  <div id="dsApp" class="luoiApp">
+    <a class="theApp" href="#mini-app/review"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></span>
+      <div><b>Review sản phẩm</b><span>Ảnh người mẫu + ảnh sản phẩm → video review 30 giây</span></div></a>
+  </div>
+  <div id="appReview" hidden>
+    <div class="rvHero">
+      <span class="rvLogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></span>
+      <div class="rvHeroChu"><h2>Review sản phẩm</h2><p>Ảnh người mẫu + ảnh sản phẩm → video review 30 giây có giọng đọc</p></div>
+      <div class="rvBuoc"><span><b>1</b>Nhập</span><i></i><span><b>2</b>Duyệt lời</span><i></i><span><b>3</b>Nhận video</span></div>
+    </div>
+    <a class="quayLai" href="#mini-app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>App</a>
+    <div class="rv">
+      <form class="rvForm" id="rvForm">
+        <div class="nhom"><span class="soNhom">1</span>Hình ảnh</div>
+        <div class="doiAnh">
+          <div class="truong"><label>Người mẫu</label><div class="oAnh" id="rvNguoi" data-tha="nguoi"></div></div>
+          <div class="truong"><label>Sản phẩm <small>tối đa 3</small></label><div class="oAnh" id="rvSp" data-tha="sp"></div></div>
+        </div>
+        <div class="nhom"><span class="soNhom">2</span>Thông tin sản phẩm</div>
+        <div class="truong"><label for="rvTen">Tên sản phẩm</label><input id="rvTen" maxlength="120" placeholder="VD: Combo Glutathione + Vitamin C kẽm"></div>
+        <div class="truong"><label for="rvCong">Công dụng / điểm nổi bật</label><textarea id="rvCong" maxlength="1500" placeholder="VD: chống oxy hoá, hỗ trợ đề kháng, giúp da đều màu, căng mịn khi dùng đều đặn"></textarea></div>
+        <div class="doi">
+          <div class="truong"><label for="rvGia">Giá bán</label><input id="rvGia" maxlength="40" placeholder="278.000đ"></div>
+          <div class="truong"><label for="rvGiam">Giảm</label><input id="rvGiam" maxlength="40" placeholder="52%"></div>
+        </div>
+        <div class="nhom"><span class="soNhom">3</span>Giọng &amp; khung hình</div>
+        <div class="doi">
+          <div class="truong"><label>Giọng đọc</label><div class="chon" style="justify-content:flex-start;margin:0"><button type="button" class="chip bat" data-giong="nu">👩 Nữ</button><button type="button" class="chip" data-giong="nam">👨 Nam</button></div></div>
+          <div class="truong"><label>Khung</label><div class="chon" style="justify-content:flex-start;margin:0"><button type="button" class="chip bat" data-rvkhung="9:16">9:16</button><button type="button" class="chip" data-rvkhung="16:9">16:9</button></div></div>
+        </div>
+        <div class="truong"><label>Nhạc nền (tuỳ chọn)</label><div><button type="button" class="chip" id="rvNhacNut">🎵 Chọn file nhạc</button><span class="nhacTen" id="rvNhacTen"></span></div></div>
+        <input type="file" id="rvTep" accept="image/png,image/jpeg,image/webp" hidden>
+        <input type="file" id="rvTepNhac" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" hidden>
+        <button class="nutLon" type="submit" id="rvGui"><span>✨ Viết lời đọc</span></button>
+      </form>
+      <div class="rvDs"><div class="nhom" style="margin:4px 0 0"><span class="soNhom">▶</span>Video review của anh</div><div id="rvDs" class="rvDs"></div></div>
+    </div>
+  </div>
+</div></section>
 <section class="trang" data-trang="tao-app" hidden><div class="rong"><div><b>Tạo app AI</b>Sắp có</div></div></section>
 </div>
 
@@ -356,7 +567,9 @@ const $ = (s) => document.querySelector(s);
 // ─── Menu trái: chuyển trang theo #hash, thu gọn nhớ trong máy ───────────────
 const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "tao-app": "Tạo app AI" };
 function doiTrang() {
-  const t = TEN_TRANG[location.hash.slice(1)] ? location.hash.slice(1) : "studio";
+  const [goc, con] = location.hash.slice(1).split("/");
+  const t = TEN_TRANG[goc] ? goc : "studio";
+  if (t === "mini-app") { $("#dsApp").hidden = con === "review"; $("#appReview").hidden = con !== "review"; }
   document.querySelectorAll(".trang").forEach((el) => { el.hidden = el.dataset.trang !== t; });
   document.querySelectorAll(".muc").forEach((el) => el.classList.toggle("dang", el.dataset.trang === t));
   document.querySelector("#tieuDe").textContent = TEN_TRANG[t];
@@ -389,7 +602,66 @@ function noiChao(cau) {
   bot.classList.remove("vay"); void bot.offsetWidth; bot.classList.add("vay");
   henChao = setTimeout(() => { chao.classList.add("ra"); setTimeout(() => { chao.hidden = true; chao.classList.remove("ra"); }, 260); }, 5000);
 }
-bot.onclick = (e) => { e.stopPropagation(); const ds = cauChao(); noiChao(ds[soCau++ % ds.length]); };
+bot.onclick = (e) => {
+  e.stopPropagation();
+  if (matchMedia("(max-width: 639px)").matches) { const ds = cauChao(); noiChao(ds[soCau++ % ds.length]); return; }
+  botChayRa();
+};
+
+// Bot chạy: mọc tay chân, nhảy khỏi thanh menu, chạy vào giữa màn hình, vẫy tay chào, rồi chạy về.
+let botDangDi = null;
+const ngu = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function botChayRa() {
+  if (botDangDi) { botDangDi.noiTiep(); return; }
+  clearTimeout(henChao); chao.hidden = true;
+  const el = document.createElement("div");
+  el.className = "botDi";
+  el.innerHTML = `<div class="bong"></div><div class="nguoiBot"><i class="chi tay trai"></i><i class="chi tay phai"></i><i class="chi chan trai"></i><i class="chi chan phai"></i>
+    <div class="than"><span class="mat"><em></em><em></em></span><span class="ma"></span><span class="mieng"></span></div></div><div class="loiBot" hidden></div>`;
+  document.body.appendChild(el);
+  const r = bot.getBoundingClientRect();
+  const goc = { x: r.left + r.width / 2 - 32, y: r.top + r.height / 2 - 32 };
+  const dich = { x: innerWidth / 2 - 32 + 46, y: innerHeight * 0.42 - 32 };
+  const dat = (x, y, s = 1) => { el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; };
+  dat(goc.x, goc.y, r.width / 64);
+  bot.style.visibility = "hidden";
+  const loi = el.querySelector(".loiBot");
+  let soLoi = 0, henVe = null, dangVe = false;
+  const ds = cauChao();
+  const noi = (cau) => { loi.hidden = true; void loi.offsetWidth; loi.textContent = cau; loi.hidden = false; };
+  const chayToi = async (tu, toi, s0, s1, ms) => {
+    el.classList.add("chay");
+    el.classList.toggle("quay", toi.x < tu.x);
+    const a = el.animate([
+      { transform: `translate(${tu.x}px, ${tu.y}px) scale(${s0})` },
+      { transform: `translate(${toi.x}px, ${toi.y}px) scale(${s1})` }], { duration: ms, easing: "cubic-bezier(.45,.05,.4,1)", fill: "forwards" });
+    await a.finished; dat(toi.x, toi.y, s1); a.cancel();
+    el.classList.remove("chay", "quay");
+  };
+  const veNha = async () => {
+    if (dangVe) return; dangVe = true; clearTimeout(henVe);
+    loi.hidden = true; el.classList.remove("vayTay");
+    await chayToi(dich, goc, 1, r.width / 64, 1100);
+    el.classList.remove("moc"); await ngu(250);
+    bot.style.visibility = ""; el.remove(); botDangDi = null;
+  };
+  const henVeNha = () => { clearTimeout(henVe); henVe = setTimeout(veNha, 6000); };
+  botDangDi = { noiTiep: () => { if (dangVe) return; noi(ds[++soLoi % ds.length]); henVeNha(); } };
+
+  el.classList.add("moc");                                    // mọc tay chân
+  await ngu(350);
+  const nhay = el.animate([                                   // nhảy ra khỏi thanh menu
+    { transform: `translate(${goc.x}px, ${goc.y}px) scale(${r.width / 64})` },
+    { transform: `translate(${goc.x + 40}px, ${goc.y - 30}px) scale(.9)`, offset: .5 },
+    { transform: `translate(${goc.x + 80}px, ${goc.y + 20}px) scale(1)` }], { duration: 450, easing: "ease-out", fill: "forwards" });
+  await nhay.finished; dat(goc.x + 80, goc.y + 20, 1); nhay.cancel();
+  await chayToi({ x: goc.x + 80, y: goc.y + 20 }, dich, 1, 1, Math.min(1800, Math.hypot(dich.x - goc.x, dich.y - goc.y) * 2.2));
+  el.classList.add("vayTay");
+  noi(ds[0]);
+  el.querySelector(".than").onclick = () => botDangDi?.noiTiep();
+  loi.onclick = veNha;
+  henVeNha();
+}
 chao.onclick = () => { clearTimeout(henChao); chao.hidden = true; };
 setTimeout(() => { if (!matchMedia("(max-width: 639px)").matches) { noiChao(cauChao()[0]); soCau = 1; } }, 700);
 addEventListener("mousemove", (e) => {     // mắt nhìn theo chuột
@@ -622,6 +894,136 @@ cot.addEventListener("click", async (e) => {
   } catch (err) { alert(err.message); if (tao) tao.disabled = false; if (huy) huy.disabled = false; }
 });
 
+
+// ─── App: Review sản phẩm ────────────────────────────────────────────────────
+let rvDs = [], rvNguoi = null, rvSp = [], rvNhac = null, rvGiong = "nu", rvKhung = "9:16", rvChon = "nguoi";
+const docTep = (f) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+function veORv() {
+  const oThem = (loai, chu, icon) => `<button type="button" class="them1" data-them="${loai}">${icon}<span>${chu}</span></button>`;
+  const IC_NGUOI = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`;
+  const IC_SP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>`;
+  $("#rvNguoi").innerHTML = rvNguoi ? `<div class="anh"><img src="${rvNguoi}" alt=""><button type="button" data-bong="nguoi">×</button></div>` : oThem("nguoi", "Thêm ảnh", IC_NGUOI);
+  $("#rvSp").innerHTML = rvSp.map((a, i) => `<div class="anh"><img src="${a}" alt=""><button type="button" data-bong="${i}">×</button></div>`).join("")
+    + (rvSp.length < 3 ? oThem("sp", rvSp.length ? "Thêm" : "Thêm ảnh", IC_SP) : "");
+}
+$("#rvForm").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-them]"), b = e.target.closest("[data-bong]"), g = e.target.closest("[data-giong]"), k = e.target.closest("[data-rvkhung]");
+  if (t) { rvChon = t.dataset.them; $("#rvTep").multiple = rvChon === "sp"; $("#rvTep").click(); }
+  if (b) { if (b.dataset.bong === "nguoi") rvNguoi = null; else rvSp.splice(Number(b.dataset.bong), 1); veORv(); }
+  if (g) { rvGiong = g.dataset.giong; document.querySelectorAll("[data-giong]").forEach((x) => x.classList.toggle("bat", x === g)); }
+  if (k) { rvKhung = k.dataset.rvkhung; document.querySelectorAll("[data-rvkhung]").forEach((x) => x.classList.toggle("bat", x === k)); }
+});
+$("#rvTep").onchange = async (e) => {
+  for (const f of [...e.target.files]) {
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) continue;
+    if (rvChon === "nguoi") { rvNguoi = await docTep(f); break; }
+    if (rvSp.length < 3) rvSp.push(await docTep(f));
+  }
+  e.target.value = ""; veORv();
+};
+document.querySelectorAll("[data-tha]").forEach((o) => {
+  o.addEventListener("dragover", (e) => { e.preventDefault(); o.classList.add("keo"); });
+  o.addEventListener("dragleave", () => o.classList.remove("keo"));
+  o.addEventListener("drop", async (e) => {
+    e.preventDefault(); o.classList.remove("keo");
+    for (const f of [...e.dataTransfer.files]) {
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) continue;
+      if (o.dataset.tha === "nguoi") { rvNguoi = await docTep(f); break; }
+      if (rvSp.length < 3) rvSp.push(await docTep(f));
+    }
+    veORv();
+  });
+});
+$("#rvNhacNut").onclick = () => $("#rvTepNhac").click();
+$("#rvTepNhac").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  if (f.size > 30 * 1024 * 1024) return alert("File nhạc quá 30 MB");
+  let du = await docTep(f);
+  if (/\.mp3$/i.test(f.name)) du = du.replace(/^data:[^;]*;/, "data:audio/mpeg;");
+  if (/\.wav$/i.test(f.name)) du = du.replace(/^data:[^;]*;/, "data:audio/wav;");
+  if (/\.m4a$/i.test(f.name)) du = du.replace(/^data:[^;]*;/, "data:audio/mp4;");
+  rvNhac = { ten: f.name, dataUrl: du };
+  $("#rvNhacTen").innerHTML = `${esc(f.name)} <a href="#" id="rvBoNhac" style="color:var(--do)">bỏ</a>`;
+  $("#rvBoNhac").onclick = (ev) => { ev.preventDefault(); rvNhac = null; $("#rvNhacTen").textContent = ""; };
+};
+$("#rvForm").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!rvNguoi) return alert("Thêm ảnh người mẫu");
+  if (!rvSp.length) return alert("Thêm ít nhất 1 ảnh sản phẩm");
+  if (!$("#rvTen").value.trim()) return $("#rvTen").focus();
+  if (!$("#rvCong").value.trim()) return $("#rvCong").focus();
+  const nut = $("#rvGui"); nut.disabled = true; nut.firstElementChild.textContent = "Đang gửi…";
+  try {
+    const r = await api("/api/review", { ten: $("#rvTen").value, congDung: $("#rvCong").value, gia: $("#rvGia").value, giam: $("#rvGiam").value,
+      giong: rvGiong, khung: rvKhung, anhNguoi: { dataUrl: rvNguoi }, anhSp: rvSp.map((d) => ({ dataUrl: d })), nhac: rvNhac });
+    capNhatRv(r);
+  } catch (err) { alert(err.message); }
+  nut.disabled = false; nut.firstElementChild.textContent = "✨ Viết lời đọc";
+};
+const TEN_BUOC = [["clip-1", "Muse tạo clip 1 · người mẫu giới thiệu"], ["clip-2", "Muse tạo clip 2 · cận cảnh sản phẩm"], ["clip-3", "Muse tạo clip 3 · người mẫu khuyên dùng"], ["doc", "Đọc lời"], ["ghep", "Ghép video"]];
+function veRv(r) {
+  const tt = { "viet-loi": ["chay", "Đang viết lời"], "cho-duyet": ["", "Chờ duyệt lời"], "dang-chay": ["chay", "Đang làm video"], xong: ["xong", "Xong"], loi: ["loi", "Lỗi"] }[r.trangThai] || ["", r.trangThai];
+  const anh = [r.anhNguoi, ...(r.anhSp || [])].map((a) => `<img src="/anh/${esc(a)}" alt="">`).join("");
+  let than = "";
+  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>Claude đang viết lời đọc và 3 cảnh…</div>`;
+  if (r.trangThai === "cho-duyet" || r.trangThai === "loi") {
+    const chu = (r.loi || []).join(" ").trim().split(/\s+/).filter(Boolean).length;
+    than = `${r.loiChu ? `<div class="loi">${esc(r.loiChu)}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}
+      <div class="muc2">Lời đọc <span class="demChu" data-dem-chu="${r.id}">· ${chu} chữ ≈ ${Math.round(chu / 2.6)} giây</span></div>
+      ${(r.loi || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-loi="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
+      <div class="muc2">3 cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
+      ${(r.canh || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-canh="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
+      <div class="hang"><button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button>
+      <span class="demChu">Tốn 3 lượt Muse (~15% hạn mức tuần)</span></div>`;
+  }
+  if (r.trangThai === "dang-chay") {
+    const xong = (b) => b.startsWith("clip-") ? !!r.clip?.[Number(b.slice(5)) - 1] : TEN_BUOC.findIndex((x) => x[0] === b) < TEN_BUOC.findIndex((x) => x[0] === r.buoc);
+    const soXong = TEN_BUOC.filter(([b]) => b !== r.buoc && xong(b)).length;
+    const pt = Math.round((soXong + 0.5) / TEN_BUOC.length * 100);
+    than = `<div class="tienDo"><div class="tdThanh"><i style="width:${pt}%"></i></div><b>${pt}%</b></div><div class="buocs">${TEN_BUOC.map(([b, ten]) => {
+      const lop = b === r.buoc ? "dang" : xong(b) ? "xong" : "";
+      return `<div class="${lop}">${lop === "dang" ? `<span class="xoay"></span>` : `<span class="dot"></span>`}${ten}${lop === "dang" ? ` · <span data-rv-dem="${r.id}">${dinhDangGiay(giayTroiQua(r))}</span>${r.buocPhu === "doi-vpn" ? " · Muse chặn IP, đang đổi VPN thử lại" : ""}` : ""}</div>`;
+    }).join("")}</div><div class="demChu">Mỗi clip Muse mất khoảng 3 phút, cả video khoảng 10–12 phút.</div>`;
+  }
+  if (r.trangThai === "xong") {
+    than = `<div class="khungDt ${r.khung === "16:9" ? "ngang" : ""}"><video src="/video/${esc(r.video)}" controls playsinline preload="metadata"></video></div>
+      <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="review-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
+      <button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây${r.tempo > 1 ? ` · lời đọc nhanh ×${r.tempo} cho vừa` : ""}</span></div>`;
+  }
+  return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}</div>`;
+}
+function veDsRv() {
+  $("#rvDs").innerHTML = rvDs.length ? rvDs.map(veRv).join("") : `<div class="rvTrong"><div class="rvTrongIc">🎬</div><b>Chưa có video review nào</b>
+    <span>Thêm ảnh người mẫu, ảnh sản phẩm, điền thông tin rồi bấm Viết lời đọc</span></div>`;
+}
+function capNhatRv(r) {
+  const i = rvDs.findIndex((x) => x.id === r.id);
+  if (i < 0) { rvDs.unshift(r); return veDsRv(); }
+  rvDs[i] = r;
+  const cu = document.getElementById(`rv-${r.id}`);
+  if (cu && cu.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA" && ["cho-duyet", "loi"].includes(r.trangThai)) return;
+  if (cu) { cu.outerHTML = veRv(r); document.getElementById(`rv-${r.id}`).style.animation = "none"; } else veDsRv();
+}
+$("#rvDs").addEventListener("input", (e) => {
+  const id = e.target.dataset.loi; if (!id) return;
+  const chu = [...document.querySelectorAll(`[data-loi="${id}"]`)].map((t) => t.value).join(" ").trim().split(/\s+/).filter(Boolean).length;
+  const d = document.querySelector(`[data-dem-chu="${id}"]`); if (d) d.textContent = `· ${chu} chữ ≈ ${Math.round(chu / 2.6)} giây`;
+});
+$("#rvDs").addEventListener("click", async (e) => {
+  const c = e.target.closest("[data-rv-chay]"), x = e.target.closest("[data-rv-xoa]");
+  try {
+    if (c) {
+      const id = c.dataset.rvChay; c.disabled = true;
+      await api(`/api/review/${id}/chay`, { loi: [...document.querySelectorAll(`[data-loi="${id}"]`)].map((t) => t.value),
+        canh: [...document.querySelectorAll(`[data-canh="${id}"]`)].map((t) => t.value) });
+    }
+    if (x && confirm("Xoá video review này khỏi danh sách?")) await api(`/api/review/${x.dataset.rvXoa}/xoa`, {});
+  } catch (err) { alert(err.message); if (c) c.disabled = false; }
+});
+setInterval(() => { for (const r of rvDs) if (r.trangThai === "dang-chay") { const d = document.querySelector(`[data-rv-dem="${r.id}"]`); if (d) d.textContent = dinhDangGiay(giayTroiQua(r)); } }, 1000);
+veORv();
+
 // ─── Nạp + sự kiện ───────────────────────────────────────────────────────
 (async () => {
   const d = await api("/api/lich-su");
@@ -629,6 +1031,9 @@ cot.addEventListener("click", async (e) => {
   const es = new EventSource("/api/su-kien");
   es.addEventListener("tin", (e) => capNhatTin(JSON.parse(e.data)));
   es.addEventListener("ho-so", (e) => { hs = JSON.parse(e.data); veHs(); });
+  es.addEventListener("review", (e) => capNhatRv(JSON.parse(e.data)));
+  es.addEventListener("review-xoa", (e) => { const id = JSON.parse(e.data).id; rvDs = rvDs.filter((x) => x.id !== id); veDsRv(); });
+  rvDs = await api("/api/review").catch(() => []); veDsRv();
   const cur = hs.ds.find((h) => h.id === hs.dangDung);
   if (cur && !cur.tt) { hs = await api("/api/trang-thai").catch(() => hs); veHs(); }
   nhap.focus();

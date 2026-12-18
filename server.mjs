@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import os from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { taoAppReview } from "./review.mjs";
 
 const GOC = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.MUSE_DATA_DIR || path.join(GOC, "data");
@@ -82,6 +83,9 @@ Nếu có ảnh đính kèm, nhắc "the person/product in the reference image" 
 Không dùng markdown, không giải thích, không ghi tỉ lệ khung hay thời lượng. Chỉ in ra prompt.`;
 
 function vietPrompt(noiDung, soAnh) {
+  return hoiClaude(LOI_DAN_CLAUDE, `Số ảnh đính kèm: ${soAnh}\nMô tả của người dùng:\n${noiDung}`);
+}
+function hoiClaude(loiDan, noiDung) {
   return new Promise((ok, loi) => {
     if (!fs.existsSync(CLAUDE)) return loi(new Error("Không thấy Claude CLI trên máy"));
     const p = spawn(CLAUDE, ["-p", "--output-format", "text", "--model", process.env.MUSE_CLAUDE_MODEL || "sonnet"],
@@ -97,7 +101,7 @@ function vietPrompt(noiDung, soAnh) {
       if (ma === 0 && t) ok(t);
       else loi(new Error((e || ra || `Claude CLI thoát mã ${ma}`).trim().slice(0, 300)));
     });
-    p.stdin.end(`${LOI_DAN_CLAUDE}\n\nSố ảnh đính kèm: ${soAnh}\nMô tả của người dùng:\n${noiDung}`);
+    p.stdin.end(`${loiDan}\n\n${noiDung}`);
   });
 }
 
@@ -126,6 +130,11 @@ function goiHoSo() {
   return { ds: hoSo.ds.map((h) => ({ ...h, tt: ttHoSo[h.id] || null, hanMuc: hanMuc[h.id] || null })), dangDung: hoSo.dangDung, dangDangNhap };
 }
 const phatHoSo = () => phat("ho-so", goiHoSo());
+
+// ─── App Review sản phẩm (review.mjs) ─────────────────────────────────────
+const appReview = taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, phat, maMoi, gioVN, hoiClaude,
+  chayMuse: (...a) => chayMuse(...a), luuAnh: (...a) => luuAnh(...a),
+  hoSoDangDung: () => hoSo.dangDung, ghiHanMuc: (id, hm) => { ghiHanMuc(id, hm); phatHoSo(); } });
 
 // ─── Hàng đợi: một video một lúc ──────────────────────────────────────────
 const hang = [];
@@ -348,6 +357,8 @@ const may = http.createServer(async (req, res) => {
       m.trangThai = "huy"; capNhat(m);
       return guiJson(res, 200, { ok: true });
     }
+
+    if (p.startsWith("/api/review") && await appReview(req, res, p, { guiJson, docBody })) return;
 
     guiJson(res, 404, { loi: "Không có đường này" });
   } catch (e) {

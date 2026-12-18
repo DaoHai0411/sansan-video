@@ -50,7 +50,9 @@ function docDoiSo(argv) {
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--json" || a === "--hien") co[a.slice(2)] = true;
+    else if (a === "--doi-vpn") co.doi_vpn = true;
     else if (a === "--anh") co.anh.push(argv[++i]);
+    else if (a === "--am") co.am = argv[++i];
     else if (["--khung", "--giay", "--ra", "--het-gio", "--ho-so"].includes(a)) co[a.slice(2).replace("-", "_")] = argv[++i];
     else if (a.startsWith("--")) throw new LoiMuse(MA.sai, "sai-lenh", `Không hiểu cờ ${a}`);
     else vitri.push(a);
@@ -199,9 +201,10 @@ async function kiemTrangThai(co) {
   }
 }
 
-function soanTinNhan(moTa, soAnh, khung, giay) {
+function soanTinNhan(moTa, soAnh, khung, giay, coAm = false) {
   const dong = ["Dùng Muse Video tạo đúng 1 video (1 clip duy nhất) theo mô tả bên dưới."];
   if (soAnh) dong.push(`${soAnh} ảnh đính kèm là ảnh tham chiếu (nhân vật, sản phẩm, bối cảnh) — giữ đúng như ảnh.`);
+  if (coAm) dong.push("File nhạc đính kèm là tiếng của video: dùng nguyên file nhạc này làm âm thanh, người trong video hát nhép khớp khẩu hình với lời hát.");
   dong.push("", moTa.trim(), "", `Aspect ratio ${khung}, about ${giay} seconds.`);
   return dong.join("\n");
 }
@@ -367,6 +370,9 @@ async function lenhVideo(vitri, co) {
     if (!/\.(png|jpe?g|webp)$/i.test(a)) throw new LoiMuse(MA.sai, "sai-lenh", `Ảnh phải là PNG/JPG/WebP: ${a}`);
   }
   if (anh.length > 4) throw new LoiMuse(MA.sai, "sai-lenh", "Tối đa 4 ảnh tham chiếu");
+  const am = co.am ? path.resolve(co.am) : null;
+  if (am && !fs.existsSync(am)) throw new LoiMuse(MA.sai, "sai-lenh", `Không thấy file nhạc ${am}`);
+  if (am && !/\.(mp3|wav|m4a|aac)$/i.test(am)) throw new LoiMuse(MA.sai, "sai-lenh", `Nhạc phải là MP3/WAV/M4A: ${am}`);
   const ra = path.resolve(co.ra || path.join(DATA, "video"));
   fs.mkdirSync(ra, { recursive: true });
   const hetGio = Math.max(60, Number(co.het_gio) || 600) * 1000;
@@ -374,7 +380,7 @@ async function lenhVideo(vitri, co) {
 
   const ctx = await moChrome(co.hien);
   try {
-    await batVpn(ctx);
+    await batVpn(ctx, { noiLai: !!co.doi_vpn });   // --doi-vpn: ngắt rồi nối lại để lấy IP mới (Muse chặn khu vực theo IP)
     const page = ctx.pages()[0] || await ctx.newPage();
     await moMuse(ctx, page);
     const t = await choTrang(page);
@@ -384,20 +390,26 @@ async function lenhVideo(vitri, co) {
 
     await page.evaluate((THE_VIDEO) => document.querySelectorAll(`video, ${THE_VIDEO}`).forEach((v) => v.setAttribute("data-muse-cu", "1")), THE_VIDEO);
 
-    if (anh.length) {
+    if (anh.length || am) {
       const input = page.locator("input[type='file']").first();
       if (!await input.count()) throw new LoiMuse(MA.giaoDien, "khong-thay-o-anh", "Không thấy chỗ đính kèm ảnh trên muse.ai");
       const truoc = await page.locator("img[src^='blob:'], img[src^='data:']").count();
-      await input.setInputFiles(anh);
+      await input.setInputFiles(am ? [...anh, am] : anh);
       const hetAnh = Date.now() + 60_000;
       while (await page.locator("img[src^='blob:'], img[src^='data:']").count() < truoc + anh.length) {
         if (Date.now() > hetAnh) throw new LoiMuse(MA.giaoDien, "anh-chua-len", "Ảnh đính kèm chưa hiện sau 60 giây");
         await page.waitForTimeout(500);
       }
+      if (am) {                                   // nhạc: chờ tên file hiện trong ô đính kèm (tối đa 60 giây)
+        const ten = path.basename(am).replace(/\.[^.]+$/, "");
+        const hetAm = Date.now() + 60_000;
+        while (!(await page.getByText(ten, { exact: false }).count()) && Date.now() < hetAm) await page.waitForTimeout(500);
+        await page.waitForTimeout(3000);
+      }
       await page.waitForTimeout(1500);
     }
 
-    const tin = soanTinNhan(moTa, anh.length, khung, giay);
+    const tin = soanTinNhan(moTa, anh.length, khung, giay, !!am);
     await o.click();
     await o.fill(tin);
     await page.waitForTimeout(300);
