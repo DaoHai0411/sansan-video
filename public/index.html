@@ -297,7 +297,7 @@
     <button class="thuGon" id="thuGon" title="Thu gọn menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
   </div>
   <a class="muc" href="#studio" data-trang="studio" title="Studio AI"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Studio AI</span></a>
-  <a class="muc" href="#mini-app" data-trang="mini-app" title="Mini App"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span>Mini App</span></a>
+  <a class="muc" href="#mini-app" data-trang="mini-app" title="App"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span>App</span></a>
   <a class="muc" href="#tao-app" data-trang="tao-app" title="Tạo app AI"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></span><span>Tạo app AI</span></a>
 </aside>
 <div class="chao" id="chao" hidden></div>
@@ -346,7 +346,7 @@
   </div>
 </footer>
 </section>
-<section class="trang" data-trang="mini-app" hidden><div class="rong"><div><b>Mini App</b>Sắp có</div></div></section>
+<section class="trang" data-trang="mini-app" hidden><div class="rong"><div><b>App</b>Sắp có</div></div></section>
 <section class="trang" data-trang="tao-app" hidden><div class="rong"><div><b>Tạo app AI</b>Sắp có</div></div></section>
 </div>
 
@@ -354,7 +354,7 @@
 const $ = (s) => document.querySelector(s);
 
 // ─── Menu trái: chuyển trang theo #hash, thu gọn nhớ trong máy ───────────────
-const TEN_TRANG = { studio: "Studio AI", "mini-app": "Mini App", "tao-app": "Tạo app AI" };
+const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "tao-app": "Tạo app AI" };
 function doiTrang() {
   const t = TEN_TRANG[location.hash.slice(1)] ? location.hash.slice(1) : "studio";
   document.querySelectorAll(".trang").forEach((el) => { el.hidden = el.dataset.trang !== t; });
