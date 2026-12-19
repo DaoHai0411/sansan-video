@@ -1058,7 +1058,7 @@ function veRv(r) {
       <div class="muc2">3 cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
       ${(r.canh || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-canh="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
       <div class="hang"><button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-xoa="${r.id}">Xoá</button>
-      <span class="demChu">Tốn 3 lượt Muse (~15% hạn mức tuần)</span></div>`;
+      <span class="demChu">${((n) => n ? `Tốn khoảng ${n * 5}% token tuần` : "Không tốn token, chỉ ghép lại tiếng")([0, 1, 2].filter((i) => !r.clip?.[i]).length)}</span></div>`;
   }
   if (r.trangThai === "dang-chay") {
     const viTri = TEN_BUOC.findIndex((x) => x[0] === r.buoc), xong = (b) => TEN_BUOC.findIndex((x) => x[0] === b) < viTri;
@@ -1072,7 +1072,7 @@ function veRv(r) {
   if (r.trangThai === "xong") {
     than = `<div class="khungDt ${r.khung === "16:9" ? "ngang" : ""}"><video src="/video/${esc(r.video)}" controls playsinline preload="metadata"></video></div>
       <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="review-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
-      <button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây${r.tempo > 1 ? ` · lời đọc nhanh ×${r.tempo} cho vừa` : ""}</span></div>`;
+      <button class="nut" data-rv-sua="${r.id}">Sửa lời đọc</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây${r.tempo > 1 ? ` · lời đọc nhanh ×${r.tempo} cho vừa` : ""}</span></div>`;
   }
   return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
 }
@@ -1101,6 +1101,8 @@ $("#rvDs").addEventListener("click", async (e) => {
       await api(`/api/review/${id}/chay`, { loi: [...document.querySelectorAll(`[data-loi="${id}"]`)].map((t) => t.value),
         canh: [...document.querySelectorAll(`[data-canh="${id}"]`)].map((t) => t.value) });
     }
+    const s = e.target.closest("[data-rv-sua]");
+    if (s) { s.disabled = true; capNhatRv(await api(`/api/review/${s.dataset.rvSua}/sua-loi`, {})); }
     if (l) { l.disabled = true; const r = await api(`/api/review/${l.dataset.rvLai}/lam-lai`, {}); capNhatRv(r); document.getElementById(`rv-${r.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); l.disabled = false; }
     if (x && confirm("Xoá video review này khỏi danh sách?")) await api(`/api/review/${x.dataset.rvXoa}/xoa`, {});
   } catch (err) { alert(err.message); if (c) c.disabled = false; }

@@ -5,16 +5,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 
-const GIONG = { nu: "vi-VN-HoaiMyNeural", nam: "vi-VN-NamMinhNeural" };
+// Anh Hải chọn Thục Đoan 19/12/2026 (nữ miền Nam)
+const GIONG = { nu: { vieneu: "Thục Đoan", edge: "vi-VN-HoaiMyNeural" }, nam: { vieneu: "Adam", edge: "vi-VN-NamMinhNeural" } };
+const VIENEU = process.env.MUSE_VIENEU || "C:\\giong-viet\\.venv\\Scripts\\python.exe";
 const KICH_THUOC = { "9:16": [720, 1280], "16:9": [1280, 720] };
 const CHUYEN = 0.4;               // giây mờ chuyển giữa hai clip
 const PYTHON = process.env.MUSE_PYTHON || "python";
 
-const LOI_DAN = `Bạn viết kịch bản video review sản phẩm bán hàng dài 30 giây, giọng đọc tiếng Việt tự nhiên, thân thiện kiểu TikTok/Reels.
+const LOI_DAN = `Bạn viết kịch bản video review sản phẩm bán hàng dài 30 giây, giọng nữ miền Nam nói chuyện tự nhiên, thân thiện kiểu TikTok/Reels.
+Viết như người Sài Gòn nói: dùng nha, nè, á, dữ lắm, mấy bạn, coi, vô, liền, thôi… vừa phải, mỗi câu tối đa một hai từ; không dùng nhé, ạ, vậy đấy, cực kỳ.
+Số và phần trăm viết bằng chữ để đọc đúng (278.000đ → hai trăm bảy mươi tám ngàn; 52% → năm mươi hai phần trăm).
 Trả về DUY NHẤT một JSON, không markdown, dạng:
 {"loi": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"], "canh": ["cảnh 1", "cảnh 2", "cảnh 3"]}
-"loi" là 5 câu đọc nối tiếp, tổng 65–80 chữ:
-1. Câu dẫn chạm đúng vấn đề của người xem, kết bằng "đừng lướt vội nhé" hoặc tương tự (dưới 12 chữ).
+"loi" là 5 câu đọc nối tiếp, tổng 75–90 chữ:
+1. Câu dẫn chạm đúng vấn đề của người xem, kết bằng "khoan lướt vội nha" hoặc tương tự (dưới 12 chữ).
 2. Giới thiệu sản phẩm là gì.
 3–4. Công dụng nổi bật, dựa ĐÚNG thông tin người bán đưa, không bịa công dụng, không hứa chữa bệnh.
 5. Giá và mức giảm (nếu có), rồi kêu gọi bấm giỏ hàng xem giá.
@@ -33,11 +37,11 @@ function canhMacDinh(ten) {
 function loiMacDinh({ ten, congDung, gia, giam }) {
   const cd = congDung.trim().replace(/\s+/g, " ");
   return [
-    "Khoan lướt đã, món này đáng để bạn xem nè!",
-    `Đây là ${ten}, sản phẩm được rất nhiều người quan tâm dạo này.`,
+    "Khoan lướt vội nha, món này đáng coi lắm nè!",
+    `Nay mình giới thiệu cho mấy bạn ${ten} nè, món này dạo này nhiều người hỏi dữ lắm.`,
     /[.!?…]$/.test(cd) ? cd : `${cd}.`,
-    gia ? `Hiện đang có giá ${gia}${giam ? `, giảm ${giam} so với giá gốc` : ""}.` : "Giá đang rất tốt nhé.",
-    "Ai đang cần thì bấm giỏ hàng, xem giá hiện tại nhé!",
+    gia ? `Giá đang có ${gia} thôi${giam ? `, giảm tới ${giam} lận` : ""}.` : "Giá đang tốt lắm nha.",
+    "Bạn nào đang cần thì bấm vô giỏ hàng coi giá liền nha!",
   ];
 }
 
@@ -85,12 +89,23 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
     r.trangThai = "cho-duyet"; bao(r);
   }
 
+  // Giọng miền Nam VieNeu đọc ngay trên máy; máy không có hoặc hỏng thì dùng giọng edge-tts.
   async function docLoi(r, thuMuc) {
-    const giongTho = path.join(thuMuc, "giong-tho.mp3");
-    fs.writeFileSync(path.join(thuMuc, "loi.txt"), r.loi.map((c) => c.trim()).filter(Boolean).join(" "), "utf8");
-    await chay(PYTHON, ["-I", "-m", "edge_tts", "--voice", GIONG[r.giong] || GIONG.nu, "--rate", "+8%",
-      "-f", path.join(thuMuc, "loi.txt"), "--write-media", giongTho], { hetGioMs: 120_000 });
-    return giongTho;
+    const cau = r.loi.map((c) => c.trim()).filter(Boolean);
+    const g = GIONG[r.giong] || GIONG.nu;
+    if (fs.existsSync(VIENEU)) {
+      const ra = path.join(thuMuc, "giong-tho.wav"), tep = path.join(thuMuc, "loi.json");
+      fs.writeFileSync(tep, JSON.stringify(cau), "utf8");
+      try {
+        await chay(VIENEU, ["-X", "utf8", path.join(import.meta.dirname, "giong-doc.py"), tep, g.vieneu, ra], { hetGioMs: 240_000 });
+        return ra;
+      } catch (e) { r.canhBao = `Giọng ${g.vieneu} không đọc được, đang dùng giọng dự phòng (${e.message.slice(0, 120)})`; }
+    }
+    const ra = path.join(thuMuc, "giong-tho.mp3");
+    fs.writeFileSync(path.join(thuMuc, "loi.txt"), cau.join(" "), "utf8");
+    await chay(PYTHON, ["-I", "-m", "edge_tts", "--voice", g.edge, "--rate", "+8%",
+      "-f", path.join(thuMuc, "loi.txt"), "--write-media", ra], { hetGioMs: 120_000 });
+    return ra;
   }
 
   async function chayViec(r) {
@@ -163,7 +178,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         vao.push("-stream_loop", "-1", "-i", path.join(THU_MUC, r.id, r.nhac));
         loc.push(`[4:a]volume=0.16,afade=t=out:st=${(dVideo - 1.5).toFixed(2)}:d=1.5[n]`, `[3:a][n]amix=inputs=2:duration=first:normalize=0[a]`);
       } else loc.push("[3:a]anull[a]");
-      const ra = path.join(THU_MUC_VIDEO, `review-${r.id}.mp4`);
+      const ra = path.join(THU_MUC_VIDEO, `review-${r.id}-${Date.now().toString(36)}.mp4`);
       await chay("ffmpeg", ["-v", "error", "-y", ...vao, "-filter_complex", loc.join(";"), "-map", "[v]", "-map", "[a]",
         "-t", dVideo.toFixed(3), "-c:v", "libx264", "-crf", "19", "-preset", "veryfast", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", ra],
         { hetGioMs: 600_000 });
@@ -202,7 +217,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
       return true;
     }
 
-    const m = /^\/api\/review\/([a-f0-9]+)\/(chay|xoa|lam-lai)$/.exec(p);
+    const m = /^\/api\/review\/([a-f0-9]+)\/(chay|xoa|lam-lai|sua-loi)$/.exec(p);
     if (req.method === "POST" && m) {
       const r = ds.find((x) => x.id === m[1]);
       if (!r) { guiJson(res, 404, { loi: "Không thấy video review này" }); return true; }
@@ -210,6 +225,11 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         if (r.trangThai === "dang-chay") { guiJson(res, 409, { loi: "Đang chạy, chờ xong rồi xoá" }); return true; }
         ds = ds.filter((x) => x !== r); luu(); phat("review-xoa", { id: r.id });
         guiJson(res, 200, { ok: true }); return true;
+      }
+      if (m[2] === "sua-loi") {                  // mở lại lời đọc; clip đã có giữ nguyên nên chỉ ghép lại tiếng
+        if (r.trangThai !== "xong") { guiJson(res, 409, { loi: "Video này chưa xong" }); return true; }
+        r.trangThai = "cho-duyet"; bao(r);
+        guiJson(res, 200, r); return true;
       }
       if (m[2] === "lam-lai") {                  // bản mới cùng ảnh, lời và cảnh; bản cũ giữ nguyên
         if (!r.loi?.length || r.trangThai === "dang-chay") { guiJson(res, 409, { loi: "Video này đang chạy, chờ xong rồi làm lại" }); return true; }
