@@ -639,6 +639,7 @@ async function lenhNhieuVideo([tep], co) {
         baoBuoc(v.so, "dang-tao");
         for (let i = 0; i < 40 && /\/thread\/new/.test(v.page.url()); i++) await v.page.waitForTimeout(500);
         if (/\/thread\/[0-9a-f-]{20,}/.test(v.page.url())) baoBuoc(v.so, "dang-tao", { url: v.page.url() });
+        v.chuaCoChat = /\/thread\/new/.test(v.page.url());      // tin vào được thì Muse đổi địa chỉ sang đoạn chat riêng ngay
       } catch (e) {
         v.loi = goiLoi(e); baoBuoc(v.so, "loi");
         if (!viec.some((x) => x.guiLuc)) throw e;              // chưa gửi được cảnh nào: dừng, lượt sau làm lại từ đầu
@@ -655,6 +656,10 @@ async function lenhNhieuVideo([tep], co) {
           if (MAU_KHU_VUC.some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "khu-vuc", "Muse chặn tạo video ở khu vực này", tra.slice(0, 400));
           if (MAU_TU_CHOI.some((m) => m.test(tra)) && Date.now() - v.doiLuc > 8000) throw new LoiMuse(MA.traLoiChu, "tu-choi", "Muse không tạo video", tra.slice(0, 500));
           if (chu !== v.chuCu) { v.chuCu = chu; v.doiLuc = Date.now(); }
+          if (v.chuaCoChat) {
+            if (/\/thread\/[0-9a-f-]{20,}/.test(v.page.url())) { v.chuaCoChat = false; baoBuoc(v.so, "dang-tao", { url: v.page.url() }); }
+            else if (Date.now() - v.guiLuc > 90_000) throw new LoiMuse(MA.giaoDien, "khong-gui-duoc", "Mạng VPN chập chờn, Muse không nhận được tin nhắn", "Bấm Chạy tiếp để gửi lại, cảnh này chưa tốn lượt");
+          }
           if (Date.now() - v.guiLuc > hetGio) throw new LoiMuse(MA.hetGio, "het-gio", "Hết giờ chờ video, tin nhắn đã gửi", "Vào muse.ai xem, đừng gửi lại ngay kẻo tốn thêm hạn mức");
           if (Date.now() - Math.max(v.doiLuc, v.taiLuc) > 75_000 && !/\/thread\/new/.test(v.page.url())) {   // VPN hay đứt kết nối ngầm: tải lại trang, Muse vẫn làm tiếp
             v.taiLuc = Date.now();
