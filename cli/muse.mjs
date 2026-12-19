@@ -262,18 +262,19 @@ async function theVideoMoi(page, moc) {
 
 // Mở thẻ video trong trình xem và chờ nạp. Đo 19/12: qua VPN miễn phí trình xem quay mãi (chờ 6 phút vẫn quay), tắt VPN thì
 // 2 giây là xong. Muse chỉ chặn vùng lúc TẠO video → tắt VPN rồi mới tải; 3 lượt không được mới thử lại qua VPN.
-async function choTheVideo(page, giay = 45) {
+// Có moc thì chỉ tính thẻ nằm sau đúng tin nhắn đó: mở đoạn chat, Muse có lúc hiện thoáng khung chat chính, lấy thẻ cuối là lấy nhầm clip (19/12).
+async function choTheVideo(page, giay = 45, moc = "") {
   const het = Date.now() + giay * 1000;
   let n = 0, deu = 0;
   while (Date.now() < het && deu < 3) {
-    const m = await page.locator(THE_VIDEO).count().catch(() => 0);
+    const m = moc ? await theVideoMoi(page, moc).then((d) => (d.length ? d.at(-1).i + 1 : 0), () => 0) : await page.locator(THE_VIDEO).count().catch(() => 0);
     deu = m && m === n ? deu + 1 : 0;
     n = m;
     await page.waitForTimeout(1000);
   }
   return n;
 }
-async function layVideoTuThe(ctx, page, viTri, { daTatVpn = false } = {}) {
+async function layVideoTuThe(ctx, page, viTri, { daTatVpn = false, moc = "" } = {}) {
   const nhan = (i) => page.locator(THE_VIDEO).nth(i).locator("[data-hatch-video-wrapper]").first();
   const ten = await nhan(viTri).getAttribute("aria-label").catch(() => null);
   for (let lan = 1; lan <= 5; lan++) {
@@ -282,7 +283,7 @@ async function layVideoTuThe(ctx, page, viTri, { daTatVpn = false } = {}) {
       const doi = lan === 1 && !daTatVpn && await tatVpn(ctx);       // đang tắt sẵn thì trang còn dùng được, khỏi tải lại
       if (lan > 1 || doi) {
         await taiLai(page);
-        const n = await choTheVideo(page);
+        const n = await choTheVideo(page, 45, moc);
         let i = n - 1;
         while (i >= 0 && ten && await nhan(i).getAttribute("aria-label").catch(() => null) !== ten) i--;
         if (i < 0) continue;
@@ -645,6 +646,8 @@ const baoBuoc = (so, buoc, them = {}) => console.error(`@@${JSON.stringify({ so,
 const goiLoi = (e) => (e instanceof LoiMuse ? { type: e.loai, detail: e.message, remediation: e.goiY, exit_code: e.ma } : { type: "loi-khac", detail: String(e?.message || e).split("\n")[0], exit_code: 1 });
 // Đoạn chữ riêng của một cảnh: câu trong ngoặc kép DÀI NHẤT (lời nói). Câu đầu là tên sản phẩm, cảnh nào cũng có.
 const dauRieng = (chu) => [...chu.matchAll(/"([^"]{10,})"/g)].map((m) => m[1]).sort((a, b) => b.length - a.length)[0] || chu.slice(0, 200);
+// Mốc nhận ra tin nhắn của cảnh trên trang: lời nói nếu có, không thì câu cuối mô tả.
+const mocRieng = (chu) => (/"[^"]{20,}"/.test(chu) ? dauRieng(chu) : chu.slice(-40));
 // Tìm trong mấy đoạn chat mới nhất đoạn có đúng lời cảnh này. Trả địa chỉ, "" nếu chắc là không có; không mở được danh sách thì ném lỗi.
 async function timDoanChat(page, dau, boQua) {
   await taiLai(page, MUSE_URL);
@@ -695,7 +698,7 @@ async function lenhNhieuVideo([tep], co) {
     };
     for (const c of ds) {
       const chu = c.moTa.replace(/\s+/g, " ").trim();
-      const v = { c, so: c.so, lan: 0, hut: 0, cu: new Set(), moc: chu.slice(-40), dau: dauRieng(chu), chuCu: "", doiLuc: Date.now() };
+      const v = { c, so: c.so, lan: 0, hut: 0, cu: new Set(), moc: mocRieng(chu), dau: dauRieng(chu), chuCu: "", doiLuc: Date.now() };
       viec.push(v);
       try {
         v.page = await ctx.newPage();
@@ -780,10 +783,12 @@ async function lenhNhieuVideo([tep], co) {
       for (const v of coThe) {
         try {
           await taiLai(v.page, v.url);
-          const n = await choTheVideo(v.page);
+          const n = await choTheVideo(v.page, 45, v.moc);
           if (!n) throw new LoiMuse(MA.giaoDien, "khong-mo-duoc-video", "Muse đã tạo video nhưng không mở lại được đoạn chat", "Vào muse.ai mở video tải tay");
-          const x = await layVideoTuThe(ctx, v.page, n - 1, { daTatVpn: true });
+          const x = await layVideoTuThe(ctx, v.page, n - 1, { daTatVpn: true, moc: v.moc });
           const buf = await taiVideo(v.page, x.src);
+          v.bam = crypto.createHash("sha1").update(buf).digest("hex");
+          if (viec.some((y) => y !== v && y.bam === v.bam) || Math.abs(x.d - giay) > 5) throw new LoiMuse(MA.giaoDien, "nham-video", "Clip lấy về không phải của cảnh này", "Bấm Chạy tiếp để lấy lại");
           v.path = path.join(ra, `muse-video-${crypto.randomBytes(4).toString("hex")}.mp4`);
           fs.writeFileSync(v.path, buf, { flag: "wx" });
           v.giay = Math.round(x.d * 10) / 10;

@@ -18,3 +18,9 @@ test("nhận đúng đoạn chat của từng cảnh, không lấy nhầm tên s
   const dau = new Function(`return ${/const dauRieng = ([^\n]*);/.exec(ma)[1]}`)();
   assert.equal(dau('sản phẩm "Túi xách nữ": giữ đúng. Nói đúng nguyên văn: "Mình để ý cái viền đen quanh nắp túi" Giọng nữ'), "Mình để ý cái viền đen quanh nắp túi");
 });
+test("mốc của từng cảnh khác nhau dù câu cuối lời nhắc giống nhau", () => {
+  const lay1 = (ten) => new RegExp(`const ${ten} = ([^\\n]*);`).exec(ma)[1];
+  const moc = new Function(`const dauRieng = ${lay1("dauRieng")}; return ${lay1("mocRieng")}`)();
+  const tin = (loi) => `sản phẩm "Túi xách nữ". Nói đúng: "${loi}" Không có chữ, phụ đề hay logo chèn lên hình.`;
+  assert.notEqual(moc(tin("Đeo túi trắng có sợ khó phối không")), moc(tin("Sáng đi làm mình cầm tay, trưa vẫn hợp")));
+});
