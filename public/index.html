@@ -713,7 +713,7 @@
   .taLuoi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .theApp { max-width: none; display: block; position: relative; padding: 0; border-radius: 22px; overflow: hidden; aspect-ratio: 4/5; isolation: isolate; }
   .taNen { position: absolute; inset: 0; display: grid; place-items: center; background: #1b1d22; color: #69717e; transition: transform .6s var(--lo); }
-  .taNen video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; display: block; }
+  .taNen video { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 50% 60%; display: block; }
   .taNen > svg { width: 84px; height: 84px; stroke-width: 1.4; margin-bottom: 70px; }
   .taChu { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 110px 20px 20px; color: #fff; }
   .taChu::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0,0,0,.88) 0, rgba(0,0,0,.72) 38%, rgba(0,0,0,0) 100%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent); }
@@ -724,7 +724,7 @@
   @media (max-width: 1080px) { .taLuoi { gap: 14px; } .taChu { gap: 11px; padding: 90px 14px 14px; } .theApp .bieu { width: 42px; height: 42px; border-radius: 12px; } .theApp .bieu svg { width: 21px; height: 21px; } .theApp .taChu b { font-size: 17px; } .theApp .toi { width: 20px; height: 20px; } }
   @media (max-width: 760px) {
     .taLuoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .theApp { border-radius: 18px; }
-    .theApp:first-child { grid-column: 1 / -1; aspect-ratio: 1/1; } .theApp:first-child .taChu { padding: 100px 18px 18px; } .theApp:first-child b { font-size: 24px; } .theApp:first-child .bieu { width: 50px; height: 50px; }
+    .theApp:first-child { grid-column: 1 / -1; aspect-ratio: 4/5; } .theApp:first-child .taChu { padding: 100px 18px 18px; } .theApp:first-child b { font-size: 24px; } .theApp:first-child .bieu { width: 50px; height: 50px; }
     .theApp:not(:first-child) .toi { display: none; } .theApp:not(:first-child) .taChu b { font-size: 16px; } .theApp:not(:first-child) .bieu { width: 36px; height: 36px; border-radius: 10px; } .taNen > svg { width: 56px; height: 56px; margin-bottom: 46px; }
   }
 </style>
