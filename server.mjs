@@ -8,6 +8,7 @@ import os from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { taoAppReview } from "./review.mjs";
+import { dsAccNgoai, chromeDangChay, mocHoi, chayDoiAcc, accTuId } from "./acc-ngoai.mjs";
 
 const GOC = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.MUSE_DATA_DIR || path.join(GOC, "data");
@@ -110,13 +111,14 @@ const TEP_HO_SO = path.join(DATA, "ho-so.json");
 let hoSo;
 try { hoSo = JSON.parse(fs.readFileSync(TEP_HO_SO, "utf8")); } catch { hoSo = null; }
 if (!hoSo?.ds?.length) hoSo = { ds: [{ id: "mac-dinh", ten: "Muse 1" }], dangDung: "mac-dinh" };
-if (!hoSo.ds.some((h) => h.id === hoSo.dangDung)) hoSo.dangDung = hoSo.ds[0].id;
+const tatCaHoSo = () => [...hoSo.ds, ...dsAccNgoai()];      // hồ sơ của Muse Chat + acc từ tool Quản lý Chrome
+if (!tatCaHoSo().some((h) => h.id === hoSo.dangDung)) hoSo.dangDung = hoSo.ds[0].id;
 const luuHoSo = () => fs.writeFileSync(TEP_HO_SO, JSON.stringify(hoSo, null, 1));
 luuHoSo();
 const thuMucHoSo = (id) => (id === "mac-dinh" ? path.join(DATA, "trinh-duyet") : path.join(DATA, "ho-so", id));
 const ttHoSo = {};                 // id → { dang_nhap, luc, loi }
 let dangDangNhap = null;           // id hồ sơ đang mở cửa sổ đăng nhập
-const timHoSo = (id) => hoSo.ds.find((h) => h.id === id);
+const timHoSo = (id) => tatCaHoSo().find((h) => h.id === id);
 // Hạn mức tuần đọc từ Settings → Usage của muse.ai, lưu ra file để khởi động lại vẫn còn: id → { da_dung, hoi_lai, goi, luc }
 const TEP_HAN_MUC = path.join(DATA, "han-muc.json");
 let hanMuc = {};
@@ -126,15 +128,56 @@ function ghiHanMuc(id, hm) {
   hanMuc[id] = hm;
   fs.writeFileSync(TEP_HAN_MUC, JSON.stringify(hanMuc, null, 1));
 }
+// Acc hết lượt tạo video: id → mốc có lại (ms)
+const TEP_HET = path.join(DATA, "het-luot.json");
+let hetHan = {};
+try { hetHan = JSON.parse(fs.readFileSync(TEP_HET, "utf8")) || {}; } catch {}
+const luuHet = () => fs.writeFileSync(TEP_HET, JSON.stringify(hetHan, null, 1));
 function goiHoSo() {
-  return { ds: hoSo.ds.map((h) => ({ ...h, tt: ttHoSo[h.id] || null, hanMuc: hanMuc[h.id] || null })), dangDung: hoSo.dangDung, dangDangNhap };
+  return { ds: tatCaHoSo().map((h) => ({ ...h, tt: ttHoSo[h.id] || null, hanMuc: hanMuc[h.id] || null, hetDen: hetHan[h.id] > Date.now() ? hetHan[h.id] : null })), dangDung: hoSo.dangDung, dangDangNhap };
 }
 const phatHoSo = () => phat("ho-so", goiHoSo());
+let dauNgoai = JSON.stringify(dsAccNgoai());
+setInterval(() => {                 // tool Quản lý Chrome vừa thêm / bỏ / đổi tên acc
+  const moi = JSON.stringify(dsAccNgoai());
+  if (moi === dauNgoai) return;
+  dauNgoai = moi;
+  if (!timHoSo(hoSo.dangDung)) { hoSo.dangDung = hoSo.ds[0].id; luuHoSo(); }
+  phatHoSo();
+}, 2000).unref();
+
+// Tạo video; acc hết lượt thì tự sang acc kế tiếp. choDong(true/false): đang chờ anh đóng Chrome của tool hay không.
+function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq } = {}) {
+  return chayDoiAcc({
+    tu, ds: tatCaHoSo, hetHan, tt: ttHoSo,
+    chay: async (id) => {
+      const goi = async (them = []) => { const k = await chayMuse([...doiSo, "--ho-so", id, ...them], { hetGioMs: 15 * 60_000 }); ghiHanMuc(id, k.han_muc); return k; };
+      const kq = await lamLai(await goi(), goi);
+      if (kq.status === "ok") { ttHoSo[id] = { dang_nhap: true, luc: Date.now() }; if (hetHan[id]) { delete hetHan[id]; luuHet(); } }
+      else if (kq.exit_code === 3) ttHoSo[id] = { dang_nhap: false, luc: Date.now() };
+      phatHoSo();
+      return kq;
+    },
+    danhDauHet: (id, kq) => { hetHan[id] = mocHoi(kq.han_muc?.hoi_lai || hanMuc[id]?.hoi_lai); luuHet(); phatHoSo(); },
+    danhDauTt: () => {},
+    doiAcc: (id) => { hoSo.dangDung = id; luuHoSo(); phatHoSo(); doiAcc(id, timHoSo(id)?.ten || id); },
+    choChrome: async () => {
+      const het = Date.now() + 2 * 3600_000;
+      let bao = false;
+      while (chromeDangChay()) {
+        if (!bao) { bao = true; choDong(true); }
+        if (Date.now() > het) { choDong(false); return false; }
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+      if (bao) choDong(false);
+      return true;
+    },
+  });
+}
 
 // ─── App Review sản phẩm (review.mjs) ─────────────────────────────────────
 const appReview = taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, phat, maMoi, gioVN, hoiClaude,
-  chayMuse: (...a) => chayMuse(...a), luuAnh: (...a) => luuAnh(...a),
-  hoSoDangDung: () => hoSo.dangDung, ghiHanMuc: (id, hm) => { ghiHanMuc(id, hm); phatHoSo(); } });
+  luuAnh: (...a) => luuAnh(...a), taoVideo: (doiSo, tuyChon) => taoVideo(hoSo.dangDung, doiSo, tuyChon) });
 
 // ─── Hàng đợi: một video một lúc ──────────────────────────────────────────
 const hang = [];
@@ -149,28 +192,24 @@ async function chayHang() {
     let kq;
     if (!hs) kq = { status: "fail", error: { detail: "Hồ sơ Muse của tin này đã bị xoá", remediation: "Chọn hồ sơ khác rồi tạo lại" } };
     else {
-      const doiSo = ["video", m.prompt, "--khung", m.khung, "--ra", THU_MUC_VIDEO, "--ho-so", m.hoSo];
+      const doiSo = ["video", m.prompt, "--khung", m.khung, "--ra", THU_MUC_VIDEO];
       if (m.giay) doiSo.push("--giay", String(m.giay));
       for (const a of m.anh || []) doiSo.push("--anh", path.join(THU_MUC_ANH, a));
-      kq = await chayMuse(doiSo, { hetGioMs: 15 * 60_000 });
+      ({ kq } = await taoVideo(m.hoSo, doiSo, {
+        choDong: (b) => { if (b) m.choDong = true; else { delete m.choDong; m.batDau = Date.now(); } capNhat(m); },
+        doiAcc: (id) => { m.hoSo = id; m.batDau = Date.now(); capNhat(m); },
+      }));
+      delete m.choDong;
     }
     if (kq.status === "ok") {
       m.trangThai = "xong";
       m.video = path.basename(kq.path);
       m.thongTin = { giay: kq.duration_seconds, rong: kq.width, cao: kq.height, mat: kq.elapsed_seconds };
-      ttHoSo[m.hoSo] = { dang_nhap: true, luc: Date.now() };
-      ghiHanMuc(m.hoSo, kq.han_muc);
     } else {
-      ghiHanMuc(m.hoSo, kq.han_muc);
       m.trangThai = "loi";
       m.loi = kq.error || { detail: "Lỗi không rõ" };
       if (kq.exit_code === 3) {
-        m.loi.remediation = `Đăng nhập lại hồ sơ ${hs?.ten || ""} ở góc trên, hoặc chọn hồ sơ khác, rồi tạo lại`;
-        ttHoSo[m.hoSo] = { dang_nhap: false, luc: Date.now() };
-      }
-      if (m.loi.type === "het-han-muc") {
-        m.loi.remediation = `Hồ sơ ${hs?.ten || ""} hết hạn mức — chọn hồ sơ Muse khác ở góc trên rồi bấm Tạo lại`;
-        ttHoSo[m.hoSo] = { ...(ttHoSo[m.hoSo] || { dang_nhap: true }), het_han_muc: true, luc: Date.now() };
+        m.loi.remediation = `Đăng nhập lại hồ sơ ${timHoSo(m.hoSo)?.ten || ""} ${accTuId(m.hoSo) ? "ở tool Quản lý Chrome" : "ở góc trên"}, hoặc chọn hồ sơ khác, rồi tạo lại`;
       }
     }
     m.xongLuc = gioVN();
@@ -182,10 +221,10 @@ async function chayHang() {
 // ─── Trạng thái đăng nhập của hồ sơ (đệm 2 phút; không kiểm khi CLI đang bận vì có khoá) ──
 const dangKiem = {};
 async function layTrangThai(id = hoSo.dangDung, ep = false) {
-  if (dangChay || dangDangNhap || hang.length || !timHoSo(id)) return ttHoSo[id];
+  if (dangChay || dangDangNhap || hang.length || !timHoSo(id) || (accTuId(id) && chromeDangChay())) return ttHoSo[id];
   if (!ep && ttHoSo[id] && Date.now() - ttHoSo[id].luc < 120_000) return ttHoSo[id];
   dangKiem[id] ||= chayMuse(["trang-thai", "--ho-so", id], { hetGioMs: 90_000 }).then((kq) => {
-    if (kq.exit_code === 11) return ttHoSo[id];          // CLI đang bận, giữ trạng thái cũ
+    if (kq.exit_code === 11 || kq.error?.type === "chrome-ban") return ttHoSo[id];          // CLI đang bận, giữ trạng thái cũ
     ttHoSo[id] = { dang_nhap: !!kq.dang_nhap, luc: Date.now(), loi: kq.status === "fail" ? kq.error?.detail : undefined };
     ghiHanMuc(id, kq.han_muc);
     phatHoSo();
@@ -254,6 +293,8 @@ const may = http.createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === "GET" && p === "/api/ho-so") return guiJson(res, 200, goiHoSo());
+
     // Hồ sơ Muse: thêm / chọn / đổi tên / xoá / đăng nhập
     if (req.method === "POST" && p === "/api/ho-so") {
       const b = await docBody(req);
@@ -270,6 +311,7 @@ const may = http.createServer(async (req, res) => {
       if (!h) return guiJson(res, 404, { loi: "Không có hồ sơ này" });
       if (viec === "han-muc") {           // bấm làm mới % hạn mức
         if (dangChay || dangDangNhap) return guiJson(res, 409, { loi: "Đang bận, đọc hạn mức sau khi xong" });
+        if (accTuId(id) && chromeDangChay()) return guiJson(res, 409, { loi: "Đóng Chrome của tool Quản lý Chrome rồi đọc lại" });
         await layTrangThai(id, true);
         return guiJson(res, 200, goiHoSo());
       }
@@ -279,6 +321,7 @@ const may = http.createServer(async (req, res) => {
         if (!ttHoSo[id]) layTrangThai(id, true);
         return;
       }
+      if (h.ngoai) return guiJson(res, 409, { loi: "Acc này quản lý ở tool Quản lý Chrome" });
       if (viec === "doi-ten") {
         const b = await docBody(req);
         const ten = String(b.ten || "").trim().slice(0, 40);
@@ -294,7 +337,7 @@ const may = http.createServer(async (req, res) => {
         catch (e) { return guiJson(res, 409, { loi: `Không xoá được (${e.code}) — đóng cửa sổ Chrome của hồ sơ này rồi thử lại` }); }
         hoSo.ds = hoSo.ds.filter((x) => x.id !== id);
         if (hoSo.dangDung === id) hoSo.dangDung = hoSo.ds[0].id;
-        delete ttHoSo[id]; delete hanMuc[id]; fs.writeFileSync(TEP_HAN_MUC, JSON.stringify(hanMuc, null, 1)); luuHoSo(); phatHoSo();
+        delete ttHoSo[id]; delete hanMuc[id]; delete hetHan[id]; luuHet(); fs.writeFileSync(TEP_HAN_MUC, JSON.stringify(hanMuc, null, 1)); luuHoSo(); phatHoSo();
         return guiJson(res, 200, { ok: true });
       }
       // dang-nhap / mo (mở Chrome của hồ sơ để cài VPN…)

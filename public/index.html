@@ -94,6 +94,7 @@
   .hm .lammoi.quay svg { animation: quay 1s linear infinite; }
   @keyframes quay { to { transform: rotate(360deg); } }
   .hmNut { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--vien); font-size: 12px; color: var(--mo); }
+  .hmNut[hidden] { display: none !important; }
   .hmNut .thanh { width: 40px; height: 4px; border-radius: 2px; background: var(--vien); overflow: hidden; }
   .hmNut .thanh i { display: block; height: 100%; background: var(--nhan); }
   .hmNut.vang .thanh i { background: var(--vang); } .hmNut.do .thanh i { background: var(--do); }
@@ -847,7 +848,7 @@ function veMay(m) {
       <textarea class="prompt" data-prompt="${m.id}" style="margin-top:10px">${esc(m.prompt)}</textarea>
       <div class="hang"><button class="nut ${daGui ? "" : "chinh"}" data-tao="${m.id}">Tạo lại</button></div>`;
   } else if (t === "huy") than = `<span class="phu" style="margin:0">Đã huỷ</span>`;
-  const nhanHs = m.hoSo && ["cho", "dang-tao", "xong", "loi"].includes(t) ? `<div class="phu"><span>${esc(tenHs(m.hoSo) || "hồ sơ đã xoá")}</span></div>` : "";
+  const nhanHs = m.hoSo && ["cho", "dang-tao", "xong", "loi"].includes(t) ? `<div class="phu"><span>${esc(tenHs(m.hoSo) || "hồ sơ đã xoá")}${m.choDong ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}</span></div>` : "";
   return `<div class="tin may" id="t-${m.id}"><div class="bong">${than}</div>${nhanHs}</div>`;
 }
 const ve = (m) => (m.vai === "nguoi" ? veNguoi(m) : veMay(m));
@@ -894,9 +895,9 @@ let hs = { ds: [], dangDung: null, dangDangNhap: null };
 const tenHs = (id) => hs.ds.find((h) => h.id === id)?.ten || "";
 function moTaTt(h) {
   if (hs.dangDangNhap === h.id) return ["vang", "Đang mở cửa sổ Chrome — xong thì đóng cửa sổ"];
+  if (h.hetDen) return ["vang", "Hết lượt đến " + new Date(h.hetDen).toLocaleDateString("vi-VN", { day: "numeric", month: "numeric", timeZone: "Asia/Ho_Chi_Minh" })];
   const t = h.tt;
   if (!t) return ["", "Chưa kiểm"];
-  if (t.het_han_muc) return ["vang", "Hết hạn mức"];
   if (t.dang_nhap) return ["ok", "Đã đăng nhập"];
   return ["khong", t.loi || "Chưa đăng nhập"];
 }
@@ -933,9 +934,9 @@ function veHs() {
     return `<div class="hs ${h.id === hs.dangDung ? "chon" : ""}">
       <span class="cham ${mau}"></span>
       <div class="ten"><div data-chon="${h.id}" title="Dùng hồ sơ này"><b>${esc(h.ten)}</b><span>${esc(chu)}</span></div>${veHm(h)}</div>
-      <button class="nho" data-mo="${h.id}" ${hs.dangDangNhap ? "disabled" : ""} title="Mở Chrome của hồ sơ này để cài / bật VPN">${dangMo ? "Đang mở…" : "Mở Chrome"}</button>
-      ${dangMo ? "" : `<button class="nho" data-dn="${h.id}" ${hs.dangDangNhap ? "disabled" : ""}>${h.tt?.dang_nhap ? "Đăng nhập lại" : "Đăng nhập"}</button>`}
-      ${hs.ds.length > 1 ? `<button class="xoa" data-xoa="${h.id}" title="Xoá hồ sơ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg></button>` : ""}
+      ${h.ngoai ? `<span class="nho" style="pointer-events:none">Quản lý Chrome</span>` : `<button class="nho" data-mo="${h.id}" ${hs.dangDangNhap ? "disabled" : ""} title="Mở Chrome của hồ sơ này để cài / bật VPN">${dangMo ? "Đang mở…" : "Mở Chrome"}</button>
+      ${dangMo ? "" : `<button class="nho" data-dn="${h.id}" ${hs.dangDangNhap ? "disabled" : ""}>${h.tt?.dang_nhap ? "Đăng nhập lại" : "Đăng nhập"}</button>`}`}
+      ${!h.ngoai && hs.ds.filter((x) => !x.ngoai).length > 1 ? `<button class="xoa" data-xoa="${h.id}" title="Xoá hồ sơ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg></button>` : ""}
     </div>`;
   }).join("");
 }
@@ -959,7 +960,7 @@ $("#dsHs").addEventListener("click", async (e) => {
   } catch (err) { alert(err.message); }
 });
 $("#dsHs").addEventListener("dblclick", async (e) => {
-  const t = e.target.closest("[data-chon]"); if (!t) return;
+  const t = e.target.closest("[data-chon]"); if (!t || hs.ds.find((h) => h.id === t.dataset.chon)?.ngoai) return;
   const ten = prompt("Tên hồ sơ", tenHs(t.dataset.chon));
   if (ten && ten.trim()) api(`/api/ho-so/${t.dataset.chon}/doi-ten`, { ten }).catch((err) => alert(err.message));
 });
@@ -1109,7 +1110,7 @@ function veRv(r) {
     const pt = Math.round((soXong + 0.5) / TEN_BUOC.length * 100);
     than = `<div class="tienDo"><div class="tdThanh"><i style="width:${pt}%"></i></div><b>${pt}%</b></div><div class="buocs">${TEN_BUOC.map(([b, ten]) => {
       const lop = b === r.buoc ? "dang" : xong(b) ? "xong" : "";
-      return `<div class="${lop}">${lop === "dang" ? `<span class="xoay"></span>` : `<span class="dot"></span>`}${ten}${lop === "dang" ? ` · <span data-rv-dem="${r.id}">${dinhDangGiay(giayTroiQua(r))}</span>${r.buocPhu === "doi-vpn" ? " · Muse chặn IP, đang đổi VPN thử lại" : ""}` : ""}</div>`;
+      return `<div class="${lop}">${lop === "dang" ? `<span class="xoay"></span>` : `<span class="dot"></span>`}${ten}${lop === "dang" ? ` · <span data-rv-dem="${r.id}">${dinhDangGiay(giayTroiQua(r))}</span>${r.buocPhu === "doi-vpn" ? " · Muse chặn IP, đang đổi VPN thử lại" : r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}` : ""}</div>`;
     }).join("")}</div><div class="demChu">Mỗi clip Muse mất khoảng 3 phút, cả video khoảng 10–12 phút.</div>`;
   }
   if (r.trangThai === "xong") {

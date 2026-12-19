@@ -15,10 +15,13 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
+import { accTuId, chromeDangChay, THU_MUC_CHROME, CO_MUSE } from "../acc-ngoai.mjs";
+
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = process.env.MUSE_DATA_DIR || path.join(GOC, "data");
 // Mỗi hồ sơ = một thư mục Chrome riêng = một tài khoản muse.ai. "mac-dinh" giữ thư mục cũ data/trinh-duyet.
 let HO_SO = path.join(DATA, "trinh-duyet");
+let ACC = null;   // "Acc 05": chạy ẩn một acc của tool Quản lý Chrome
 const thuMucHoSo = (id) => (id === "mac-dinh" ? path.join(DATA, "trinh-duyet") : path.join(DATA, "ho-so", id));
 const KHOA = path.join(DATA, "muse.lock");
 const MUSE_URL = "https://muse.ai/";
@@ -31,7 +34,7 @@ const O_NHAP = [
   "textarea",
 ];
 const DANG_XUAT = ["input[type='password']", "a[href*='auth.muse.ai']", "input[placeholder*='email' i]"];
-const MAU_HAN_MUC = [/usage limit/i, /weekly limit/i, /limit reached/i, /reached your limit/i, /out of credits/i,
+const MAU_HAN_MUC = [/usage limit/i, /weekly limit/i, /weekly video generation limit/i, /limit reached/i, /reached your limit/i, /out of credits/i,
   /upgrade to continue/i, /hết hạn mức/i, /hết lượt/i, /đã đạt giới hạn/i];
 // Muse từ chối / chặn vùng: báo ngay, không chờ. (Đo 18/12: "tính năng hiện không khả dụng cho tài khoản ở quốc gia/khu vực của anh")
 const MAU_KHU_VUC = [/quốc gia\s*\/?\s*khu vực/i, /không khả dụng/i, /not available (in|for) (your )?(country|region)/i, /isn'?t available in your/i];
@@ -80,6 +83,11 @@ function giuKhoa() {
 // ─── Chrome ───────────────────────────────────────────────────────────────
 async function moChrome(hien) {
   fs.mkdirSync(HO_SO, { recursive: true });
+  if (ACC) {
+    if (chromeDangChay(HO_SO)) throw new LoiMuse(MA.chrome, "chrome-ban", "Chrome của tool Quản lý Chrome đang mở", "Đóng các cửa sổ đó rồi chạy lại");
+    fs.writeFileSync(CO_MUSE, String(process.pid));      // tool kia thấy file này thì không mở chen vào
+    process.on("exit", () => { try { fs.unlinkSync(CO_MUSE); } catch { /* bỏ qua */ } });
+  }
   try {
     return await chromium.launchPersistentContext(HO_SO, {
       channel: process.env.MUSE_CHROME_CHANNEL || "chrome",
@@ -88,7 +96,7 @@ async function moChrome(hien) {
       acceptDownloads: true,
       chromiumSandbox: true,                                   // bỏ cảnh báo --no-sandbox
       ignoreDefaultArgs: ["--disable-extensions", "--enable-automation"],  // cho cài tiện ích (VPN) vào hồ sơ
-      args: ["--disable-blink-features=AutomationControlled"],
+      args: ["--disable-blink-features=AutomationControlled", ...(ACC ? [`--profile-directory=${ACC}`] : [])],
     });
   } catch (e) {
     const dangDung = /ProcessSingleton|user data directory is already in use/i.test(String(e.message));
@@ -310,6 +318,7 @@ async function batVpn(ctx, { noiLai = false } = {}) {
     await new Promise((r) => setTimeout(r, 500));
     co = ctx.serviceWorkers().some((w) => w.url().includes(URBAN_VPN));
   }
+  if (!co && ACC) throw new LoiMuse(MA.vpn, "vpn", `${ACC} chưa cài Urban VPN`, "Mở acc này từ tool Quản lý Chrome, cài Urban VPN rồi thử lại");
   if (!co) return { vpn: "khong-co" };
   const p = await ctx.newPage();
   try {
@@ -486,7 +495,10 @@ async function main() {
     json = !!co.json;
     if (co.ho_so !== undefined) {
       if (!/^[a-z0-9-]{1,40}$/.test(co.ho_so)) throw new LoiMuse(MA.sai, "sai-lenh", "--ho-so chỉ gồm chữ thường không dấu, số, gạch nối");
-      HO_SO = thuMucHoSo(co.ho_so);
+      ACC = accTuId(co.ho_so);
+      HO_SO = ACC ? THU_MUC_CHROME : thuMucHoSo(co.ho_so);
+      if (ACC && !fs.existsSync(path.join(HO_SO, ACC))) throw new LoiMuse(MA.sai, "sai-lenh", `Không thấy ${ACC} trong tool Quản lý Chrome`);
+      if (ACC && ["dang-nhap", "mo"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Mở ${ACC} từ tool Quản lý Chrome`);
     }
     if (!lenh || lenh === "--help" || lenh === "help") { console.log(HUONG_DAN); return 0; }
     if (!["dang-nhap", "mo", "trang-thai", "video", "tai-video-cuoi"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Không có lệnh ${lenh}`, HUONG_DAN);

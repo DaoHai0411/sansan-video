@@ -54,7 +54,7 @@ function chay(lenh, doiSo, { hetGioMs = 300_000, cwd } = {}) {
 }
 const doDai = async (tep) => Number((await chay("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", tep])).trim());
 
-export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, chayMuse, phat, hoSoDangDung, luuAnh, hoiClaude, ghiHanMuc, maMoi, gioVN }) {
+export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat, luuAnh, hoiClaude, maMoi, gioVN }) {
   const TEP = path.join(DATA, "review.json");
   const THU_MUC = path.join(DATA, "review");
   fs.mkdirSync(THU_MUC, { recursive: true });
@@ -99,16 +99,21 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, chayMuse, phat,
           r.canh[i],
           "Không có chữ, phụ đề hay logo chèn lên hình. Không lồng tiếng nói.",
         ].filter(Boolean).join("\n");
-        const doiSo = ["video", moTa, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO, "--ho-so", hoSoDangDung()];
+        const doiSo = ["video", moTa, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO];
         for (const a of anh.slice(0, 4)) doiSo.push("--anh", a);
-        let kq = await chayMuse(doiSo, { hetGioMs: 15 * 60_000 });
-        ghiHanMuc(hoSoDangDung(), kq.han_muc);
-        if (kq.error?.type === "khu-vuc") {          // Muse từ chối thẳng (chưa tạo gì) → đổi IP VPN, thử lại 1 lần
-          r.buocPhu = "doi-vpn"; bao(r);
-          kq = await chayMuse([...doiSo, "--doi-vpn"], { hetGioMs: 15 * 60_000 });
-          ghiHanMuc(hoSoDangDung(), kq.han_muc);
-          delete r.buocPhu;
-        }
+        const phu = (v) => { if (v) r.buocPhu = v; else delete r.buocPhu; r.batDau = Date.now(); bao(r); };
+        const { kq } = await taoVideo(doiSo, {
+          choDong: (c) => phu(c && "cho-dong"),
+          doiAcc: (_, ten) => { r.accDang = ten; phu(); },
+          lamLai: async (k, goi) => {                 // Muse từ chối thẳng vì khu vực (chưa tạo gì) → đổi IP VPN, thử lại 1 lần
+            if (k.error?.type !== "khu-vuc") return k;
+            phu("doi-vpn");
+            const k2 = await goi(["--doi-vpn"]);
+            phu();
+            return k2;
+          },
+        });
+        delete r.buocPhu;
         if (kq.status !== "ok") {
           const e = kq.error || {};
           throw new Error(`Clip ${i + 1}: ${e.detail || "Muse lỗi"}${e.remediation ? ` — ${e.remediation}` : ""}`);
