@@ -27,6 +27,12 @@ export function chromeDangChay(thuMuc = THU_MUC_CHROME) {
   try { fs.closeSync(fs.openSync(path.join(thuMuc, "lockfile"), "r+")); return false; } catch (e) { return e.code !== "ENOENT"; }
 }
 
+// VPN cài cho cả máy (Windscribe…): IP của máy ở Mỹ thì mọi Chrome đã đi qua VPN, không cần Urban VPN từng acc.
+export function ipLaMy(nuoc) { return nuoc === "US"; }
+export async function nuocCuaMay() {
+  try { return (await (await fetch("https://api.country.is/", { signal: AbortSignal.timeout(5000) })).json()).country || null; } catch { return null; }
+}
+
 // "Dec 25" → mốc hết hạn (ms): qua hết ngày đó theo giờ VN. Không đọc được thì 7 ngày.
 export function mocHoi(chu, bayGio = Date.now()) {
   const m = /^([A-Za-z]{3})[a-z]*\s+(\d{1,2})$/.exec(String(chu || "").trim());

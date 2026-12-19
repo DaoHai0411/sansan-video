@@ -15,7 +15,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
-import { accTuId, chromeDangChay, THU_MUC_CHROME, CO_MUSE } from "../acc-ngoai.mjs";
+import { ipLaMy, nuocCuaMay, accTuId, chromeDangChay, THU_MUC_CHROME, CO_MUSE } from "../acc-ngoai.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = process.env.MUSE_DATA_DIR || path.join(GOC, "data");
@@ -313,12 +313,15 @@ async function taiVideo(page, src) {
 const URBAN_VPN = "eppiocemhmnlbhjplcgkofciiegomcon";
 
 async function batVpn(ctx, { noiLai = false } = {}) {
+  const caMay = ipLaMy(await nuocCuaMay());
+  if (caMay && !noiLai) return { vpn: "ca-may" };   // noiLai: vẫn sửa proxy Urban VPN còn sót trong hồ sơ, nếu có
   let co = ctx.serviceWorkers().some((w) => w.url().includes(URBAN_VPN));
   for (let i = 0; i < 6 && !co; i++) {       // worker của tiện ích có thể lên chậm
     await new Promise((r) => setTimeout(r, 500));
     co = ctx.serviceWorkers().some((w) => w.url().includes(URBAN_VPN));
   }
-  if (!co && ACC) throw new LoiMuse(MA.vpn, "vpn", `${ACC} chưa cài Urban VPN`, "Mở acc này từ tool Quản lý Chrome, cài Urban VPN rồi thử lại");
+  if (!co && caMay) return { vpn: "ca-may" };
+  if (!co && ACC) throw new LoiMuse(MA.vpn, "vpn", "Chưa bật VPN", `Bật VPN cho cả máy, chọn Mỹ, rồi thử lại (hoặc cài Urban VPN vào ${ACC})`);
   if (!co) return { vpn: "khong-co" };
   const p = await ctx.newPage();
   try {
