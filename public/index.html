@@ -721,8 +721,8 @@
   .theApp .bieu { left: 16px; } .theApp .bieu svg, .theApp:hover .bieu svg { width: 21px; height: 21px; animation: none; }
   .taMui { right: 16px; border-radius: 50%; transition: background .35s, color .35s; }
   .taMui .toi, .theApp:hover .taMui .toi { width: 19px; height: 19px; margin: 0; color: inherit; transform: rotate(-45deg); transition: transform .45s var(--muot); }
-  .taChu { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 120px 22px 22px; color: #fff; }
-  .taChu::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(6,7,9,.96) 0, rgba(6,7,9,.86) 30%, rgba(6,7,9,.5) 62%, rgba(6,7,9,0) 100%); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask-image: linear-gradient(to top, #000 35%, transparent); mask-image: linear-gradient(to top, #000 35%, transparent); }
+  .taChu { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 200px 22px 22px; color: #fff; }
+  .taChu::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(6,7,9,.97) 0, rgba(6,7,9,.88) 30%, rgba(6,7,9,.55) 60%, rgba(6,7,9,.2) 82%, rgba(6,7,9,0) 100%); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask-image: linear-gradient(to top, #000 35%, transparent); mask-image: linear-gradient(to top, #000 35%, transparent); }
   .theApp .taChu b { font-size: clamp(22px, 2.1vw, 30px); font-weight: 650; letter-spacing: -.022em; line-height: 1.15; }
   .taHe { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s var(--muot), opacity .35s; } .taHe > div { overflow: hidden; min-height: 0; }
   .theApp .taNut { display: grid; place-items: center; height: 46px; margin-top: 16px; border-radius: 13px; background: #fff; color: #0c0d10; font-size: 15px; font-weight: 600; }
@@ -735,11 +735,11 @@
   .theApp:is(:hover, :focus-visible) .taMui { background: #fff; color: #0c0d10; } .theApp:is(:hover, :focus-visible) .taMui .toi { transform: rotate(0); }
   .theApp:is(:hover, :focus-visible) .taHe { grid-template-rows: 1fr; opacity: 1; }
   .theApp:focus-visible { outline: 2px solid #fff; outline-offset: 4px; } .theApp:active { transform: scale(.985); transition-duration: .12s; }
-  @media (max-width: 1080px) { .taLuoi { gap: 14px; } .taChu { padding: 100px 16px 16px; } .theApp .taChu b { font-size: 20px; } .theApp .bieu, .taMui { top: 12px; width: 36px; height: 36px; } .theApp .bieu { left: 12px; border-radius: 11px; } .taMui { right: 12px; } }
+  @media (max-width: 1080px) { .taLuoi { gap: 14px; } .taChu { padding: 140px 16px 16px; } .theApp .taChu b { font-size: 20px; } .theApp .bieu, .taMui { top: 12px; width: 36px; height: 36px; } .theApp .bieu { left: 12px; border-radius: 11px; } .taMui { right: 12px; } }
   @media (max-width: 760px) {
     .taLuoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .theApp, .theApp:hover { border-radius: 20px; }
-    .theApp:first-child { grid-column: 1 / -1; } .theApp:first-child .taChu { padding: 110px 18px 18px; } .theApp:first-child .taChu b { font-size: 27px; }
-    .theApp:not(:first-child) .taChu { padding: 70px 14px 14px; } .theApp:not(:first-child) .taChu b { font-size: 17px; } .theApp:not(:first-child) .taMui { display: none; } .taNen > svg { width: 56px; height: 56px; margin-bottom: 24px; }
+    .theApp:first-child { grid-column: 1 / -1; } .theApp:first-child .taChu { padding: 170px 18px 18px; } .theApp:first-child .taChu b { font-size: 27px; }
+    .theApp:not(:first-child) .taChu { padding: 105px 14px 14px; } .theApp:not(:first-child) .taChu b { font-size: 17px; } .theApp:not(:first-child) .taMui { display: none; } .taNen > svg { width: 56px; height: 56px; margin-bottom: 24px; }
   }
   @media (hover: none) { .theApp:first-child .taHe { grid-template-rows: 1fr; opacity: 1; } .theApp:not(:first-child) .taHe { display: none; } }
 </style>
