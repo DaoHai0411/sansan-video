@@ -711,23 +711,23 @@
   }
   /* Thẻ app: ảnh vào + ảnh vào → video ra, lấy từ video review xong gần nhất */
   .theApp { max-width: none; display: grid; grid-template-columns: minmax(240px, 1fr) auto; gap: 32px; align-items: center; padding: 28px 32px; border-radius: 20px; overflow: hidden; grid-column: 1 / -1; }
-  .taGoc { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
-  .taTen { display: flex; align-items: center; gap: 14px; }
-  .theApp .taTen b { font-size: 24px; letter-spacing: -.01em; line-height: 1.2; }
-  .theApp .bieu { width: 48px; height: 48px; border-radius: 13px; color: #fff; } .theApp .bieu svg { width: 24px; height: 24px; }
-  .theApp .taMo { font-size: 14px; line-height: 1.55; max-width: 34ch; }
-  .theApp .taNut { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; margin-top: 8px; border-radius: 11px; background: var(--nutNen); color: #fff; font-size: 14px; font-weight: 600; }
-  .theApp .taNut .toi { width: 18px; height: 18px; margin: 0; color: #fff; } .theApp:hover .taNut .toi { color: #fff; }
+  .taGoc { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; }
+  .taTen { display: flex; align-items: center; gap: 20px; }
+  .theApp .taTen b { font-size: clamp(30px, 3.1vw, 46px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
+  .theApp .bieu { width: 76px; height: 76px; border-radius: 20px; color: #fff; } .theApp .bieu svg { width: 38px; height: 38px; }
+  .theApp .taMo { font-size: 19px; line-height: 1.45; }
+  .theApp .taNut { display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 28px; margin-top: 10px; border-radius: 15px; background: var(--nutNen); color: #fff; font-size: 18px; font-weight: 600; }
+  .theApp .taNut .toi { width: 22px; height: 22px; margin: 0; color: #fff; } .theApp:hover .taNut .toi { color: #fff; }
   .taMau { display: flex; align-items: center; gap: 12px; } .taMau[hidden] { display: none; }
   .taMau figure { margin: 0; position: relative; flex: none; border-radius: 14px; overflow: hidden; background: var(--mat2); border: 1px solid var(--vien); transition: transform .35s var(--lo); }
   .taMau .vao { width: 112px; height: 150px; } .taMau .ra { width: 135px; height: 240px; border-color: #4a4f59; }
   .taMau img, .taMau video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .taMau i { flex: none; width: 20px; height: 20px; color: var(--mo); } .taMau i svg { width: 100%; height: 100%; display: block; }
   @media (hover: hover) { .theApp:hover .taMau .vao:first-child { transform: translateX(4px); } .theApp:hover .taMau .ra { transform: scale(1.03); } }
-  @media (max-width: 1080px) { .taMau .vao { width: 90px; height: 120px; } .taMau .ra { width: 112px; height: 199px; } .theApp { gap: 22px; padding: 24px; } }
+  @media (max-width: 1080px) { .taMau .vao { width: 90px; height: 120px; } .taMau .ra { width: 112px; height: 199px; } .theApp { gap: 22px; padding: 24px; } .theApp .bieu { width: 56px; height: 56px; border-radius: 15px; } .theApp .bieu svg { width: 28px; height: 28px; } .taTen { gap: 14px; } .theApp .taTen b { font-size: 26px; } .theApp .taMo { font-size: 16px; } .theApp .taNut { height: 48px; font-size: 16px; padding: 0 22px; } }
   @media (max-width: 760px) {
     .theApp { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 18px; }
-    .theApp .taTen b { font-size: 20px; } .theApp .taMo { max-width: none; } .theApp .taNut { width: 100%; justify-content: center; height: 46px; margin-top: 4px; }
+    .taGoc { gap: 12px; align-items: stretch; } .theApp .taTen b { font-size: 25px; } .theApp .taNut { width: 100%; justify-content: center; height: 50px; margin-top: 4px; }
     .taMau { order: -1; gap: 8px; justify-content: space-between; } .taMau .vao { flex: 1 1 0; width: auto; height: auto; aspect-ratio: 3/4; } .taMau .ra { flex: 1.15 1 0; width: auto; height: auto; aspect-ratio: 9/16; } .taMau i { width: 16px; height: 16px; }
   }
   @media (prefers-reduced-motion: reduce) { .taMau figure { transition: none; } }
