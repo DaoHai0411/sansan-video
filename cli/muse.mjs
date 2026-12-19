@@ -42,7 +42,7 @@ const MAU_TU_CHOI = [/chưa tạo được/i, /không thể tạo/i, /không t�
 // Máy tạo video của Muse quá tải / lỗi phía họ: chưa có video, không trừ token (đo 19/12) ⇒ chờ rồi gửi lại được.
 const MAU_QUA_TAI = [/quá tải/i, /lỗi (từ )?(phía )?(máy chủ|hệ thống)/i, /hệ thống[^.]{0,30}(đang )?(bận|lỗi)/i, /overloaded/i, /server error/i, /high demand/i];
 const CHO_GUI_LAI = [30, 45, 60];              // giây chờ trước lần gửi lại 1, 2, 3 trở đi (Muse tự mất 2–5 phút mới báo quá tải)
-const KIEN_TRI = 40 * 60_000;                  // gửi lại vì quá tải trong bấy lâu rồi mới chịu thua
+const KIEN_TRI = Number(process.env.MUSE_KIEN_TRI_PHUT || 40) * 60_000;                  // gửi lại vì quá tải trong bấy lâu rồi mới chịu thua
 const GUI_HUT = 4;                             // số lần gửi lại khi tin không tới được Muse vì mạng VPN
 
 const MA = { ok: 0, sai: 2, chuaDangNhap: 3, ban: 11, hetGioDangNhap: 12, chrome: 24, traLoiChu: 42, giaoDien: 43, hetGio: 44, vpn: 45 };

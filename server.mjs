@@ -184,7 +184,7 @@ function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = a
 
 // ─── App Review sản phẩm (review.mjs) ─────────────────────────────────────
 const appReview = taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, phat, maMoi, gioVN,
-  luuAnh: (...a) => luuAnh(...a), taoVideo: (doiSo, tuyChon) => taoVideo(hoSo.dangDung, doiSo, tuyChon) });
+  luuAnh: (...a) => luuAnh(...a), taoVideo: (doiSo, tuyChon) => taoVideo(hoSo.dangDung, doiSo, tuyChon), accDangDung: () => hoSo.dangDung });
 
 // ─── Hàng đợi: một video một lúc ──────────────────────────────────────────
 const hang = [];

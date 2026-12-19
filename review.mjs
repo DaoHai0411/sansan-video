@@ -91,7 +91,7 @@ function chay(lenh, doiSo, { hetGioMs = 300_000, cwd, gomLoi = false } = {}) {
 }
 const doDai = async (tep) => Number((await chay("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", tep])).trim());
 
-export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat, luuAnh, maMoi, gioVN }) {
+export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDangDung = () => "", phat, luuAnh, maMoi, gioVN }) {
   const TEP = path.join(DATA, "review.json");
   const THU_MUC = path.join(DATA, "review");
   fs.mkdirSync(THU_MUC, { recursive: true });
@@ -155,6 +155,8 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
       // Gửi mọi cảnh còn thiếu cùng lúc. Chỉ gọi lại khi Muse báo hết lượt giữa chừng (cảnh đó chưa tạo gì) để sang acc khác.
       r.buoc = "clip"; r.canhTt = [0, 1, 2].map((i) => (thieu().includes(i) ? "cho" : "xong")); bao(r);
       for (let con = thieu(); con.length; con = thieu()) {
+        // Đoạn chat chỉ mở được bằng đúng acc đã tạo nó; đổi acc mà vẫn dùng địa chỉ cũ thì Muse mở khung chat khác, lấy nhầm clip (19/12)
+        if (r.accUrl !== accDangDung()) { delete r.canhUrl; r.accUrl = accDangDung(); bao(r); }
         const tepCanh = path.join(thuMuc, "canh.json");
         fs.writeFileSync(tepCanh, JSON.stringify(con.map((i) => ({ so: i + 1, moTa: moTaCanh(i), anh: anh.slice(0, 4), url: r.canhUrl?.[i] || undefined })), null, 1));
         const phu = (v) => { if (v) r.buocPhu = v; else delete r.buocPhu; r.batDau = Date.now(); bao(r); };
@@ -162,7 +164,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
           choDong: (c) => phu(c && "cho-dong"),
           huy: () => luot.dung,
           nhanTienTrinh: (p) => { luot.p = p; if (luot.dung) p.stdin.write("dung\n"); },
-          doiAcc: (_, ten) => { r.accDang = ten; delete r.canhUrl; for (const i of con) r.canhTt[i] = "cho"; phu(); },
+          doiAcc: (id, ten) => { r.accDang = ten; r.accUrl = id; delete r.canhUrl; for (const i of con) r.canhTt[i] = "cho"; phu(); },
           tienDo: ({ so, buoc, tep, url, lan, den, bo }) => { if (r.canhTt[so - 1] !== buoc) (r.canhTu ||= [])[so - 1] = Date.now(); r.canhTt[so - 1] = buoc; if (lan) (r.canhLai ||= [])[so - 1] = { lan, den }; if ((buoc === "cho-lai" || bo) && r.canhUrl) r.canhUrl[so - 1] = null; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
           lamLai: async (k, goi) => {                 // Muse từ chối thẳng vì khu vực (chưa tạo gì) → đổi IP VPN, thử lại 1 lần
             if (k.status === "ok" || k.error?.type !== "khu-vuc" || k.canh?.some((c) => c.error?.type !== "khu-vuc")) return k;
