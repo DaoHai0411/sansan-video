@@ -1,16 +1,26 @@
 // App "Review sản phẩm": ảnh người + ảnh sản phẩm + thông tin → video review ~30 giây.
-// Các bước: viết lời (Claude, hỏng thì ghép theo khung 5 câu) → anh duyệt → Muse tạo 3 clip 10 giây → đọc lời (edge-tts)
-// → ghép 3 clip + giọng (+ nhạc nền) bằng ffmpeg. Mỗi bước lưu vào data/review.json để máy chủ tắt vẫn còn.
+// Các bước: viết lời (Claude, hỏng thì ghép theo khung 5 câu) → anh duyệt → Muse tạo 3 clip 10 giây, người mẫu tự nói lời
+// → ghép 3 clip giữ tiếng gốc (+ nhạc nền) bằng ffmpeg. Mỗi bước lưu vào data/review.json để máy chủ tắt vẫn còn.
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 
-// Anh Hải chọn Thục Đoan 19/12/2026 (nữ miền Nam)
-const GIONG = { nu: { vieneu: "Thục Đoan", edge: "vi-VN-HoaiMyNeural" }, nam: { vieneu: "Adam", edge: "vi-VN-NamMinhNeural" } };
-const VIENEU = process.env.MUSE_VIENEU || "C:\\giong-viet\\.venv\\Scripts\\python.exe";
+// Anh Hải chọn 19/12/2026: người mẫu tự nói trong clip Muse (khớp miệng, mượt), không lồng giọng máy. Tả giọng y hệt ở cả 3 cảnh cho giống nhau.
+const GIONG = {
+  nu: "nữ khoảng 23 tuổi, người Sài Gòn (giọng miền Nam Việt Nam), giọng trong, ấm và tươi, cao độ vừa, tốc độ nói vừa phải",
+  nam: "nam khoảng 26 tuổi, người Sài Gòn (giọng miền Nam Việt Nam), giọng ấm, gần gũi, cao độ vừa, tốc độ nói vừa phải",
+};
+const CHU_TOI_DA = 36;            // clip 10 giây: đo 19/12 nói 31 chữ hết 9,1 giây
 const KICH_THUOC = { "9:16": [720, 1280], "16:9": [1280, 720] };
 const CHUYEN = 0.4;               // giây mờ chuyển giữa hai clip
-const PYTHON = process.env.MUSE_PYTHON || "python";
+
+// Câu nào nói ở cảnh nào: cảnh 1 = mở đầu + giới thiệu, cảnh 3 = giá + mời mua, cảnh 2 = phần giữa. (index.html có bản sao để tính token)
+export function nhomCanh(loi) {
+  const c = (loi || []).map((x) => String(x).trim()).filter(Boolean), n = c.length;
+  const a = n >= 4 ? 2 : 1, b = n >= 5 ? n - 2 : Math.max(a, n - 1);
+  return [c.slice(0, a), c.slice(a, b), c.slice(b)].map((x) => x.join(" "));
+}
+const soChu = (x) => x.split(/\s+/).filter(Boolean).length;
 
 const LOI_DAN = `Bạn viết kịch bản video review sản phẩm bán hàng dài 30 giây, giọng nữ miền Nam nói chuyện tự nhiên, thân thiện kiểu TikTok/Reels.
 Viết như người Sài Gòn nói: dùng nha, nè, á, dữ lắm, mấy bạn, coi, vô, liền, thôi… vừa phải, mỗi câu tối đa một hai từ; không dùng nhé, ạ, vậy đấy, cực kỳ.
@@ -20,8 +30,10 @@ Trả về DUY NHẤT một JSON, không markdown, dạng:
 "loi" là 5 câu đọc nối tiếp, tổng 75–90 chữ:
 1. Câu dẫn chạm đúng vấn đề của người xem, kết bằng "khoan lướt vội nha" hoặc tương tự (dưới 12 chữ).
 2. Giới thiệu sản phẩm là gì.
-3–4. Công dụng nổi bật, dựa ĐÚNG thông tin người bán đưa, không bịa công dụng, không hứa chữa bệnh.
-5. Giá và mức giảm (nếu có), rồi kêu gọi bấm giỏ hàng xem giá.
+3. Công dụng nổi bật, dựa ĐÚNG thông tin người bán đưa, không bịa công dụng, không hứa chữa bệnh.
+4. Giá và mức giảm (nếu có).
+5. Kêu gọi bấm giỏ hàng coi giá.
+Câu 1 + câu 2 tối đa 32 chữ; câu 3 tối đa 30 chữ; câu 4 + câu 5 tối đa 32 chữ.
 "canh" là 3 mô tả cảnh tiếng Việt cho AI tạo clip 10 giây (người mẫu trong ảnh + sản phẩm trong ảnh):
 cảnh 1 người mẫu cầm sản phẩm giới thiệu; cảnh 2 cận cảnh sản phẩm trên bàn, có tay cầm lên; cảnh 3 người mẫu cầm sản phẩm mỉm cười khuyên dùng.
 Mỗi cảnh 1–2 câu: bối cảnh hợp sản phẩm, hành động, ánh sáng, chuyển động máy quay. Không nhắc chữ trên màn hình.`;
@@ -45,7 +57,7 @@ function loiMacDinh({ ten, congDung, gia, giam }) {
   ];
 }
 
-function chay(lenh, doiSo, { hetGioMs = 300_000, cwd } = {}) {
+function chay(lenh, doiSo, { hetGioMs = 300_000, cwd, gomLoi = false } = {}) {
   return new Promise((ok, loi) => {
     const p = spawn(lenh, doiSo, { windowsHide: true, cwd });
     let ra = "", e = "";
@@ -53,7 +65,7 @@ function chay(lenh, doiSo, { hetGioMs = 300_000, cwd } = {}) {
     p.stderr.on("data", (d) => { e += d; });
     const hen = setTimeout(() => p.kill(), hetGioMs);
     p.on("error", loi);
-    p.on("close", (ma) => { clearTimeout(hen); ma === 0 ? ok(ra) : loi(new Error((e || ra || `${lenh} thoát mã ${ma}`).trim().split("\n").slice(-3).join(" ").slice(0, 400))); });
+    p.on("close", (ma) => { clearTimeout(hen); ma === 0 ? ok(gomLoi ? ra + e : ra) : loi(new Error((e || ra || `${lenh} thoát mã ${ma}`).trim().split("\n").slice(-3).join(" ").slice(0, 400))); });
   });
 }
 const doDai = async (tep) => Number((await chay("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", tep])).trim());
@@ -89,25 +101,6 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
     r.trangThai = "cho-duyet"; bao(r);
   }
 
-  // Giọng miền Nam VieNeu đọc ngay trên máy; máy không có hoặc hỏng thì dùng giọng edge-tts.
-  async function docLoi(r, thuMuc) {
-    const cau = r.loi.map((c) => c.trim()).filter(Boolean);
-    const g = GIONG[r.giong] || GIONG.nu;
-    if (fs.existsSync(VIENEU)) {
-      const ra = path.join(thuMuc, "giong-tho.wav"), tep = path.join(thuMuc, "loi.json");
-      fs.writeFileSync(tep, JSON.stringify(cau), "utf8");
-      try {
-        await chay(VIENEU, ["-X", "utf8", path.join(import.meta.dirname, "giong-doc.py"), tep, g.vieneu, ra], { hetGioMs: 240_000 });
-        return ra;
-      } catch (e) { r.canhBao = `Giọng ${g.vieneu} không đọc được, đang dùng giọng dự phòng (${e.message.slice(0, 120)})`; }
-    }
-    const ra = path.join(thuMuc, "giong-tho.mp3");
-    fs.writeFileSync(path.join(thuMuc, "loi.txt"), cau.join(" "), "utf8");
-    await chay(PYTHON, ["-I", "-m", "edge_tts", "--voice", g.edge, "--rate", "+8%",
-      "-f", path.join(thuMuc, "loi.txt"), "--write-media", ra], { hetGioMs: 120_000 });
-    return ra;
-  }
-
   async function chayViec(r) {
     r.trangThai = "dang-chay"; delete r.loiChu; r.batDau = Date.now(); bao(r);
     try {
@@ -115,14 +108,17 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
       r.clip ||= [];
       const thuMuc = path.join(THU_MUC, r.id);
       fs.mkdirSync(thuMuc, { recursive: true });
-      const giongDoc = docLoi(r, thuMuc);                 // đọc lời trong lúc Muse làm clip
-      giongDoc.catch(() => {});
+      const noi = nhomCanh(r.loi);
       const thieu = () => [0, 1, 2].filter((i) => !(r.clip[i] && fs.existsSync(path.join(THU_MUC_VIDEO, r.clip[i]))));
       const moTaCanh = (i) => [
         `Ảnh đính kèm thứ nhất là người mẫu: giữ đúng khuôn mặt, kiểu tóc. ${r.anhSp.length > 1 ? `${r.anhSp.length} ảnh sau` : "Ảnh thứ hai"} là sản phẩm "${r.ten}": giữ đúng bao bì, nhãn chữ, màu sắc, hình dáng.`,
         i === 1 ? "Cảnh này chỉ cần sản phẩm và bàn tay, không cần thấy mặt người mẫu." : "",
         r.canh[i],
-        "Không có chữ, phụ đề hay logo chèn lên hình. Không lồng tiếng nói.",
+        i === 1 ? "Video có tiếng: giọng người mẫu nói bằng tiếng Việt phía sau hình (không thấy người nói)."
+          : "Video có tiếng: người mẫu nhìn thẳng ống kính và TỰ NÓI thành tiếng bằng tiếng Việt, miệng cử động khớp từng chữ.",
+        `Nói đúng nguyên văn, không thêm bớt, không lặp:\n"${noi[i]}"`,
+        `Giọng: ${GIONG[r.giong] || GIONG.nu}. Nói chuyện tự nhiên như đang quay TikTok tâm sự với bạn bè, có ngắt nghỉ và nhấn nhá, không đọc như phát thanh viên. Nói liền mạch, xong lời trước khi hết clip. Hết câu cuối thì ${i === 1 ? "im lặng" : "ngậm miệng mỉm cười, im lặng"} tới hết clip, tuyệt đối không nói thêm chữ nào ngoài lời trên.`,
+        "Âm thanh chỉ có giọng nói này và tiếng phòng rất nhẹ, không nhạc nền, không có giọng người khác. Nhãn sản phẩm luôn rõ nét, không xoay nhanh. Không có chữ, phụ đề hay logo chèn lên hình.",
       ].filter(Boolean).join("\n");
       // Gửi mọi cảnh còn thiếu cùng lúc. Chỉ gọi lại khi Muse báo hết lượt giữa chừng (cảnh đó chưa tạo gì) để sang acc khác.
       r.buoc = "clip"; r.canhTt = [0, 1, 2].map((i) => (thieu().includes(i) ? "cho" : "xong")); bao(r);
@@ -133,7 +129,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO], {
           choDong: (c) => phu(c && "cho-dong"),
           doiAcc: (_, ten) => { r.accDang = ten; delete r.canhUrl; for (const i of con) r.canhTt[i] = "cho"; phu(); },
-          tienDo: ({ so, buoc, tep, url }) => { r.canhTt[so - 1] = buoc; if (url) (r.canhUrl ||= [])[so - 1] = url; if (tep) r.clip[so - 1] = tep; bao(r); },
+          tienDo: ({ so, buoc, tep, url }) => { r.canhTt[so - 1] = buoc; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
           lamLai: async (k, goi) => {                 // Muse từ chối thẳng vì khu vực (chưa tạo gì) → đổi IP VPN, thử lại 1 lần
             if (k.status === "ok" || k.error?.type !== "khu-vuc" || k.canh?.some((c) => c.error?.type !== "khu-vuc")) return k;
             for (const i of con) r.canhTt[i] = "cho";
@@ -153,36 +149,44 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         throw new Error(`${hong.length ? `Cảnh ${hong.map((c) => c.so).join(", ")}: ` : ""}${e.detail || "Muse lỗi"}${e.remediation ? `. ${e.remediation}` : ""}`);
       }
 
-      r.buoc = "doc"; bao(r);
-      const giongTho = await giongDoc;
-      const giong = path.join(thuMuc, "giong.wav");
-
       r.buoc = "ghep"; bao(r);
-      const dClip = [];
-      for (const c of r.clip) dClip.push(await doDai(path.join(THU_MUC_VIDEO, c)));
+      const dClip = [], dau = [];
+      for (const [i, c] of r.clip.entries()) {
+        const tep = path.join(THU_MUC_VIDEO, c);
+        const tieng = await chay("ffmpeg", ["-hide_banner", "-i", tep, "-vn", "-af", "silencedetect=n=-35dB:d=0.3", "-f", "null", "-"], { gomLoi: true }).catch(() => "");
+        if (!/Audio:/.test(tieng)) {
+          r.clip[i] = null; if (r.canhUrl) r.canhUrl[i] = null;
+          throw new Error(`Cảnh ${i + 1} Muse làm ra không có tiếng. Bấm Chạy tiếp để tạo lại cảnh này`);
+        }
+        const dai = await doDai(tep);
+        // Cảnh 1, 2: nói xong thì chuyển cảnh luôn, bỏ đoạn im lặng cuối clip. Cảnh 2, 3: bỏ đoạn im lặng đầu clip.
+        const vaoLoi = /silence_start: -?0(?:\.0\d*)?\s[\s\S]*?silence_end: ([\d.]+)/.exec(tieng);
+        dau.push(i && vaoLoi ? Math.max(0, Math.min(2, Number(vaoLoi[1]) - 0.3)) : 0);
+        const lang = [...tieng.matchAll(/silence_start: ([\d.]+)(?:[\s\S]*?silence_end: ([\d.]+))?/g)].at(-1);
+        const cuoi = lang && (!lang[2] || Number(lang[2]) > dai - 0.15) ? Number(lang[1]) : dai;
+        dClip.push((i < 2 ? Math.max(3, Math.min(dai, cuoi + 0.15 + CHUYEN)) : dai) - dau[i]);
+      }
       const dVideo = dClip.reduce((a, b) => a + b, 0) - 2 * CHUYEN;
-      const dGiong = await doDai(giongTho);
-      const toiDa = dVideo - 0.8;                          // chừa 0,3 giây đầu + 0,5 giây cuối
-      const tempo = dGiong > toiDa ? Math.min(1.3, dGiong / toiDa) : 1;
-      await chay("ffmpeg", ["-v", "error", "-y", "-i", giongTho, "-af", `atempo=${tempo.toFixed(3)},adelay=300|300`, "-ar", "48000", "-ac", "2", giong]);
 
       const [W, H] = KICH_THUOC[r.khung] || KICH_THUOC["9:16"];
       const vao = [];
       for (const c of r.clip) vao.push("-i", path.join(THU_MUC_VIDEO, c));
-      vao.push("-i", giong);
-      const loc = r.clip.map((_, i) => `[${i}:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=24,setsar=1,format=yuv420p[v${i}]`);
-      const o1 = dClip[0] - CHUYEN, o2 = o1 + dClip[1] - CHUYEN;
+      const o1 = dClip[0] - CHUYEN, o2 = o1 + dClip[1] - CHUYEN, batDau = [0, o1, o2];
+      const loc = r.clip.flatMap((_, i) => [
+        `[${i}:v]trim=start=${dau[i].toFixed(3)}:duration=${dClip[i].toFixed(3)},setpts=PTS-STARTPTS,scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=24,setsar=1,format=yuv420p[v${i}]`,
+        `[${i}:a]atrim=start=${dau[i].toFixed(3)}:duration=${dClip[i].toFixed(3)},asetpts=PTS-STARTPTS,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.04,afade=t=out:st=${(dClip[i] - 0.2).toFixed(3)}:d=0.2,adelay=${Math.round(batDau[i] * 1000)}:all=1[t${i}]`,
+      ]);
       loc.push(`[v0][v1]xfade=transition=fade:duration=${CHUYEN}:offset=${o1.toFixed(3)}[x1]`,
         `[x1][v2]xfade=transition=fade:duration=${CHUYEN}:offset=${o2.toFixed(3)}[v]`);
       if (r.nhac) {
         vao.push("-stream_loop", "-1", "-i", path.join(THU_MUC, r.id, r.nhac));
-        loc.push(`[4:a]volume=0.16,afade=t=out:st=${(dVideo - 1.5).toFixed(2)}:d=1.5[n]`, `[3:a][n]amix=inputs=2:duration=first:normalize=0[a]`);
-      } else loc.push("[3:a]anull[a]");
+        loc.push(`[3:a]volume=0.14,aresample=48000,aformat=channel_layouts=stereo,afade=t=out:st=${(dVideo - 1.5).toFixed(2)}:d=1.5[n]`, "[t0][t1][t2][n]amix=inputs=4:duration=longest:normalize=0,alimiter=limit=0.9[a]");
+      } else loc.push("[t0][t1][t2]amix=inputs=3:duration=longest:normalize=0,alimiter=limit=0.9[a]");
       const ra = path.join(THU_MUC_VIDEO, `review-${r.id}-${Date.now().toString(36)}.mp4`);
       await chay("ffmpeg", ["-v", "error", "-y", ...vao, "-filter_complex", loc.join(";"), "-map", "[v]", "-map", "[a]",
         "-t", dVideo.toFixed(3), "-c:v", "libx264", "-crf", "19", "-preset", "veryfast", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", ra],
         { hetGioMs: 600_000 });
-      r.video = path.basename(ra); r.giay = Math.round(dVideo * 10) / 10; r.tempo = Math.round(tempo * 100) / 100;
+      r.video = path.basename(ra); r.giay = Math.round(dVideo * 10) / 10; delete r.tempo;
       r.trangThai = "xong"; delete r.buoc; r.xongLuc = gioVN(); bao(r);
     } catch (e) {
       r.trangThai = "loi"; r.loiChu = e.message; bao(r);
@@ -226,7 +230,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         ds = ds.filter((x) => x !== r); luu(); phat("review-xoa", { id: r.id });
         guiJson(res, 200, { ok: true }); return true;
       }
-      if (m[2] === "sua-loi") {                  // mở lại lời đọc; clip đã có giữ nguyên nên chỉ ghép lại tiếng
+      if (m[2] === "sua-loi") {                  // mở lại lời nói; chỉ cảnh nào đổi lời mới tạo lại
         if (r.trangThai !== "xong") { guiJson(res, 409, { loi: "Video này chưa xong" }); return true; }
         r.trangThai = "cho-duyet"; bao(r);
         guiJson(res, 200, r); return true;
@@ -244,7 +248,8 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
       const b = await docBody(req);
       if (Array.isArray(b.loi) && b.loi.some((c) => String(c).trim())) {
         const moi = b.loi.map((c) => String(c).trim().slice(0, 400));
-        if (moi.join() !== (r.loi || []).join()) delete r.video;
+        const dai = nhomCanh(moi).findIndex((x) => soChu(x) > CHU_TOI_DA || !x);
+        if (dai >= 0) { guiJson(res, 400, { loi: nhomCanh(moi)[dai] ? `Lời cảnh ${dai + 1} dài quá ${CHU_TOI_DA} chữ, 10 giây nói không hết. Anh cắt bớt rồi bấm lại` : `Cảnh ${dai + 1} chưa có lời` }); return true; }
         r.loi = moi;
       }
       if (Array.isArray(b.canh) && b.canh.length === 3) {
@@ -252,6 +257,8 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         moi.forEach((c, i) => { if (c === r.canh[i]) return; if (r.clip?.[i]) r.clip[i] = null; if (r.canhUrl?.[i]) r.canhUrl[i] = null; });   // đổi mô tả cảnh ⇒ làm lại clip đó
         r.canh = moi;
       }
+      // Clip đang có nói lời khác (hoặc clip kiểu cũ không có tiếng nói) ⇒ tạo lại cảnh đó
+      nhomCanh(r.loi).forEach((x, i) => { if (r.loiGui?.[i] === x) return; if (r.clip?.[i]) r.clip[i] = null; if (r.canhUrl?.[i]) r.canhUrl[i] = null; });
       delete r.canhBao;
       guiJson(res, 200, { ok: true });
       chayViec(r);

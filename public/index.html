@@ -624,13 +624,13 @@
         </div>
         <div class="nhom"><span class="soNhom">3</span>Giọng &amp; khung hình</div>
         <div class="doi">
-          <div class="truong"><label>Giọng đọc</label><div class="chon" style="justify-content:flex-start;margin:0"><button type="button" class="chip bat" data-giong="nu">👩 Nữ</button><button type="button" class="chip" data-giong="nam">👨 Nam</button></div></div>
+          <div class="truong"><label>Giọng nói</label><div class="chon" style="justify-content:flex-start;margin:0"><button type="button" class="chip bat" data-giong="nu">👩 Nữ</button><button type="button" class="chip" data-giong="nam">👨 Nam</button></div></div>
           <div class="truong"><label>Khung</label><div class="chon" style="justify-content:flex-start;margin:0"><button type="button" class="chip bat" data-rvkhung="9:16">9:16</button><button type="button" class="chip" data-rvkhung="16:9">16:9</button></div></div>
         </div>
         <div class="truong"><label>Nhạc nền (tuỳ chọn)</label><div><button type="button" class="chip" id="rvNhacNut">🎵 Chọn file nhạc</button><span class="nhacTen" id="rvNhacTen"></span></div></div>
         <input type="file" id="rvTep" accept="image/png,image/jpeg,image/webp" hidden>
         <input type="file" id="rvTepNhac" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" hidden>
-        <button class="nutLon" type="submit" id="rvGui"><span>✨ Viết lời đọc</span></button>
+        <button class="nutLon" type="submit" id="rvGui"><span>✨ Viết lời nói</span></button>
       </form>
       <div class="rvDs"><div class="nhom" style="margin:4px 0 0"><span class="soNhom">▶</span>Video review của anh</div><div id="rvDs" class="rvDs"></div></div>
     </div>
@@ -1031,11 +1031,17 @@ $("#rvForm").onsubmit = async (e) => {
       giong: rvGiong, khung: rvKhung, anhNguoi: { dataUrl: rvNguoi }, anhSp: rvSp.map((d) => ({ dataUrl: d })), nhac: rvNhac });
     capNhatRv(r);
   } catch (err) { alert(err.message); }
-  nut.disabled = false; nut.firstElementChild.textContent = "✨ Viết lời đọc";
+  nut.disabled = false; nut.firstElementChild.textContent = "✨ Viết lời nói";
 };
-const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["doc", "Đọc lời"], ["ghep", "Ghép video"]];
+const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["ghep", "Ghép video"]];
 const TEN_CANH = ["Người mẫu giới thiệu", "Cận cảnh sản phẩm", "Người mẫu khuyên dùng"];
 const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đang tải về", loi: "Lỗi" };
+const nhomCanh = (loi) => {           // giống nhomCanh trong review.mjs
+  const c = (loi || []).map((x) => String(x).trim()).filter(Boolean), n = c.length, a = n >= 4 ? 2 : 1, b = n >= 5 ? n - 2 : Math.max(a, n - 1);
+  return [c.slice(0, a), c.slice(a, b), c.slice(b)].map((x) => x.join(" "));
+};
+const demChuRv = (loi) => nhomCanh(loi).map((x, i) => { const n = x.split(/\s+/).filter(Boolean).length; return `<span${n > 36 ? ` style="color:#ff6961"` : ""}>cảnh ${i + 1}: ${n}/36 chữ</span>`; }).join(" · ");
+const tonRv = (r, loi) => { const n = nhomCanh(loi).filter((x, i) => !r.clip?.[i] || r.loiGui?.[i] !== x).length; return n ? `Tạo ${n} cảnh · khoảng ${n * 5}% token tuần` : "Không tốn token"; };
 function veCanhRv(r) {
   if (r.trangThai !== "dang-chay" && !r.clip?.some(Boolean)) return "";
   return `<div class="oCanh ${r.khung === "16:9" ? "ngang" : ""}">${TEN_CANH.map((ten, i) => {
@@ -1049,21 +1055,20 @@ function veRv(r) {
   const tt = { "viet-loi": ["chay", "Đang viết lời"], "cho-duyet": ["", "Chờ duyệt lời"], "dang-chay": ["chay", "Đang làm video"], xong: ["xong", "Xong"], loi: ["loi", "Lỗi"] }[r.trangThai] || ["", r.trangThai];
   const anh = [r.anhNguoi, ...(r.anhSp || [])].map((a) => `<img src="/anh/${esc(a)}" alt="">`).join("");
   let than = "";
-  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>Claude đang viết lời đọc và 3 cảnh…</div>`;
+  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>Claude đang viết lời nói và 3 cảnh…</div>`;
   if (r.trangThai === "cho-duyet" || r.trangThai === "loi") {
-    const chu = (r.loi || []).join(" ").trim().split(/\s+/).filter(Boolean).length;
     than = `${r.loiChu ? `<div class="loi" title="Bấm để xem đủ" onclick="this.classList.toggle('mo')">${esc(r.loiChu)}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}
-      <div class="muc2">Lời đọc <span class="demChu" data-dem-chu="${r.id}">· ${chu} chữ ≈ ${Math.round(chu / 2.6)} giây</span></div>
+      <div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r.loi)}</span></div>
       ${(r.loi || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-loi="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
       <div class="muc2">3 cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
       ${(r.canh || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-canh="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
       <div class="hang"><button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-xoa="${r.id}">Xoá</button>
-      <span class="demChu">${((n) => n ? `Tốn khoảng ${n * 5}% token tuần` : "Không tốn token, chỉ ghép lại tiếng")([0, 1, 2].filter((i) => !r.clip?.[i]).length)}</span></div>`;
+      <span class="demChu" data-ton="${r.id}">${tonRv(r, r.loi)}</span></div>`;
   }
   if (r.trangThai === "dang-chay") {
     const viTri = TEN_BUOC.findIndex((x) => x[0] === r.buoc), xong = (b) => TEN_BUOC.findIndex((x) => x[0] === b) < viTri;
     const diem = { cho: 0, "dang-tao": .45, "cho-tai": .9, xong: 1 };
-    const pt = r.buoc === "doc" ? 88 : r.buoc === "ghep" ? 94 : Math.round(5 + 80 * [0, 1, 2].reduce((t, i) => t + (diem[r.canhTt?.[i]] || 0), 0) / 3);
+    const pt = r.buoc === "ghep" ? 94 : Math.round(5 + 80 * [0, 1, 2].reduce((t, i) => t + (diem[r.canhTt?.[i]] || 0), 0) / 3);
     than = `<div class="tienDo"><div class="tdThanh"><i style="width:${pt}%"></i></div><b>${pt}%</b></div><div class="buocs">${TEN_BUOC.map(([b, ten]) => {
       const lop = b === r.buoc ? "dang" : xong(b) ? "xong" : "";
       return `<div class="${lop}">${lop === "dang" ? `<span class="xoay"></span>` : `<span class="dot"></span>`}${ten}${lop === "dang" ? ` · <span data-rv-dem="${r.id}">${dinhDangGiay(giayTroiQua(r))}</span>${r.buocPhu === "doi-vpn" ? " · Muse chặn IP, đang đổi VPN thử lại" : r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}` : ""}</div>`;
@@ -1072,13 +1077,13 @@ function veRv(r) {
   if (r.trangThai === "xong") {
     than = `<div class="khungDt ${r.khung === "16:9" ? "ngang" : ""}"><video src="/video/${esc(r.video)}" controls playsinline preload="metadata"></video></div>
       <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="review-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
-      <button class="nut" data-rv-sua="${r.id}">Sửa lời đọc</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây${r.tempo > 1 ? ` · lời đọc nhanh ×${r.tempo} cho vừa` : ""}</span></div>`;
+      <button class="nut" data-rv-sua="${r.id}">Sửa lời nói</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
   }
   return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
 }
 function veDsRv() {
   $("#rvDs").innerHTML = rvDs.length ? rvDs.map(veRv).join("") : `<div class="rvTrong"><div class="rvTrongIc">🎬</div><b>Chưa có video review nào</b>
-    <span>Thêm ảnh người mẫu, ảnh sản phẩm, điền thông tin rồi bấm Viết lời đọc</span></div>`;
+    <span>Thêm ảnh người mẫu, ảnh sản phẩm, điền thông tin rồi bấm Viết lời nói</span></div>`;
 }
 function capNhatRv(r) {
   const i = rvDs.findIndex((x) => x.id === r.id);
@@ -1090,8 +1095,9 @@ function capNhatRv(r) {
 }
 $("#rvDs").addEventListener("input", (e) => {
   const id = e.target.dataset.loi; if (!id) return;
-  const chu = [...document.querySelectorAll(`[data-loi="${id}"]`)].map((t) => t.value).join(" ").trim().split(/\s+/).filter(Boolean).length;
-  const d = document.querySelector(`[data-dem-chu="${id}"]`); if (d) d.textContent = `· ${chu} chữ ≈ ${Math.round(chu / 2.6)} giây`;
+  const loi = [...document.querySelectorAll(`[data-loi="${id}"]`)].map((t) => t.value), r = rvDs.find((x) => x.id === id);
+  const d = document.querySelector(`[data-dem-chu="${id}"]`); if (d) d.innerHTML = demChuRv(loi);
+  const t = document.querySelector(`[data-ton="${id}"]`); if (t && r) t.textContent = tonRv(r, loi);
 });
 $("#rvDs").addEventListener("click", async (e) => {
   const c = e.target.closest("[data-rv-chay]"), x = e.target.closest("[data-rv-xoa]"), l = e.target.closest("[data-rv-lai]");
