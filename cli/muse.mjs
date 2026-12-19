@@ -241,24 +241,44 @@ async function theVideoMoi(page, moc) {
   }, { moc, THE_VIDEO });
 }
 
-async function layVideoTuThe(page, viTri) {
-  const mo = () => page.locator(THE_VIDEO).nth(viTri).locator("[data-hatch-video-wrapper]").first().click({ timeout: 15_000 });
-  await mo();
-  // VPN miễn phí tải chậm (đo 19/12: 90 giây không đủ) → chờ tối đa 4 phút, quá 2 phút chưa nạp thì đóng trình xem mở lại một lần.
-  const het = Date.now() + 240_000, moLai = Date.now() + 120_000;
-  let daMoLai = false;
-  while (Date.now() < het) {
-    if (!daMoLai && Date.now() > moLai) {
-      daMoLai = true;
-      await page.keyboard.press("Escape").catch(() => {});
-      await page.waitForTimeout(1000);
-      await mo().catch(() => {});
-    }
-    const v = (await videoMoi(page)).find((x) => x.src && x.d > 0 && x.w > 0);
-    if (v) return v;
-    await page.waitForTimeout(1500);
+// Mở thẻ video trong trình xem và chờ nạp. Đường VPN miễn phí hay đứt giữa chừng, trình xem quay mãi không tự nối lại
+// (đo 19/12: chờ 4 phút vẫn quay) → mỗi lượt chờ 60 giây, chưa được thì tải lại trang, mở lại đúng thẻ cùng tên.
+async function choTheVideo(page, giay = 45) {
+  const het = Date.now() + giay * 1000;
+  let n = 0, deu = 0;
+  while (Date.now() < het && deu < 3) {
+    const m = await page.locator(THE_VIDEO).count().catch(() => 0);
+    deu = m && m === n ? deu + 1 : 0;
+    n = m;
+    await page.waitForTimeout(1000);
   }
-  throw new LoiMuse(MA.giaoDien, "khong-mo-duoc-video", "Muse đã tạo video nhưng trình xem không nạp được sau 4 phút",
+  return n;
+}
+async function layVideoTuThe(page, viTri) {
+  const nhan = (i) => page.locator(THE_VIDEO).nth(i).locator("[data-hatch-video-wrapper]").first();
+  const ten = await nhan(viTri).getAttribute("aria-label").catch(() => null);
+  for (let lan = 1; lan <= 5; lan++) {
+    try {
+      if (lan > 1) {
+        await page.reload({ waitUntil: "domcontentloaded", timeout: 45_000 });
+        const n = await choTheVideo(page);
+        let i = n - 1;
+        while (i >= 0 && ten && await nhan(i).getAttribute("aria-label").catch(() => null) !== ten) i--;
+        if (i < 0) continue;
+        viTri = i;
+      }
+      await nhan(viTri).click({ timeout: 15_000 });
+      const het = Date.now() + 60_000;
+      while (Date.now() < het) {
+        const v = (await videoMoi(page)).find((x) => x.src && x.d > 0 && x.w > 0);
+        if (v) return v;
+        await page.waitForTimeout(1500);
+      }
+    } catch (e) {
+      if (/has been closed|Target closed/i.test(String(e.message))) throw e;
+    }
+  }
+  throw new LoiMuse(MA.giaoDien, "khong-mo-duoc-video", "Muse đã tạo video nhưng thử 5 lần vẫn không tải về được",
     "Vào muse.ai mở video tải tay; video không mất");
 }
 
@@ -272,8 +292,7 @@ async function lenhTaiVideoCuoi(co) {
     const page = ctx.pages()[0] || await ctx.newPage();
     await moMuse(ctx, page);
     if (await choTrang(page) !== "roi") throw new LoiMuse(MA.chuaDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Bấm Đăng nhập");
-    await page.waitForTimeout(4000);
-    const n = await page.locator(THE_VIDEO).count();
+    const n = await choTheVideo(page);
     if (!n) throw new LoiMuse(MA.giaoDien, "khong-co-video", "Trong chat Muse chưa có video nào");
     const ten = (await page.locator(THE_VIDEO).nth(n - 1).locator("[data-hatch-video-wrapper]").first().getAttribute("aria-label") || "")
       .replace(/^Open animated video\s*/i, "");
