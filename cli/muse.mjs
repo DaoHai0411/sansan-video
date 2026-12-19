@@ -375,8 +375,14 @@ async function chuSauTinNhan(page, moc) {
 
 // Đọc blob của video trong trang. Dùng XMLHttpRequest, KHÔNG dùng fetch: muse.ai bọc lại window.fetch, fetch(blob:) báo
 // "Failed to fetch" dù đã nhận đủ dữ liệu (đo 18/12).
+// Lệnh chạy trong trang không có hạn giờ: trang kẹt là chờ mãi (20/12, cảnh 2 treo 7 phút dù clip đã mở).
+const han = (viec, giay, ten) => {
+  let hen;
+  return Promise.race([viec, new Promise((_, loi) => { hen = setTimeout(() => loi(new Error(`quá ${giay} giây: ${ten}`)), giay * 1000); })]).finally(() => clearTimeout(hen));
+};
+const ghiTai = (so, chu) => { try { fs.appendFileSync(path.join(DATA, "tai-clip.log"), `[${new Date().toLocaleString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" })}] cảnh ${so}: ${chu}\n`); } catch { /* bỏ qua */ } };
 async function taiVideo(page, src) {
-  const b64 = await page.evaluate((src) => new Promise((ok, loi) => {
+  const b64 = await han(page.evaluate((src) => new Promise((ok, loi) => {
     const x = new XMLHttpRequest();
     x.open("GET", src);
     x.responseType = "blob";
@@ -388,7 +394,7 @@ async function taiVideo(page, src) {
     };
     x.onerror = () => loi(new Error("không tải được video"));
     x.send();
-  }), src);
+  }), src), 30, "lấy tệp clip");
   return Buffer.from(b64, "base64");
 }
 
@@ -838,28 +844,38 @@ async function lenhNhieuVideo([tep], co) {
     const coThe = viec.filter((v) => v.the && !v.path);
     if (coThe.length) {
       // Mở lại Chrome sạch, không VPN: chỉ ngắt VPN thì tab mở sẵn vẫn bám kết nối cũ, trình xem quay mãi (đo 19/12).
+      // Mỗi cảnh một thẻ mới, tối đa 60 giây rồi đóng thẻ, sang cảnh sau; cảnh hụt để vòng sau với Chrome mới. Chỉ vòng chót mới thử qua VPN.
       for (const v of viec) v.url ||= v.page?.url();
-      await ctx.close().catch(() => {});
-      for (let i = 0; i < 20 && ACC && chromeDangChay(HO_SO); i++) await new Promise((r) => setTimeout(r, 500));
-      ctx = await moChrome(co.hien);
-      const daTat = await tatVpn(ctx);
-      const trang = ctx.pages()[0] || await ctx.newPage();
-      for (const v of viec) v.page = trang;
-      if (daTat) await trang.waitForTimeout(1500);
-      for (const v of coThe) {
-        try {
-          v.page = await ctx.newPage();                     // mỗi cảnh một thẻ mới: dùng lại thẻ cũ thì cảnh thứ hai kẹt ở trình xem (19/12)
-          await taiLai(v.page, v.url);
-          const n = await choTheVideo(v.page, 45, v.moc);
-          if (!n) throw new LoiMuse(MA.giaoDien, "khong-mo-duoc-video", "Muse đã tạo video nhưng không mở lại được đoạn chat", "Vào muse.ai mở video tải tay");
-          const x = await layVideoTuThe(ctx, v.page, n - 1, { daTatVpn: true, moc: v.moc });
-          await catClip(v, x);
-          await v.page.keyboard.press("Escape").catch(() => {});
-        } catch (e) {
-          if (/has been closed|Target closed/i.test(String(e.message))) throw e;
-          v.loi = goiLoi(e); baoBuoc(v.so, "loi");
+      const layLai = async (v) => {
+        await taiLai(v.page, v.url);
+        if (!await choTheVideo(v.page, 25, v.moc)) throw new Error("không thấy thẻ video trong đoạn chat");
+        ghiTai(v.so, "thấy thẻ video");
+        const x = await moNhanh(v.page, v.moc, () => false, 30);
+        ghiTai(v.so, "đã mở clip");
+        await catClip(v, x);
+      };
+      for (let lan = 1; lan <= 4; lan++) {
+        const con = coThe.filter((v) => !v.path);
+        if (!con.length) break;
+        await ctx.close().catch(() => {});
+        for (let i = 0; i < 20 && ACC && chromeDangChay(HO_SO); i++) await new Promise((r) => setTimeout(r, 500));
+        ctx = await moChrome(co.hien);
+        const trang = ctx.pages()[0] || await ctx.newPage();
+        if (lan === 4) await batVpn(ctx).catch(() => {}); else if (await tatVpn(ctx)) await trang.waitForTimeout(1500);
+        for (const v of con) {
+          const tu = Date.now();
+          try {
+            v.page = await ctx.newPage();
+            await han(layLai(v), 60, "tải clip"); v.loi = undefined;
+            ghiTai(v.so, `xong sau ${Math.round((Date.now() - tu) / 1000)} giây (vòng ${lan}, VPN ${lan === 4 ? "bật" : "tắt"})`);
+          } catch (e) {
+            ghiTai(v.so, `hụt sau ${Math.round((Date.now() - tu) / 1000)} giây (vòng ${lan}): ${String(e.message).split("\n")[0]}`);
+            v.loi = goiLoi(e instanceof LoiMuse ? e : new LoiMuse(MA.giaoDien, "khong-mo-duoc-video", "Muse đã tạo video nhưng thử 4 lần vẫn không tải về được", "Bấm Chạy tiếp để tải lại; video trên Muse không mất"));
+          } finally { await han(v.page.close(), 5, "đóng thẻ").catch(() => {}); }
         }
+        for (const v of viec) v.page = trang;
       }
+      for (const v of coThe) if (!v.path) baoBuoc(v.so, "loi");
     }
     const canh = viec.map((v) => ({ so: v.so, path: v.path, duration_seconds: v.giay, muse_giay: v.mat && Math.round(v.mat / 1000), url: v.url || v.page?.url(), error: v.loi }));
     const han_muc = await docHanMuc(viec[0].page);
