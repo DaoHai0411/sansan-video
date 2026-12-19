@@ -1262,7 +1262,7 @@ $("#rvForm").onsubmit = async (e) => {
 };
 const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["ghep", "Ghép video"]];
 const TEN_CANH = ["Người mẫu giới thiệu", "Cận cảnh sản phẩm", "Người mẫu khuyên dùng"];
-const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong, chờ tải về", "cho-lai": "Muse quá tải", "cho-luot": "Muse quá tải<br>Chờ cảnh kia qua rồi gửi", "gui-hut": "Mạng chập chờn, đang gửi lại", loi: "Lỗi" };
+const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong, chờ tải về", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>ra clip rồi gửi", "gui-hut": "Mạng chập chờn, đang gửi lại", loi: "Lỗi" };
 // Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
 function chuCanhRv(r, i) {
   const tt = r.canhTt?.[i], l = r.canhLai?.[i], tu = r.canhTu?.[i];

@@ -131,6 +131,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
   const dangChay = new Map();                       // mã việc → { dung, p } của lượt đang chạy, để bấm Dừng
   async function chayViec(r) {
     const luot = { dung: false, p: null }; dangChay.set(r.id, luot);
+    const doDuong = r.trangThai === "loi";            // lượt trước hỏng: gửi 1 cảnh thử, ra clip mới gửi các cảnh còn lại
     r.trangThai = "dang-chay"; delete r.loiChu; delete r.canhTu; delete r.canhLai; r.batDau = Date.now(); bao(r);
     try {
       const anh = [r.anhNguoi, ...r.anhSp].map((a) => path.join(THU_MUC_ANH, a));
@@ -157,7 +158,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         const tepCanh = path.join(thuMuc, "canh.json");
         fs.writeFileSync(tepCanh, JSON.stringify(con.map((i) => ({ so: i + 1, moTa: moTaCanh(i), anh: anh.slice(0, 4), url: r.canhUrl?.[i] || undefined })), null, 1));
         const phu = (v) => { if (v) r.buocPhu = v; else delete r.buocPhu; r.batDau = Date.now(); bao(r); };
-        const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO], {
+        const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO, ...(doDuong ? ["--do-duong"] : [])], {
           choDong: (c) => phu(c && "cho-dong"),
           huy: () => luot.dung,
           nhanTienTrinh: (p) => { luot.p = p; if (luot.dung) p.stdin.write("dung\n"); },

@@ -59,6 +59,7 @@ function docDoiSo(argv) {
     const a = argv[i];
     if (a === "--json" || a === "--hien") co[a.slice(2)] = true;
     else if (a === "--doi-vpn") co.doi_vpn = true;
+    else if (a === "--do-duong") co.do_duong = true;
     else if (a === "--anh") co.anh.push(argv[++i]);
     else if (a === "--am") co.am = argv[++i];
     else if (["--khung", "--giay", "--ra", "--het-gio", "--ho-so"].includes(a)) co[a.slice(2).replace("-", "_")] = argv[++i];
@@ -673,7 +674,7 @@ async function lenhNhieuVideo([tep], co) {
   const hetGio = Math.max(60, Number(co.het_gio) || 600) * 1000, batDau = Date.now();
   let ctx = await moChrome(co.hien);
   try {
-    let coVpn = ds.some((c) => !c.url), nghen = false;      // nghen: Muse đang quá tải ⇒ chỉ gửi từng cảnh, qua được một cảnh mới gửi tiếp các cảnh khác
+    let coVpn = ds.some((c) => !c.url), nghen = !!co.do_duong;      // nghen: Muse đang quá tải ⇒ chỉ gửi từng cảnh, qua được một cảnh mới gửi tiếp các cảnh khác
     if (coVpn) await batVpn(ctx, { noiLai: !!co.doi_vpn }); else await tatVpn(ctx);
     const viec = [];
     const guiCanh = async (v) => {
@@ -698,6 +699,7 @@ async function lenhNhieuVideo([tep], co) {
       viec.push(v);
       try {
         v.page = await ctx.newPage();
+        if (nghen && !c.url && viec.length > 1) { v.hen = Date.now(); v.choLuot = true; baoBuoc(v.so, "cho-luot"); continue; }   // dò đường: chờ cảnh đầu ra clip đã
         await taiLai(v.page, c.url || `${MUSE_URL}thread/new`);
         const t = await choTrang(v.page);
         if (t === "chua") throw new LoiMuse(MA.chuaDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Đăng nhập lại acc này ở tool Quản lý Chrome");
