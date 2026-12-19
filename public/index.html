@@ -709,6 +709,28 @@
     .thRv .dau { flex-wrap: wrap; } .thRv .dau > div:nth-child(2) { flex: 1; min-width: calc(100% - 110px); } .thRv .dau .nhanTT, .thRv .dau .nhanTT.loi { margin-left: 0; }
     .hdNut { width: 50px; height: 50px; } .chao { right: 12px; bottom: 84px; } body.trangStudio .hdNut { bottom: 148px; } body.trangStudio .chao { bottom: 204px; }
   }
+  /* Thẻ app: ảnh vào + ảnh vào → video ra, lấy từ video review xong gần nhất */
+  .theApp { max-width: none; display: grid; grid-template-columns: minmax(240px, 1fr) auto; gap: 32px; align-items: center; padding: 28px 32px; border-radius: 20px; overflow: hidden; grid-column: 1 / -1; }
+  .taGoc { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+  .taTen { display: flex; align-items: center; gap: 14px; }
+  .theApp .taTen b { font-size: 24px; letter-spacing: -.01em; line-height: 1.2; }
+  .theApp .bieu { width: 48px; height: 48px; border-radius: 13px; color: #fff; } .theApp .bieu svg { width: 24px; height: 24px; }
+  .theApp .taMo { font-size: 14px; line-height: 1.55; max-width: 34ch; }
+  .theApp .taNut { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; margin-top: 8px; border-radius: 11px; background: var(--nutNen); color: #fff; font-size: 14px; font-weight: 600; }
+  .theApp .taNut .toi { width: 18px; height: 18px; margin: 0; color: #fff; } .theApp:hover .taNut .toi { color: #fff; }
+  .taMau { display: flex; align-items: center; gap: 12px; } .taMau[hidden] { display: none; }
+  .taMau figure { margin: 0; position: relative; flex: none; border-radius: 14px; overflow: hidden; background: var(--mat2); border: 1px solid var(--vien); transition: transform .35s var(--lo); }
+  .taMau .vao { width: 112px; height: 150px; } .taMau .ra { width: 135px; height: 240px; border-color: #4a4f59; }
+  .taMau img, .taMau video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .taMau i { flex: none; width: 20px; height: 20px; color: var(--mo); } .taMau i svg { width: 100%; height: 100%; display: block; }
+  @media (hover: hover) { .theApp:hover .taMau .vao:first-child { transform: translateX(4px); } .theApp:hover .taMau .ra { transform: scale(1.03); } }
+  @media (max-width: 1080px) { .taMau .vao { width: 90px; height: 120px; } .taMau .ra { width: 112px; height: 199px; } .theApp { gap: 22px; padding: 24px; } }
+  @media (max-width: 760px) {
+    .theApp { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 18px; }
+    .theApp .taTen b { font-size: 20px; } .theApp .taMo { max-width: none; } .theApp .taNut { width: 100%; justify-content: center; height: 46px; margin-top: 4px; }
+    .taMau { order: -1; gap: 8px; justify-content: space-between; } .taMau .vao { flex: 1 1 0; width: auto; height: auto; aspect-ratio: 3/4; } .taMau .ra { flex: 1.15 1 0; width: auto; height: auto; aspect-ratio: 9/16; } .taMau i { width: 16px; height: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .taMau figure { transition: none; } }
 </style>
 </head>
 <body>
@@ -767,8 +789,11 @@
 </section>
 <section class="trang" data-trang="mini-app" hidden><div class="appKhung">
   <div id="dsApp" class="luoiApp hienDan">
-    <a class="theApp" href="#mini-app/review"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></span>
-      <div><b>Review sản phẩm</b><span>Ảnh người mẫu + ảnh sản phẩm → video review 30 giây</span></div><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="theApp" href="#mini-app/review">
+      <div class="taGoc"><div class="taTen"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></span><b>Review sản phẩm</b></div>
+        <span class="taMo">Video 30 giây, người mẫu tự nói</span>
+        <span class="taNut">Tạo video<svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      <div class="taMau" id="taMau" hidden></div></a>
     <div class="ganDay" id="ganDay" hidden><h3>Video gần đây<a href="#lich-su">Xem tất cả</a></h3><div></div></div>
   </div>
   <div id="appReview" hidden>
@@ -897,7 +922,7 @@ function veGanDay() {
   const n = rvDs.filter(dangLam).length; $("#demRv").hidden = !n; $("#demRv").textContent = n;
   const ds = dsLichSu(), khoa = JSON.stringify(ds); if (khoa === ganDayCu) return; ganDayCu = khoa;
   const gan = ds.filter((x) => x.xong).slice(0, 10).map((x) => ({ ...x, lai: "" })), loc = ds.filter((x) => !lsLoc || x.loai === lsLoc);
-  $("#ganDay").hidden = !gan.length; veLuoi($("#ganDay > div"), gan);
+  $("#ganDay").hidden = !gan.length; veLuoi($("#ganDay > div"), gan); veMauApp();
   $("#lsTrong").hidden = !!loc.length; veLuoi($("#lsDs > div"), loc);
 }
 // ─── Con bot chào ─────────────────────────────────────────────────────────────
@@ -1255,6 +1280,18 @@ $("#rvTepNhac").onchange = async (e) => {
   $("#rvNhacTen").innerHTML = `${esc(f.name)} <a href="#" id="rvBoNhac" style="color:var(--do)">bỏ</a>`;
   $("#rvBoNhac").onclick = (ev) => { ev.preventDefault(); rvNhac = null; $("#rvNhacTen").textContent = ""; };
 };
+// Thẻ app ở trang App: đồ thật của video review xong gần nhất
+let maMauCu = null;
+const xemMau = new IntersectionObserver((d) => d.forEach((x) => { if (x.isIntersecting && !matchMedia("(prefers-reduced-motion: reduce)").matches) x.target.play().catch(() => {}); else x.target.pause(); }));
+function veMauApp() {
+  const r = rvDs.find((x) => x.trangThai === "xong" && x.video && x.anhSp?.[0]), o = $("#taMau"), ma = r ? r.id + r.video : "";
+  if (ma === maMauCu) return;
+  maMauCu = ma; o.hidden = !r; xemMau.disconnect();
+  if (!r) { o.innerHTML = ""; return; }
+  const IC = (d) => `<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></i>`;
+  o.innerHTML = `<figure class="vao"><img src="/anh/${esc(r.anhNguoi)}" alt="Ảnh người mẫu"></figure>${IC("M12 5v14M5 12h14")}<figure class="vao"><img src="/anh/${esc(r.anhSp[0])}" alt="Ảnh sản phẩm"></figure>${IC("M5 12h14M13 6l6 6-6 6")}<figure class="ra"><video src="/video/${esc(r.video)}" poster="/bia/${esc(r.video)}" muted loop playsinline preload="metadata"></video></figure>`;
+  const v = o.querySelector("video"); v.muted = true; xemMau.observe(v);
+}
 $("#rvForm").onsubmit = async (e) => {
   e.preventDefault();
   if (!rvNguoi) return alert("Thêm ảnh người mẫu");
