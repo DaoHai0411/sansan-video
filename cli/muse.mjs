@@ -256,13 +256,13 @@ async function choTheVideo(page, giay = 45) {
   }
   return n;
 }
-async function layVideoTuThe(ctx, page, viTri) {
+async function layVideoTuThe(ctx, page, viTri, { daTatVpn = false } = {}) {
   const nhan = (i) => page.locator(THE_VIDEO).nth(i).locator("[data-hatch-video-wrapper]").first();
   const ten = await nhan(viTri).getAttribute("aria-label").catch(() => null);
   for (let lan = 1; lan <= 5; lan++) {
     try {
       if (lan === 4) await batVpn(ctx, { noiLai: true }).catch(() => {});
-      const doi = lan === 1 && await tatVpn(ctx);       // đang tắt sẵn thì trang còn dùng được, khỏi tải lại
+      const doi = lan === 1 && !daTatVpn && await tatVpn(ctx);       // đang tắt sẵn thì trang còn dùng được, khỏi tải lại
       if (lan > 1 || doi) {
         await taiLai(page);
         const n = await choTheVideo(page);
@@ -271,8 +271,9 @@ async function layVideoTuThe(ctx, page, viTri) {
         if (i < 0) continue;
         viTri = i;
       }
+      await page.bringToFront();                          // tab nằm sau thì Chrome hoãn nạp video
       await nhan(viTri).click({ timeout: 15_000 });
-      const het = Date.now() + 60_000;
+      const het = Date.now() + (lan < 4 ? 25_000 : 60_000);
       while (Date.now() < het) {
         const v = (await videoMoi(page)).find((x) => x.src && x.d > 0 && x.w > 0);
         if (v) return v;
@@ -486,6 +487,43 @@ async function moMuse(ctx, page) {
   }
 }
 
+// Đính ảnh / nhạc rồi gửi tin nhắn tạo video; về tới đây là tin ĐÃ gửi.
+async function dinhKemVaGui(page, o, { moTa, anh, am = null, khung, giay }) {
+  if (anh.length || am) {
+    const input = page.locator("input[type='file']").first();
+    if (!await input.count()) throw new LoiMuse(MA.giaoDien, "khong-thay-o-anh", "Không thấy chỗ đính kèm ảnh trên muse.ai");
+    const truoc = await page.locator("img[src^='blob:'], img[src^='data:']").count();
+    await input.setInputFiles(am ? [...anh, am] : anh);
+    const hetAnh = Date.now() + 60_000;
+    while (await page.locator("img[src^='blob:'], img[src^='data:']").count() < truoc + anh.length) {
+      if (Date.now() > hetAnh) throw new LoiMuse(MA.giaoDien, "anh-chua-len", "Ảnh đính kèm chưa hiện sau 60 giây");
+      await page.waitForTimeout(500);
+    }
+    if (am) {                                   // nhạc: chờ tên file hiện trong ô đính kèm (tối đa 60 giây)
+      const ten = path.basename(am).replace(/\.[^.]+$/, "");
+      const hetAm = Date.now() + 60_000;
+      while (!(await page.getByText(ten, { exact: false }).count()) && Date.now() < hetAm) await page.waitForTimeout(500);
+      await page.waitForTimeout(3000);
+    }
+    await page.waitForTimeout(1500);
+  }
+
+  const tin = soanTinNhan(moTa, anh.length, khung, giay, !!am);
+  await o.click();
+  await o.fill(tin);
+  await page.waitForTimeout(300);
+  await o.press("Enter");
+  // Xác nhận đã gửi: ô nhập trống. Chưa trống thì thử nút gửi.
+  const daGui = async () => !((await o.inputValue().catch(() => o.innerText())) || "").trim();
+  let gui = false;
+  for (let i = 0; i < 20 && !gui; i++) { await page.waitForTimeout(250); gui = await daGui(); }
+  if (!gui) {
+    const nut = await timMot(page, ["button[type='submit']", "button[aria-label*='send' i]", "button[aria-label*='gửi' i]"]);
+    if (nut) { await nut.click(); for (let i = 0; i < 20 && !gui; i++) { await page.waitForTimeout(250); gui = await daGui(); } }
+  }
+  if (!gui) throw new LoiMuse(MA.giaoDien, "khong-gui-duoc", "Không gửi được tin nhắn tới Muse");
+}
+
 async function lenhVideo(vitri, co) {
   const moTa = vitri.join(" ").trim();
   if (!moTa) throw new LoiMuse(MA.sai, "sai-lenh", "Thiếu mô tả video", 'muse video "mô tả cảnh"');
@@ -518,39 +556,7 @@ async function lenhVideo(vitri, co) {
 
     await page.evaluate((THE_VIDEO) => document.querySelectorAll(`video, ${THE_VIDEO}`).forEach((v) => v.setAttribute("data-muse-cu", "1")), THE_VIDEO);
 
-    if (anh.length || am) {
-      const input = page.locator("input[type='file']").first();
-      if (!await input.count()) throw new LoiMuse(MA.giaoDien, "khong-thay-o-anh", "Không thấy chỗ đính kèm ảnh trên muse.ai");
-      const truoc = await page.locator("img[src^='blob:'], img[src^='data:']").count();
-      await input.setInputFiles(am ? [...anh, am] : anh);
-      const hetAnh = Date.now() + 60_000;
-      while (await page.locator("img[src^='blob:'], img[src^='data:']").count() < truoc + anh.length) {
-        if (Date.now() > hetAnh) throw new LoiMuse(MA.giaoDien, "anh-chua-len", "Ảnh đính kèm chưa hiện sau 60 giây");
-        await page.waitForTimeout(500);
-      }
-      if (am) {                                   // nhạc: chờ tên file hiện trong ô đính kèm (tối đa 60 giây)
-        const ten = path.basename(am).replace(/\.[^.]+$/, "");
-        const hetAm = Date.now() + 60_000;
-        while (!(await page.getByText(ten, { exact: false }).count()) && Date.now() < hetAm) await page.waitForTimeout(500);
-        await page.waitForTimeout(3000);
-      }
-      await page.waitForTimeout(1500);
-    }
-
-    const tin = soanTinNhan(moTa, anh.length, khung, giay, !!am);
-    await o.click();
-    await o.fill(tin);
-    await page.waitForTimeout(300);
-    await o.press("Enter");
-    // Xác nhận đã gửi: ô nhập trống. Chưa trống thì thử nút gửi.
-    const daGui = async () => !((await o.inputValue().catch(() => o.innerText())) || "").trim();
-    let gui = false;
-    for (let i = 0; i < 20 && !gui; i++) { await page.waitForTimeout(250); gui = await daGui(); }
-    if (!gui) {
-      const nut = await timMot(page, ["button[type='submit']", "button[aria-label*='send' i]", "button[aria-label*='gửi' i]"]);
-      if (nut) { await nut.click(); for (let i = 0; i < 20 && !gui; i++) { await page.waitForTimeout(250); gui = await daGui(); } }
-    }
-    if (!gui) throw new LoiMuse(MA.giaoDien, "khong-gui-duoc", "Không gửi được tin nhắn tới Muse");
+    await dinhKemVaGui(page, o, { moTa, anh, am, khung, giay });
     const daGuiLuc = Date.now();
     const moc = moTa.replace(/\s+/g, " ").trim().slice(-40);
 
@@ -599,12 +605,114 @@ async function lenhVideo(vitri, co) {
   }
 }
 
+// Nhiều cảnh một lượt: một Chrome, một lần nối VPN, mỗi cảnh một Side chat (/thread/new) nên Muse làm song song.
+// tệp JSON: [{ so, moTa, anh: [], url? }], có url = cảnh đã gửi từ trước, chỉ chờ và tải về. In tiến độ ra stderr dạng @@{"so":1,"buoc":"dang-tao"|"cho-tai"|"xong"|"loi"}.
+// Có ít nhất một cảnh xong ⇒ status ok, cảnh hỏng nằm trong canh[].error. Tắt VPN chỉ khi mọi cảnh đã ngã ngũ.
+const baoBuoc = (so, buoc, them = {}) => console.error(`@@${JSON.stringify({ so, buoc, ...them })}`);
+const goiLoi = (e) => (e instanceof LoiMuse ? { type: e.loai, detail: e.message, remediation: e.goiY, exit_code: e.ma } : { type: "loi-khac", detail: String(e?.message || e).split("\n")[0], exit_code: 1 });
+async function lenhNhieuVideo([tep], co) {
+  if (!tep || !fs.existsSync(tep)) throw new LoiMuse(MA.sai, "sai-lenh", "Thiếu tệp danh sách cảnh");
+  const ds = JSON.parse(fs.readFileSync(tep, "utf8"));
+  const khung = co.khung || "9:16", giay = Math.max(2, Math.min(60, Number(co.giay) || 10));
+  if (!["9:16", "16:9", "1:1"].includes(khung)) throw new LoiMuse(MA.sai, "sai-lenh", "--khung chỉ nhận 9:16, 16:9, 1:1");
+  for (const c of ds) for (const a of c.anh || []) if (!fs.existsSync(a)) throw new LoiMuse(MA.sai, "sai-lenh", `Không thấy ảnh ${a}`);
+  const ra = path.resolve(co.ra || path.join(DATA, "video"));
+  fs.mkdirSync(ra, { recursive: true });
+  const hetGio = Math.max(60, Number(co.het_gio) || 600) * 1000, batDau = Date.now();
+  let ctx = await moChrome(co.hien);
+  try {
+    if (ds.some((c) => !c.url)) await batVpn(ctx, { noiLai: !!co.doi_vpn }); else await tatVpn(ctx);
+    const viec = [];
+    for (const c of ds) {
+      const v = { so: c.so, moc: c.moTa.replace(/\s+/g, " ").trim().slice(-40), chuCu: "", doiLuc: Date.now() };
+      viec.push(v);
+      try {
+        v.page = await ctx.newPage();
+        await taiLai(v.page, c.url || `${MUSE_URL}thread/new`);
+        const t = await choTrang(v.page);
+        if (t === "chua") throw new LoiMuse(MA.chuaDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Đăng nhập lại acc này ở tool Quản lý Chrome");
+        if (c.url) { v.guiLuc = v.doiLuc = v.taiLuc = Date.now(); baoBuoc(v.so, "dang-tao"); continue; }
+        const o = await timMot(v.page, O_NHAP);
+        if (!o) throw new LoiMuse(MA.giaoDien, "khong-thay-o-nhap", "Không thấy ô nhắn tin trên muse.ai");
+        await dinhKemVaGui(v.page, o, { moTa: c.moTa, anh: (c.anh || []).slice(0, 4), khung, giay });
+        v.guiLuc = v.doiLuc = v.taiLuc = Date.now();
+        baoBuoc(v.so, "dang-tao");
+        for (let i = 0; i < 40 && /\/thread\/new/.test(v.page.url()); i++) await v.page.waitForTimeout(500);
+        if (/\/thread\/[0-9a-f-]{20,}/.test(v.page.url())) baoBuoc(v.so, "dang-tao", { url: v.page.url() });
+      } catch (e) {
+        v.loi = goiLoi(e); baoBuoc(v.so, "loi");
+        if (!viec.some((x) => x.guiLuc)) throw e;              // chưa gửi được cảnh nào: dừng, lượt sau làm lại từ đầu
+      }
+    }
+    while (viec.some((v) => !v.loi && !v.the)) {
+      for (const v of viec) {
+        if (v.loi || v.the) continue;
+        try {
+          if ((await theVideoMoi(v.page, v.moc)).length) { v.the = true; v.mat = Date.now() - v.guiLuc; baoBuoc(v.so, "cho-tai"); continue; }
+          const chu = await chuSauTinNhan(v.page, v.moc);
+          const tra = chu.replace(/^[\s\S]*?Aspect ratio[^\n]*\n?/, "").trim();
+          if (MAU_HAN_MUC.some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "het-han-muc", "Muse báo hết hạn mức", tra.slice(0, 400));
+          if (MAU_KHU_VUC.some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "khu-vuc", "Muse chặn tạo video ở khu vực này", tra.slice(0, 400));
+          if (MAU_TU_CHOI.some((m) => m.test(tra)) && Date.now() - v.doiLuc > 8000) throw new LoiMuse(MA.traLoiChu, "tu-choi", "Muse không tạo video", tra.slice(0, 500));
+          if (chu !== v.chuCu) { v.chuCu = chu; v.doiLuc = Date.now(); }
+          if (Date.now() - v.guiLuc > hetGio) throw new LoiMuse(MA.hetGio, "het-gio", "Hết giờ chờ video, tin nhắn đã gửi", "Vào muse.ai xem, đừng gửi lại ngay kẻo tốn thêm hạn mức");
+          if (Date.now() - Math.max(v.doiLuc, v.taiLuc) > 75_000 && !/\/thread\/new/.test(v.page.url())) {   // VPN hay đứt kết nối ngầm: tải lại trang, Muse vẫn làm tiếp
+            v.taiLuc = Date.now();
+            await taiLai(v.page).catch(() => {});
+            await choTrang(v.page);
+          }
+        } catch (e) {
+          if (/has been closed|Target closed/i.test(String(e.message))) throw e;
+          if (e instanceof LoiMuse) { v.loi = goiLoi(e); baoBuoc(v.so, "loi"); }
+        }
+      }
+      await viec[0].page.waitForTimeout(2000);
+    }
+    const coThe = viec.filter((v) => v.the);
+    if (coThe.length) {
+      // Mở lại Chrome sạch, không VPN: chỉ ngắt VPN thì tab mở sẵn vẫn bám kết nối cũ, trình xem quay mãi (đo 19/12).
+      for (const v of viec) v.url = v.page?.url();
+      await ctx.close().catch(() => {});
+      for (let i = 0; i < 20 && ACC && chromeDangChay(HO_SO); i++) await new Promise((r) => setTimeout(r, 500));
+      ctx = await moChrome(co.hien);
+      const daTat = await tatVpn(ctx);
+      const trang = ctx.pages()[0] || await ctx.newPage();
+      for (const v of viec) v.page = trang;
+      if (daTat) await trang.waitForTimeout(1500);
+      for (const v of coThe) {
+        try {
+          await taiLai(v.page, v.url);
+          const n = await choTheVideo(v.page);
+          if (!n) throw new LoiMuse(MA.giaoDien, "khong-mo-duoc-video", "Muse đã tạo video nhưng không mở lại được đoạn chat", "Vào muse.ai mở video tải tay");
+          const x = await layVideoTuThe(ctx, v.page, n - 1, { daTatVpn: true });
+          const buf = await taiVideo(v.page, x.src);
+          v.path = path.join(ra, `muse-video-${crypto.randomBytes(4).toString("hex")}.mp4`);
+          fs.writeFileSync(v.path, buf, { flag: "wx" });
+          v.giay = Math.round(x.d * 10) / 10;
+          baoBuoc(v.so, "xong", { tep: path.basename(v.path) });
+          await v.page.keyboard.press("Escape").catch(() => {});
+        } catch (e) {
+          if (/has been closed|Target closed/i.test(String(e.message))) throw e;
+          v.loi = goiLoi(e); baoBuoc(v.so, "loi");
+        }
+      }
+    }
+    const canh = viec.map((v) => ({ so: v.so, path: v.path, duration_seconds: v.giay, muse_giay: v.mat && Math.round(v.mat / 1000), url: v.url || v.page?.url(), error: v.loi }));
+    const han_muc = await docHanMuc(viec[0].page);
+    const ok = canh.some((c) => c.path);
+    return { status: ok ? "ok" : "fail", canh, elapsed_seconds: Math.round((Date.now() - batDau) / 1000), han_muc, ...(ok ? {} : { error: canh.find((c) => c.error).error }) };
+  } finally {
+    await ctx.close().catch(() => {});
+  }
+}
+
 // ─── Chạy ─────────────────────────────────────────────────────────────────
 const HUONG_DAN = `muse — tạo video trên muse.ai
   muse dang-nhap [--ho-so muse-2]
   muse mo [--ho-so muse-2]                 mở Chrome của hồ sơ (muse.ai + Chrome Web Store) tới khi tự đóng, tối đa 20 phút
   muse trang-thai [--ho-so muse-2] [--json]
   muse tai-video-cuoi [--ho-so muse-2] [--ra THƯ_MỤC] [--json]   tải video mới nhất trong chat Muse
+  muse nhieu-video canh.json [--khung 9:16] [--giay 10] [--ra THƯ_MỤC] [--json]   nhiều cảnh song song, mỗi cảnh một Side chat
   muse video "<mô tả>" [--anh a.png]... [--khung 9:16|16:9|1:1] [--giay 10] [--ra THƯ_MỤC] [--ho-so muse-2] [--hien] [--json]`;
 
 async function main() {
@@ -620,13 +728,14 @@ async function main() {
       if (ACC && ["dang-nhap", "mo"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Mở ${ACC} từ tool Quản lý Chrome`);
     }
     if (!lenh || lenh === "--help" || lenh === "help") { console.log(HUONG_DAN); return 0; }
-    if (!["dang-nhap", "mo", "trang-thai", "video", "tai-video-cuoi"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Không có lệnh ${lenh}`, HUONG_DAN);
+    if (!["dang-nhap", "mo", "trang-thai", "video", "nhieu-video", "tai-video-cuoi"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Không có lệnh ${lenh}`, HUONG_DAN);
     giuKhoa();
     const kq = lenh === "dang-nhap" ? await lenhDangNhap() : lenh === "mo" ? await lenhDangNhap({ cuaHang: true, giay: 1200 })
+      : lenh === "nhieu-video" ? await lenhNhieuVideo(vitri, co)
       : lenh === "tai-video-cuoi" ? await lenhTaiVideoCuoi(co)
       : lenh === "trang-thai" ? await lenhTrangThai(co) : await lenhVideo(vitri, co);
     console.log(json ? JSON.stringify(kq) : (kq.path || (kq.dang_nhap ? "Đã đăng nhập muse.ai" : "Chưa đăng nhập muse.ai")));
-    return lenh === "trang-thai" && !kq.dang_nhap ? MA.chuaDangNhap : 0;
+    return lenh === "trang-thai" && !kq.dang_nhap ? MA.chuaDangNhap : kq.status === "fail" ? kq.error?.exit_code || 1 : 0;
   } catch (e) {
     const l = e instanceof LoiMuse ? e : new LoiMuse(1, "loi-khac", String(e && e.message || e).split("\n")[0]);
     if (json) console.log(JSON.stringify({ status: "fail", error: { type: l.loai, detail: l.message, remediation: l.goiY, exit_code: l.ma }, ...(e && e.han_muc ? { han_muc: e.han_muc } : {}) }));

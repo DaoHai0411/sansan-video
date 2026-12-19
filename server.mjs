@@ -58,15 +58,19 @@ function chayMuse(doiSo, tuyChon) {
   chuoiCli = lan.catch(() => {});
   return lan;
 }
-function chayMuseNgay(doiSo, { hetGioMs = 0 } = {}) {
+function chayMuseNgay(doiSo, { hetGioMs = 0, tienDo } = {}) {
   return new Promise((ok) => {
     const p = spawn(process.execPath, [CLI, ...doiSo, "--json"], { cwd: GOC, windowsHide: true });
     let ra = "", loi = "";
     p.stdout.on("data", (d) => { ra += d; });
-    p.stderr.on("data", (d) => { loi += d; });
+    let duoi = "";
+    p.stderr.on("data", (d) => {                      // dòng @@{…} là tiến độ, còn lại là lỗi
+      const dong = (duoi + d).split("\n"); duoi = dong.pop();
+      for (const x of dong) { if (!x.startsWith("@@")) loi += x + "\n"; else try { tienDo?.(JSON.parse(x.slice(2))); } catch { /* bỏ qua */ } }
+    });
     const hen = hetGioMs ? setTimeout(() => p.kill(), hetGioMs) : null;
     p.on("close", (ma) => {
-      clearTimeout(hen);
+      clearTimeout(hen); loi += duoi;
       const dong = ra.trim().split("\n").pop() || "";
       let kq;
       try { kq = JSON.parse(dong); } catch { kq = { status: "fail", error: { detail: (loi || ra || "CLI muse không trả kết quả").slice(0, 500) } }; }
@@ -148,11 +152,11 @@ setInterval(() => {                 // tool Quản lý Chrome vừa thêm / bỏ
 }, 2000).unref();
 
 // Tạo video; acc hết lượt thì tự sang acc kế tiếp. choDong(true/false): đang chờ anh đóng Chrome của tool hay không.
-function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq } = {}) {
+function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq, tienDo } = {}) {
   return chayDoiAcc({
     tu, ds: tatCaHoSo, hetHan, tt: ttHoSo,
     chay: async (id) => {
-      const goi = async (them = []) => { const k = await chayMuse([...doiSo, "--ho-so", id, ...them], { hetGioMs: 15 * 60_000 }); ghiHanMuc(id, k.han_muc); return k; };
+      const goi = async (them = []) => { const k = await chayMuse([...doiSo, "--ho-so", id, ...them], { hetGioMs: 15 * 60_000, tienDo }); ghiHanMuc(id, k.han_muc); return k; };
       const kq = await lamLai(await goi(), goi);
       if (kq.status === "ok") { ttHoSo[id] = { dang_nhap: true, luc: Date.now() }; if (hetHan[id]) { delete hetHan[id]; luuHet(); } }
       else if (kq.exit_code === 3) ttHoSo[id] = { dang_nhap: false, luc: Date.now() };
