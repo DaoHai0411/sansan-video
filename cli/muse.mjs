@@ -175,7 +175,11 @@ async function docHanMuc(page) {
       const st = page.getByText("Settings", { exact: true });
       await st.first().waitFor({ timeout: 5000 });
       await st.nth((await st.count()) - 1).click();
-      await page.getByText(/% used/i).first().waitFor({ timeout: 15_000 });
+      const dung = page.getByText(/% used/i).first();
+      if (!await dung.waitFor({ timeout: 4000 }).then(() => true, () => false)) {      // có acc mở ra danh sách mục trước
+        await page.getByText("General", { exact: true }).last().click({ timeout: 5000 });
+        await dung.waitFor({ timeout: 10_000 });
+      }
     }
     const chu = await page.evaluate(() => {
       const el = [...document.querySelectorAll("*")].find((e) => e.childElementCount === 0 && /% used/i.test(e.textContent || ""));
@@ -198,10 +202,8 @@ async function docHanMuc(page) {
 async function kiemTrangThai(co) {
   const ctx = await moChrome(co.hien);
   try {
-    await batVpn(ctx).catch(() => {});   // proxy VPN còn sót từ lần trước mà chưa có mật khẩu → ERR_INVALID_AUTH_CREDENTIALS
     const page = ctx.pages()[0] || await ctx.newPage();
-    await moMuse(ctx, page);
-    const t = await choTrang(page);
+    const t = await moMuseXem(ctx, page);
     const han_muc = t === "roi" ? await docHanMuc(page) : null;
     return { status: "ok", dang_nhap: t === "roi", trang_thai: t, han_muc };
   } finally {
@@ -241,8 +243,8 @@ async function theVideoMoi(page, moc) {
   }, { moc, THE_VIDEO });
 }
 
-// Mở thẻ video trong trình xem và chờ nạp. Đường VPN miễn phí hay đứt giữa chừng, trình xem quay mãi không tự nối lại
-// (đo 19/12: chờ 4 phút vẫn quay) → mỗi lượt chờ 60 giây, chưa được thì tải lại trang, mở lại đúng thẻ cùng tên.
+// Mở thẻ video trong trình xem và chờ nạp. Đo 19/12: qua VPN miễn phí trình xem quay mãi (chờ 6 phút vẫn quay), tắt VPN thì
+// 2 giây là xong. Muse chỉ chặn vùng lúc TẠO video → tắt VPN rồi mới tải; 3 lượt không được mới thử lại qua VPN.
 async function choTheVideo(page, giay = 45) {
   const het = Date.now() + giay * 1000;
   let n = 0, deu = 0;
@@ -254,13 +256,15 @@ async function choTheVideo(page, giay = 45) {
   }
   return n;
 }
-async function layVideoTuThe(page, viTri) {
+async function layVideoTuThe(ctx, page, viTri) {
   const nhan = (i) => page.locator(THE_VIDEO).nth(i).locator("[data-hatch-video-wrapper]").first();
   const ten = await nhan(viTri).getAttribute("aria-label").catch(() => null);
   for (let lan = 1; lan <= 5; lan++) {
     try {
-      if (lan > 1) {
-        await page.reload({ waitUntil: "domcontentloaded", timeout: 45_000 });
+      if (lan === 4) await batVpn(ctx, { noiLai: true }).catch(() => {});
+      const doi = lan === 1 && await tatVpn(ctx);       // đang tắt sẵn thì trang còn dùng được, khỏi tải lại
+      if (lan > 1 || doi) {
+        await taiLai(page);
         const n = await choTheVideo(page);
         let i = n - 1;
         while (i >= 0 && ten && await nhan(i).getAttribute("aria-label").catch(() => null) !== ten) i--;
@@ -288,15 +292,13 @@ async function lenhTaiVideoCuoi(co) {
   fs.mkdirSync(ra, { recursive: true });
   const ctx = await moChrome(co.hien);
   try {
-    await batVpn(ctx);
     const page = ctx.pages()[0] || await ctx.newPage();
-    await moMuse(ctx, page);
-    if (await choTrang(page) !== "roi") throw new LoiMuse(MA.chuaDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Bấm Đăng nhập");
+    if (await moMuseXem(ctx, page) !== "roi") throw new LoiMuse(MA.chuaDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Bấm Đăng nhập");
     const n = await choTheVideo(page);
     if (!n) throw new LoiMuse(MA.giaoDien, "khong-co-video", "Trong chat Muse chưa có video nào");
     const ten = (await page.locator(THE_VIDEO).nth(n - 1).locator("[data-hatch-video-wrapper]").first().getAttribute("aria-label") || "")
       .replace(/^Open animated video\s*/i, "");
-    const v = await layVideoTuThe(page, n - 1);
+    const v = await layVideoTuThe(ctx, page, n - 1);
     const buf = await taiVideo(page, v.src);
     const tep = path.join(ra, `muse-video-${crypto.randomBytes(4).toString("hex")}.mp4`);
     fs.writeFileSync(tep, buf, { flag: "wx" });
@@ -390,6 +392,29 @@ async function batVeepn(ctx, noiLai) {
   }
 }
 
+// Ngắt VPN cài trong hồ sơ. Trả về true nếu vừa ngắt (trang đang mở phải tải lại). Không có VPN hoặc đang tắt: false.
+async function tatVpn(ctx) {
+  let daNgat = false;
+  for (const [id, duong, nut, dangNoi] of [
+    [VEEPN, "src/popup/popup.html", "button.connect-button", () => !!document.querySelector("button.connect-button--connected")],
+    [URBAN_VPN, "popup/index.html", "button.play-button", () => /^connected/i.test((document.querySelector(".connection-state")?.innerText || "").trim())],
+  ]) {
+    if (!coTienIch(id)) continue;
+    const p = await ctx.newPage();
+    try {
+      await p.goto(`chrome-extension://${id}/${duong}`, { waitUntil: "domcontentloaded" });
+      const n = p.locator(nut).first();
+      await n.waitFor({ state: "visible", timeout: 8000 });
+      await p.waitForTimeout(1200);
+      if (!await p.evaluate(dangNoi)) continue;
+      await n.evaluate((e) => e.click());
+      for (let i = 0; i < 15 && await p.evaluate(dangNoi); i++) await p.waitForTimeout(700);
+      daNgat = true;
+    } catch { /* tiện ích đang tắt hoặc hiện màn khác: coi như không bật */ } finally { await p.close().catch(() => {}); }
+  }
+  return daNgat;
+}
+
 async function batUrban(ctx, noiLai) {
   const p = await ctx.newPage();
   try {
@@ -421,6 +446,29 @@ async function batUrban(ctx, noiLai) {
 }
 
 // Mở muse.ai qua VPN; lỗi proxy / đường hầm (VPN miễn phí hay rớt) → nối lại VPN, thử tối đa 3 lần.
+// Mở lại muse.ai. Proxy VPN vừa tắt còn sót vài giây → ERR_INVALID_AUTH_CREDENTIALS, chờ rồi mở lại.
+async function taiLai(page, url = page.url()) {
+  for (let lan = 1; ; lan++) {
+    try { return await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 }); } catch (e) {
+      if (lan >= 5 || /has been closed|Target closed/i.test(String(e.message))) throw e;
+      await page.waitForTimeout(1500);
+    }
+  }
+}
+// Mở muse.ai chỉ để xem (đăng nhập, token, tải video): không cần VPN. Không vào được mới bật VPN.
+async function moMuseXem(ctx, page) {
+  try {
+    await tatVpn(ctx);
+    await taiLai(page, MUSE_URL);
+    const t = await choTrang(page);
+    if (t !== "chua-ro") return t;
+  } catch (e) {
+    if (/has been closed|Target closed/i.test(String(e.message))) throw e;
+  }
+  await batVpn(ctx).catch(() => {});
+  await moMuse(ctx, page);
+  return choTrang(page);
+}
 async function moMuse(ctx, page) {
   for (let lan = 1; ; lan++) {
     try {
@@ -515,7 +563,7 @@ async function lenhVideo(vitri, co) {
       const the = san ? [] : await theVideoMoi(page, moc);
       if (the.length) {
         await page.waitForTimeout(3000);                   // để thẻ vẽ xong
-        san = await layVideoTuThe(page, the[the.length - 1].i);
+        san = await layVideoTuThe(ctx, page, the[the.length - 1].i);
         vids = [san];
       }
       if (san) {
