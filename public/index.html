@@ -337,6 +337,7 @@
   .oCanh figure { margin: 0; min-width: 0; }
   .thRv .oCanh video, .oTrong { width: 100%; aspect-ratio: 9/16; max-height: none; margin: 0; border-radius: 14px; background: #0b0b0c; object-fit: cover; display: block; }
   .oCanh.ngang video, .oCanh.ngang .oTrong { aspect-ratio: 16/9; }
+  .oTrong.coBia { background-size: cover; background-position: center; justify-content: flex-end; padding-bottom: 12px; } .oTrong.coBia > span:last-child { background: rgba(0,0,0,.72); color: #fff; border-radius: 10px; padding: 5px 10px; }
   .oTrong { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 12px; color: var(--mo); text-align: center; border: 1px solid var(--vien); }
   .oCanh figcaption { font-size: 12px; color: var(--mo); margin-top: 6px; text-align: center; }
   @media not (min-width: 640px) { .oCanh { gap: 6px; } .oCanh.ngang { grid-template-columns: minmax(0, 1fr); } }
@@ -1262,7 +1263,7 @@ $("#rvForm").onsubmit = async (e) => {
 };
 const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["ghep", "Ghép video"]];
 const TEN_CANH = ["Người mẫu giới thiệu", "Cận cảnh sản phẩm", "Người mẫu khuyên dùng"];
-const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong, chờ tải về", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>ra clip rồi gửi", "gui-hut": "Mạng chập chờn, đang gửi lại", loi: "Lỗi" };
+const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>ra clip rồi gửi", "gui-hut": "Mạng chập chờn, đang gửi lại", loi: "Lỗi" };
 // Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
 function chuCanhRv(r, i) {
   const tt = r.canhTt?.[i], l = r.canhLai?.[i], tu = r.canhTu?.[i];
@@ -1287,7 +1288,7 @@ function veCanhRv(r) {
   return `<div class="oCanh ${r.khung === "16:9" ? "ngang" : ""}">${TEN_CANH.map((ten, i) => {
     const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["dang-tao", "cho-tai", "cho-lai", "cho-luot", "gui-hut"].includes(tt);
     const trong = r.clip?.[i] ? `<video src="/video/${esc(r.clip[i])}#t=0.1" controls muted playsinline preload="metadata"></video>`
-      : `<div class="oTrong">${quay ? `<span class="xoay"></span>` : ""}<span data-chu-canh="${i}">${r.trangThai === "dang-chay" ? chuCanhRv(r, i) : "Chưa có"}</span></div>`;
+      : `<div class="oTrong ${r.canhBia?.[i] ? "coBia" : ""}"${r.canhBia?.[i] ? ` style="background-image:url(/bia/${esc(r.canhBia[i])})"` : ""}>${quay ? `<span class="xoay"></span>` : ""}<span data-chu-canh="${i}">${r.trangThai === "dang-chay" ? chuCanhRv(r, i) : "Chưa có"}</span></div>`;
     return `<figure>${trong}<figcaption>${i + 1}. ${ten}</figcaption></figure>`;
   }).join("")}</div>`;
 }
@@ -1367,7 +1368,9 @@ function capNhatRv(r) {
   if (!cu) return;
   veBuoc(r);
   if (cu.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA" && ["cho-duyet", "loi"].includes(r.trangThai)) return;
-  cu.outerHTML = veRv(r); document.getElementById(`rv-${r.id}`).style.animation = "none";
+  const giu = [...cu.querySelectorAll(".oCanh video")].map((v) => [v.getAttribute("src"), v, !v.paused]);
+  cu.outerHTML = veRv(r); const moi = document.getElementById(`rv-${r.id}`); moi.style.animation = "none";
+  for (const [src, v, chay] of giu) { const m = [...moi.querySelectorAll(".oCanh video")].find((x) => x.getAttribute("src") === src); if (m) { m.replaceWith(v); if (chay) v.play().catch(() => {}); } }   // đang xem dở thì xem tiếp
 }
 $("#rvDs").addEventListener("input", (e) => {
   const id = e.target.dataset.loi || e.target.dataset.canh; if (!id) return;

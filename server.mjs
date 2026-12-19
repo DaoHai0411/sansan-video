@@ -184,7 +184,8 @@ function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = a
 
 // ─── App Review sản phẩm (review.mjs) ─────────────────────────────────────
 const appReview = taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, phat, maMoi, gioVN,
-  luuAnh: (...a) => luuAnh(...a), taoVideo: (doiSo, tuyChon) => taoVideo(hoSo.dangDung, doiSo, tuyChon), accDangDung: () => hoSo.dangDung });
+  luuAnh: (...a) => luuAnh(...a), taoVideo: (doiSo, tuyChon) => taoVideo(hoSo.dangDung, doiSo, tuyChon), accDangDung: () => hoSo.dangDung,
+  chonAcc: (id) => { if (!timHoSo(id)) return false; hoSo.dangDung = id; luuHoSo(); phatHoSo(); return true; } });
 
 // ─── Hàng đợi: một video một lúc ──────────────────────────────────────────
 const hang = [];
@@ -296,6 +297,7 @@ const may = http.createServer(async (req, res) => {
       return guiJson(res, 403, { loi: "Không cho phép" });
 
     if (req.method === "GET" && (p === "/" || p === "/index.html")) return guiTep(req, res, path.join(GOC, "public", "index.html"), "text/html; charset=utf-8");
+    if (req.method === "GET" && /^\/bia\/the-[0-9a-f]{8}\.jpg$/.test(p)) return guiTep(req, res, path.join(DATA, "bia", p.slice(5)), "image/jpeg");
     if (req.method === "GET" && p.startsWith("/bia/") && tenAnToan(p.slice(5)) && fs.existsSync(path.join(THU_MUC_VIDEO, p.slice(5)))) return guiTep(req, res, await lamBia(p.slice(5)), "image/jpeg");
     if (req.method === "GET" && p.startsWith("/video/") && tenAnToan(p.slice(7))) return guiTep(req, res, path.join(THU_MUC_VIDEO, p.slice(7)), "video/mp4");
     if (req.method === "GET" && p.startsWith("/anh/") && tenAnToan(p.slice(5))) {

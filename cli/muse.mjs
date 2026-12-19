@@ -274,6 +274,43 @@ async function choTheVideo(page, giay = 45, moc = "") {
   }
   return n;
 }
+// Lấy hình của thẻ video trong đoạn chat, cho app hiện ngay khi Muse vừa tạo xong. Trả về tên tệp trong data/bia.
+// Chép thẳng từ thẻ ảnh; chụp màn hình thì dính ô nhập tin nhắn che lên (19/12).
+async function chupThe(page, moc) {
+  let b64 = "";
+  for (let i = 0; i < 10 && !b64; i++) {
+    const t = (await theVideoMoi(page, moc)).at(-1);
+    if (t) b64 = await page.locator(THE_VIDEO).nth(t.i).evaluate((c) => {
+      const x = [...c.querySelectorAll("img, video, canvas")].find((e) => (e.naturalWidth || e.videoWidth || e.width) > 60);
+      if (!x) return "";
+      const w = x.naturalWidth || x.videoWidth || x.width, h = x.naturalHeight || x.videoHeight || x.height, v = document.createElement("canvas");
+      v.width = Math.min(540, w); v.height = Math.round(h * v.width / w);
+      v.getContext("2d").drawImage(x, 0, 0, v.width, v.height);
+      return v.toDataURL("image/jpeg", .86).split(",")[1];
+    }).catch(() => "");
+    if (!b64) await page.waitForTimeout(500);
+  }
+  if (!b64) return null;
+  const ten = `the-${crypto.randomBytes(4).toString("hex")}.jpg`;
+  fs.mkdirSync(path.join(DATA, "bia"), { recursive: true });
+  fs.writeFileSync(path.join(DATA, "bia", ten), Buffer.from(b64, "base64"));
+  return ten;
+}
+// Mở clip ngay lúc VPN còn bật, tối đa 22 giây. Trang vừa nối lại thì cú bấm bị mất, nên chưa thấy khung xem là bấm lại.
+async function moNhanh(page, moc, thoi, giay = 22) {
+  const het = Date.now() + giay * 1000;
+  await page.bringToFront();
+  for (let i = 0; Date.now() < het && !thoi(); i++) {
+    const v = (await videoMoi(page)).find((x) => x.src && x.d > 0 && x.w > 0);
+    if (v) return v;
+    if (i % 5 === 0 && !await page.locator("[role=dialog]").count()) {
+      const t = (await theVideoMoi(page, moc)).at(-1);
+      if (t) await page.locator(THE_VIDEO).nth(t.i).locator("[data-hatch-video-wrapper]").first().click({ timeout: 3000 }).catch(() => {});
+    }
+    await page.waitForTimeout(1000);
+  }
+  throw new Error("chưa lấy được clip lúc VPN bật");
+}
 async function layVideoTuThe(ctx, page, viTri, { daTatVpn = false, moc = "" } = {}) {
   const nhan = (i) => page.locator(THE_VIDEO).nth(i).locator("[data-hatch-video-wrapper]").first();
   const ten = await nhan(viTri).getAttribute("aria-label").catch(() => null);
@@ -677,9 +714,30 @@ async function lenhNhieuVideo([tep], co) {
   const hetGio = Math.max(60, Number(co.het_gio) || 600) * 1000, batDau = Date.now();
   let ctx = await moChrome(co.hien);
   try {
-    let coVpn = ds.some((c) => !c.url), nghen = !!co.do_duong;      // nghen: Muse đang quá tải ⇒ chỉ gửi từng cảnh, qua được một cảnh mới gửi tiếp các cảnh khác
+    let coVpn = ds.some((c) => !c.url) || !!process.env.MUSE_THU_VPN, nghen = !!co.do_duong;      // nghen: Muse đang quá tải ⇒ chỉ gửi từng cảnh, qua được một cảnh mới gửi tiếp các cảnh khác
     if (coVpn) await batVpn(ctx, { noiLai: !!co.doi_vpn }); else await tatVpn(ctx);
     const viec = [];
+    const catClip = async (v, x) => {
+      const buf = await taiVideo(v.page, x.src), bam = crypto.createHash("sha1").update(buf).digest("hex");
+      if (viec.some((y) => y !== v && y.bam === bam) || Math.abs(x.d - giay) > 5) throw new LoiMuse(MA.giaoDien, "nham-video", "Clip lấy về không phải của cảnh này", "Bấm Chạy tiếp để lấy lại");
+      const tep = path.join(ra, `muse-video-${crypto.randomBytes(4).toString("hex")}.mp4`);
+      fs.writeFileSync(tep, buf, { flag: "wx" });
+      v.bam = bam; v.path = tep; v.giay = Math.round(x.d * 10) / 10;
+      baoBuoc(v.so, "xong", { tep: path.basename(tep) });
+    };
+    // Cảnh vừa xong: hiện hình, rồi thử lấy clip suốt lúc Muse còn làm cảnh khác. VPN miễn phí hay đứt nên thử lại nhiều lần,
+    // mỗi lần tải lại trang cho đường truyền mới. Hết cảnh để chờ thì thôi, tắt VPN lấy một lượt cho nhanh (đo 19/12).
+    let thoiXem = false;
+    const xemNgay = async (v) => {
+      let bia = null;
+      for (let lan = 0; !thoiXem && !v.path; lan++) {
+        try {
+          if (lan) { await taiLai(v.page, v.url); await choTheVideo(v.page, 20, v.moc); }
+          if (!bia && (bia = await chupThe(v.page, v.moc))) baoBuoc(v.so, "cho-tai", { bia });
+          await catClip(v, await moNhanh(v.page, v.moc, () => thoiXem));
+        } catch (e) { if (daDong(e)) return; await v.page.waitForTimeout(1000).catch(() => {}); }
+      }
+    };
     const guiCanh = async (v) => {
       await guiChatMoi(v.page, { moTa: v.c.moTa, anh: (v.c.anh || []).slice(0, 4), khung, giay });
       v.guiLuc = v.doiLuc = v.taiLuc = Date.now(); v.chuCu = "";
@@ -735,7 +793,12 @@ async function lenhNhieuVideo([tep], co) {
             } catch (e) { guiHut(v, e); }
             continue;
           }
-          if ((await theVideoMoi(v.page, v.moc)).length) { v.the = true; nghen = false; v.mat = Date.now() - v.guiLuc; baoBuoc(v.so, "cho-tai"); continue; }
+          if ((await theVideoMoi(v.page, v.moc)).length) { 
+            v.the = true; nghen = false; v.mat = Date.now() - v.guiLuc; v.url = v.page.url();
+            baoBuoc(v.so, "cho-tai");
+            v.xem = xemNgay(v);                    // chạy phía sau, vòng này vẫn canh các cảnh còn lại
+            continue;
+          }
           const chu = await chuSauTinNhan(v.page, v.moc);
           const tra = chu.replace(/^[\s\S]*?Aspect ratio[^\n]*\n?/, "").trim();
           if (MAU_HAN_MUC.some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "het-han-muc", "Muse báo hết hạn mức", tra.slice(0, 400));
@@ -769,10 +832,13 @@ async function lenhNhieuVideo([tep], co) {
       }
       await viec[0].page.waitForTimeout(2000);
     }
-    const coThe = viec.filter((v) => v.the);
+    if (process.env.MUSE_THU_VPN) await Promise.race([Promise.all(viec.map((v) => v.xem)), new Promise((r) => setTimeout(r, 60_000))]);
+    thoiXem = true;
+    await Promise.all(viec.map((v) => v.xem));
+    const coThe = viec.filter((v) => v.the && !v.path);
     if (coThe.length) {
       // Mở lại Chrome sạch, không VPN: chỉ ngắt VPN thì tab mở sẵn vẫn bám kết nối cũ, trình xem quay mãi (đo 19/12).
-      for (const v of viec) v.url = v.page?.url();
+      for (const v of viec) v.url ||= v.page?.url();
       await ctx.close().catch(() => {});
       for (let i = 0; i < 20 && ACC && chromeDangChay(HO_SO); i++) await new Promise((r) => setTimeout(r, 500));
       ctx = await moChrome(co.hien);
@@ -782,17 +848,12 @@ async function lenhNhieuVideo([tep], co) {
       if (daTat) await trang.waitForTimeout(1500);
       for (const v of coThe) {
         try {
+          v.page = await ctx.newPage();                     // mỗi cảnh một thẻ mới: dùng lại thẻ cũ thì cảnh thứ hai kẹt ở trình xem (19/12)
           await taiLai(v.page, v.url);
           const n = await choTheVideo(v.page, 45, v.moc);
           if (!n) throw new LoiMuse(MA.giaoDien, "khong-mo-duoc-video", "Muse đã tạo video nhưng không mở lại được đoạn chat", "Vào muse.ai mở video tải tay");
           const x = await layVideoTuThe(ctx, v.page, n - 1, { daTatVpn: true, moc: v.moc });
-          const buf = await taiVideo(v.page, x.src);
-          v.bam = crypto.createHash("sha1").update(buf).digest("hex");
-          if (viec.some((y) => y !== v && y.bam === v.bam) || Math.abs(x.d - giay) > 5) throw new LoiMuse(MA.giaoDien, "nham-video", "Clip lấy về không phải của cảnh này", "Bấm Chạy tiếp để lấy lại");
-          v.path = path.join(ra, `muse-video-${crypto.randomBytes(4).toString("hex")}.mp4`);
-          fs.writeFileSync(v.path, buf, { flag: "wx" });
-          v.giay = Math.round(x.d * 10) / 10;
-          baoBuoc(v.so, "xong", { tep: path.basename(v.path) });
+          await catClip(v, x);
           await v.page.keyboard.press("Escape").catch(() => {});
         } catch (e) {
           if (/has been closed|Target closed/i.test(String(e.message))) throw e;
