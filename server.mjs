@@ -154,9 +154,9 @@ setInterval(() => {                 // tool Quản lý Chrome vừa thêm / bỏ
 }, 2000).unref();
 
 // Tạo video; acc hết lượt thì tự sang acc kế tiếp. choDong(true/false): đang chờ anh đóng Chrome của tool hay không.
-function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq, tienDo, nhanTienTrinh, huy = () => false } = {}) {
+function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq, tienDo, nhanTienTrinh, huy = () => false, motAcc = false } = {}) {
   return chayDoiAcc({
-    tu, ds: tatCaHoSo, hetHan, tt: ttHoSo,
+    tu, ds: motAcc ? () => tatCaHoSo().filter((h) => h.id === tu) : tatCaHoSo, hetHan: motAcc ? {} : hetHan, tt: ttHoSo,      // motAcc: chỉ tải clip về, acc hết lượt vẫn tải được
     chay: async (id) => {
       const goi = async (them = []) => { const k = await chayMuse([...doiSo, "--ho-so", id, ...them], { hetGioMs: (doiSo[0] === "nhieu-video" ? 65 : 15) * 60_000, tienDo, nhanTienTrinh }); ghiHanMuc(id, k.han_muc); return k; };
       const kq = await lamLai(await goi(), goi);

@@ -346,6 +346,8 @@
   .oTrong.coBia { background-size: cover; background-position: center; justify-content: flex-end; padding-bottom: 12px; } .oTrong.coBia > span:last-child { background: rgba(0,0,0,.72); color: #fff; border-radius: 10px; padding: 5px 10px; }
   .oTrong { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 12px; color: var(--mo); text-align: center; border: 1px solid var(--vien); }
   .oCanh figcaption { font-size: 12px; color: var(--mo); margin-top: 6px; text-align: center; }
+  .taiLai { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 34px; margin-top: 8px; padding: 0 8px; font-size: 13px; white-space: nowrap; } .taiLai svg { width: 15px; height: 15px; flex: none; } .taiLai.dangTai svg { animation: taiXoay 1s linear infinite; }
+  @keyframes taiXoay { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .taiLai.dangTai svg { animation: none; } }
   @media not (min-width: 640px) { .oCanh { gap: 6px; } .oCanh.ngang { grid-template-columns: minmax(0, 1fr); } }
   .khungDt { width: min(300px, 100%); margin: 4px auto 6px; padding: 8px; border-radius: 30px; background: #0b0b0c; position: relative;
     box-shadow: 0 0 0 1px #2c2c30, 0 20px 50px rgba(0,0,0,.5), 0 0 60px rgba(124,108,255,.25); }
@@ -1340,12 +1342,12 @@ const demChuRv = (loi) => nhomCanh(loi).map((x, i) => { const n = x.split(/\s+/)
 const tonRv = (r, loi, canh) => { const n = nhomCanh(loi).filter((x, i) => !r.clip?.[i] || r.loiGui?.[i] !== x || (r.canhGui?.[i] && r.canhGui[i] !== canh[i].trim())).length; return n ? `Tạo ${n} cảnh · khoảng ${n * 5}% token tuần` : "Không tốn token"; };
 const veKichBan = (r) => !r.kichBan ? "" : `<div class="kbDs ${r.loi?.length ? "gon" : ""}">${r.kichBan.map((k, i) => `<button type="button" class="kb ${r.chon === i ? "bat" : ""}" data-kb="${i}" data-kb-id="${r.id}"><b>${i + 1}. ${esc(k.ten)}</b>${r.loi?.length ? "" : `<span>${k.loi.map(esc).join(" ")}</span>`}</button>`).join("")}</div>`;
 function veCanhRv(r) {
-  if (r.trangThai !== "dang-chay" && !r.clip?.some(Boolean)) return "";
+  if (r.trangThai !== "dang-chay" && !r.clip?.some(Boolean) && !r.canhUrl?.some(Boolean)) return "";
   return `<div class="oCanh ${r.khung === "16:9" ? "ngang" : ""}">${TEN_CANH.map((ten, i) => {
     const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["dang-tao", "cho-tai", "cho-lai", "cho-luot", "gui-hut"].includes(tt);
     const trong = r.clip?.[i] ? `<video src="/video/${esc(r.clip[i])}#t=0.1" controls muted playsinline preload="metadata"></video>`
       : `<div class="oTrong ${r.canhBia?.[i] ? "coBia" : ""}"${r.canhBia?.[i] ? ` style="background-image:url(/bia/${esc(r.canhBia[i])})"` : ""}>${quay ? `<span class="xoay"></span>` : ""}<span data-chu-canh="${i}">${r.trangThai === "dang-chay" ? chuCanhRv(r, i) : "Chưa có"}</span></div>`;
-    return `<figure>${trong}<figcaption>${i + 1}. ${ten}</figcaption></figure>`;
+    return `<figure>${trong}<figcaption>${i + 1}. ${ten}</figcaption>${r.accUrl && r.canhUrl?.[i] && (r.trangThai === "dang-chay" ? r.buoc === "clip" && tt === "cho-tai" : ["xong", "loi", "cho-duyet"].includes(r.trangThai)) ? `<button type="button" class="nut taiLai" data-rv-tai="${r.id}" data-i="${i}" aria-label="Tải lại cảnh ${i + 1}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 4v7h-7"/></svg><span>Tải lại</span></button>` : ""}</figure>`;
   }).join("")}</div>`;
 }
 function veRv(r) {
@@ -1371,7 +1373,7 @@ function veRv(r) {
     }).join("")}</div>`;
   }
   if (r.trangThai === "xong") {
-    than = `<div class="khungDt ${r.khung === "16:9" ? "ngang" : ""}"><video src="/video/${esc(r.video)}" controls playsinline preload="metadata"></video></div>
+    than = `${r.loiChu ? `<div class="loi">${esc(r.loiChu)}</div>` : ""}<div class="khungDt ${r.khung === "16:9" ? "ngang" : ""}"><video src="/video/${esc(r.video)}" controls playsinline preload="metadata"></video></div>
       <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="review-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
       <button class="nut" data-rv-sua="${r.id}">Sửa lời nói</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
   }
@@ -1452,6 +1454,12 @@ $("#rvDs").addEventListener("click", async (e) => {
     const s = e.target.closest("[data-rv-sua]");
     if (s) { s.disabled = true; capNhatRv(await api(`/api/review/${s.dataset.rvSua}/sua-loi`, {})); }
     if (l) { l.disabled = true; const r = await api(`/api/review/${l.dataset.rvLai}/lam-lai`, {}); capNhatRv(r); diToi(`#mini-app/review/${r.id}`, `rv-${r.id}`); l.disabled = false; }
+    const tl = e.target.closest("[data-rv-tai]");
+    if (tl) {
+      tl.disabled = true; tl.classList.add("dangTai"); tl.lastElementChild.textContent = "Đang tải lại";
+      setTimeout(() => { tl.disabled = false; tl.classList.remove("dangTai"); tl.lastElementChild.textContent = "Tải lại"; }, 6000);
+      try { await api(`/api/review/${tl.dataset.rvTai}/tai-lai`, { i: Number(tl.dataset.i) }); } catch (err) { tl.disabled = false; tl.classList.remove("dangTai"); tl.lastElementChild.textContent = "Tải lại"; throw err; }
+    }
     const dg = e.target.closest("[data-rv-dung]");
     if (dg) { dg.disabled = true; dg.textContent = "Đang dừng…"; await api(`/api/review/${dg.dataset.rvDung}/dung`, {}); }
     const cat = e.target.closest("[data-rv-cat]");

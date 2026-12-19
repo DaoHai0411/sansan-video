@@ -59,6 +59,7 @@ function docDoiSo(argv) {
     const a = argv[i];
     if (a === "--json" || a === "--hien") co[a.slice(2)] = true;
     else if (a === "--doi-vpn") co.doi_vpn = true;
+    else if (a === "--chi-tai") co.chi_tai = true;
     else if (a === "--do-duong") co.do_duong = true;
     else if (a === "--anh") co.anh.push(argv[++i]);
     else if (a === "--am") co.am = argv[++i];
@@ -88,9 +89,10 @@ function giuKhoa() {
 
 // ─── Chrome ───────────────────────────────────────────────────────────────
 // Máy chủ web bấm Dừng: đóng Chrome gọn rồi thoát, nhả khoá và cờ báo cho tool Quản lý Chrome.
-let ctxDangMo = null;
+let ctxDangMo = null, taiLaiCanh = () => {};      // app bấm Tải lại ở một cảnh đang lấy clip: gửi "tai <số cảnh>"
 if (process.env.MUSE_NGHE_DUNG) {
   process.stdin.on("data", async (d) => {
+    for (const m of String(d).matchAll(/tai (\d)/g)) taiLaiCanh(Number(m[1]));
     if (!/dung/.test(String(d))) return;
     setTimeout(() => process.exit(20), 5000);
     await ctxDangMo?.close().catch(() => {});
@@ -733,7 +735,12 @@ async function lenhNhieuVideo([tep], co) {
     };
     // Cảnh vừa xong: hiện hình, rồi thử lấy clip suốt lúc Muse còn làm cảnh khác. VPN miễn phí hay đứt nên thử lại nhiều lần,
     // mỗi lần tải lại trang cho đường truyền mới. Hết cảnh để chờ thì thôi, tắt VPN lấy một lượt cho nhanh (đo 19/12).
-    let thoiXem = false;
+    let thoiXem = false, dangLay = null;
+    taiLaiCanh = (so) => {
+      const v = viec.find((x) => x.so === so);
+      if (!v?.the || v.path) return;
+      if (!thoiXem) v.page.goto(v.url).catch(() => {}); else if (dangLay === v) { v.tay = true; v.page.close().catch(() => {}); }
+    };
     const xemNgay = async (v) => {
       let bia = null;
       for (let lan = 0; !thoiXem && !v.path; lan++) {
@@ -755,7 +762,7 @@ async function lenhNhieuVideo([tep], co) {
     const daDong = (e) => /has been closed|Target closed/i.test(String(e.message));
     // Tin có thể chưa tới Muse: lát nữa xem danh sách chat, không có mới gửi lại ⇒ không bao giờ tạo trùng.
     const guiHut = (v, e) => {
-      if (daDong(e) || ["chua-dang-nhap", "khong-thay-o-anh"].includes(e.loai)) throw e;
+      if (co.chi_tai || daDong(e) || ["chua-dang-nhap", "khong-thay-o-anh"].includes(e.loai)) throw e;      // --chi-tai: không bao giờ gửi tin mới
       if (++v.hut > GUI_HUT) { v.loi = goiLoi(new LoiMuse(MA.giaoDien, "khong-gui-duoc", "Mạng VPN chập chờn, Muse không nhận được tin nhắn", "Bấm Chạy tiếp để gửi lại, cảnh này chưa tốn lượt")); baoBuoc(v.so, "loi"); return; }
       v.hen = Date.now() + 10_000; v.kiem = true; v.chuaCoChat = false;
       baoBuoc(v.so, "gui-hut", { lan: v.hut });
@@ -807,6 +814,9 @@ async function lenhNhieuVideo([tep], co) {
           }
           const chu = await chuSauTinNhan(v.page, v.moc);
           const tra = chu.replace(/^[\s\S]*?Aspect ratio[^\n]*\n?/, "").trim();
+          if (co.chi_tai && Date.now() - v.guiLuc > 8000 && [...MAU_HAN_MUC, ...MAU_KHU_VUC, ...MAU_TU_CHOI].some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "khong-co-clip", "Muse không có clip của cảnh này");
+          if (co.chi_tai && Date.now() - v.guiLuc > 90_000) throw new LoiMuse(MA.hetGio, "het-gio", "Muse chưa có clip của cảnh này", "Chờ ít phút rồi bấm Tải lại");
+          if (co.chi_tai && [...MAU_HAN_MUC, ...MAU_KHU_VUC, ...MAU_TU_CHOI].some((m) => m.test(tra))) continue;
           if (MAU_HAN_MUC.some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "het-han-muc", "Muse báo hết hạn mức", tra.slice(0, 400));
           if (MAU_KHU_VUC.some((m) => m.test(tra)) && v.c.url && v.page.url() === v.c.url && !v.cu.size) {   // cảnh của lượt trước, hỏng vì bấm Dừng lúc VPN tắt: gửi mới một lần
             v.cu.add(v.c.url); v.hen = Date.now(); baoBuoc(v.so, "gui-hut", { bo: true }); continue;
@@ -865,14 +875,15 @@ async function lenhNhieuVideo([tep], co) {
         for (const v of con) {
           const tu = Date.now();
           try {
-            v.page = await ctx.newPage();
+            v.page = await ctx.newPage(); dangLay = v;
             await han(layLai(v), 60, "tải clip"); v.loi = undefined;
             ghiTai(v.so, `xong sau ${Math.round((Date.now() - tu) / 1000)} giây (vòng ${lan}, VPN ${lan === 4 ? "bật" : "tắt"})`);
           } catch (e) {
             ghiTai(v.so, `hụt sau ${Math.round((Date.now() - tu) / 1000)} giây (vòng ${lan}): ${String(e.message).split("\n")[0]}`);
             v.loi = goiLoi(e instanceof LoiMuse ? e : new LoiMuse(MA.giaoDien, "khong-mo-duoc-video", "Muse đã tạo video nhưng thử 4 lần vẫn không tải về được", "Bấm Chạy tiếp để tải lại; video trên Muse không mất"));
-          } finally { await han(v.page.close(), 5, "đóng thẻ").catch(() => {}); }
+          } finally { dangLay = null; await han(v.page.close(), 5, "đóng thẻ").catch(() => {}); }
         }
+        if (con.some((v) => v.tay)) { lan--; for (const v of con) v.tay = false; }      // anh tự bấm Tải lại thì không tính vào 4 vòng
         for (const v of viec) v.page = trang;
       }
       for (const v of coThe) if (!v.path) baoBuoc(v.so, "loi");
