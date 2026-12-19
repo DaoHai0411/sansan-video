@@ -128,8 +128,10 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
     r.trangThai = "cho-duyet"; bao(r);
   }
 
+  const dangChay = new Map();                       // mã việc → { dung, p } của lượt đang chạy, để bấm Dừng
   async function chayViec(r) {
-    r.trangThai = "dang-chay"; delete r.loiChu; r.batDau = Date.now(); bao(r);
+    const luot = { dung: false, p: null }; dangChay.set(r.id, luot);
+    r.trangThai = "dang-chay"; delete r.loiChu; delete r.canhTu; delete r.canhLai; r.batDau = Date.now(); bao(r);
     try {
       const anh = [r.anhNguoi, ...r.anhSp].map((a) => path.join(THU_MUC_ANH, a));
       r.clip ||= [];
@@ -157,8 +159,10 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         const phu = (v) => { if (v) r.buocPhu = v; else delete r.buocPhu; r.batDau = Date.now(); bao(r); };
         const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO], {
           choDong: (c) => phu(c && "cho-dong"),
+          huy: () => luot.dung,
+          nhanTienTrinh: (p) => { luot.p = p; if (luot.dung) p.stdin.write("dung\n"); },
           doiAcc: (_, ten) => { r.accDang = ten; delete r.canhUrl; for (const i of con) r.canhTt[i] = "cho"; phu(); },
-          tienDo: ({ so, buoc, tep, url }) => { r.canhTt[so - 1] = buoc; if (buoc === "cho-lai" && r.canhUrl) r.canhUrl[so - 1] = null; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
+          tienDo: ({ so, buoc, tep, url, lan, den }) => { if (r.canhTt[so - 1] !== buoc) (r.canhTu ||= [])[so - 1] = Date.now(); r.canhTt[so - 1] = buoc; if (lan) (r.canhLai ||= [])[so - 1] = { lan, den }; if (buoc === "cho-lai" && r.canhUrl) r.canhUrl[so - 1] = null; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
           lamLai: async (k, goi) => {                 // Muse từ chối thẳng vì khu vực (chưa tạo gì) → đổi IP VPN, thử lại 1 lần
             if (k.status === "ok" || k.error?.type !== "khu-vuc" || k.canh?.some((c) => c.error?.type !== "khu-vuc")) return k;
             for (const i of con) r.canhTt[i] = "cho";
@@ -168,7 +172,8 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
             return k2;
           },
         });
-        delete r.buocPhu;
+        delete r.buocPhu; luot.p = null;
+        if (luot.dung) throw new Error("Đã dừng. Cảnh nào đã gửi Muse thì bấm Chạy tiếp sẽ lấy về, không tạo lại");
         for (const c of kq.canh || []) if (c.path) { r.clip[c.so - 1] = path.basename(c.path); r.canhTt[c.so - 1] = "xong"; }
         const hong = (kq.canh || []).filter((c) => c.error);
         // Muse đã trả lời là không làm cảnh này ⇒ lần sau gửi mới; còn lại (hết giờ, tải hỏng) thì lần sau chỉ tải về
@@ -219,7 +224,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
       r.trangThai = "xong"; delete r.buoc; r.xongLuc = gioVN(); bao(r);
     } catch (e) {
       r.trangThai = "loi"; r.loiChu = e.message; bao(r);
-    }
+    } finally { dangChay.delete(r.id); }
   }
 
   // Trả true nếu đã xử lý yêu cầu.
@@ -249,10 +254,18 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
       return true;
     }
 
-    const m = /^\/api\/review\/([a-f0-9]+)\/(chay|xoa|lam-lai|sua-loi|chon|viet-lai)$/.exec(p);
+    const m = /^\/api\/review\/([a-f0-9]+)\/(chay|xoa|lam-lai|sua-loi|chon|viet-lai|dung)$/.exec(p);
     if (req.method === "POST" && m) {
       const r = ds.find((x) => x.id === m[1]);
       if (!r) { guiJson(res, 404, { loi: "Không thấy video review này" }); return true; }
+      if (m[2] === "dung") {                     // tắt êm; quá 8 giây chưa tắt thì cắt hẳn đúng tiến trình đó
+        const l = dangChay.get(r.id);
+        if (!l || r.buoc !== "clip") { guiJson(res, 409, { loi: "Video này không ở khúc dừng được" }); return true; }
+        l.dung = true; r.buocPhu = "dang-dung"; bao(r);
+        const p = l.p;
+        if (p) { p.stdin.write("dung\n"); setTimeout(() => { if (p.exitCode === null) spawn("taskkill", ["/PID", String(p.pid), "/T", "/F"], { windowsHide: true }); }, 8000); }
+        guiJson(res, 200, { ok: true }); return true;
+      }
       if (m[2] === "xoa") {
         if (r.trangThai === "dang-chay") { guiJson(res, 409, { loi: "Đang chạy, chờ xong rồi xoá" }); return true; }
         ds = ds.filter((x) => x !== r); luu(); phat("review-xoa", { id: r.id });

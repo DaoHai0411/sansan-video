@@ -58,9 +58,11 @@ function chayMuse(doiSo, tuyChon) {
   chuoiCli = lan.catch(() => {});
   return lan;
 }
-function chayMuseNgay(doiSo, { hetGioMs = 0, tienDo } = {}) {
+function chayMuseNgay(doiSo, { hetGioMs = 0, tienDo, nhanTienTrinh } = {}) {
   return new Promise((ok) => {
-    const p = spawn(process.execPath, [CLI, ...doiSo, "--json"], { cwd: GOC, windowsHide: true });
+    const p = spawn(process.execPath, [CLI, ...doiSo, "--json"], { cwd: GOC, windowsHide: true, env: { ...process.env, MUSE_NGHE_DUNG: "1" } });
+    p.stdin.on("error", () => {});
+    nhanTienTrinh?.(p);
     let ra = "", loi = "";
     p.stdout.on("data", (d) => { ra += d; });
     let duoi = "";
@@ -152,11 +154,11 @@ setInterval(() => {                 // tool Quản lý Chrome vừa thêm / bỏ
 }, 2000).unref();
 
 // Tạo video; acc hết lượt thì tự sang acc kế tiếp. choDong(true/false): đang chờ anh đóng Chrome của tool hay không.
-function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq, tienDo } = {}) {
+function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq, tienDo, nhanTienTrinh, huy = () => false } = {}) {
   return chayDoiAcc({
     tu, ds: tatCaHoSo, hetHan, tt: ttHoSo,
     chay: async (id) => {
-      const goi = async (them = []) => { const k = await chayMuse([...doiSo, "--ho-so", id, ...them], { hetGioMs: 15 * 60_000, tienDo }); ghiHanMuc(id, k.han_muc); return k; };
+      const goi = async (them = []) => { const k = await chayMuse([...doiSo, "--ho-so", id, ...them], { hetGioMs: (doiSo[0] === "nhieu-video" ? 65 : 15) * 60_000, tienDo, nhanTienTrinh }); ghiHanMuc(id, k.han_muc); return k; };
       const kq = await lamLai(await goi(), goi);
       if (kq.status === "ok") { ttHoSo[id] = { dang_nhap: true, luc: Date.now() }; if (hetHan[id]) { delete hetHan[id]; luuHet(); } }
       else if (kq.exit_code === 3) ttHoSo[id] = { dang_nhap: false, luc: Date.now() };
@@ -171,7 +173,7 @@ function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = a
       let bao = false;
       while (chromeDangChay()) {
         if (!bao) { bao = true; choDong(true); }
-        if (Date.now() > het) { choDong(false); return false; }
+        if (huy() || Date.now() > het) { choDong(false); return false; }
         await new Promise((r) => setTimeout(r, 3000));
       }
       if (bao) choDong(false);

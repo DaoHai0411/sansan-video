@@ -629,6 +629,7 @@
 
   .rvDau { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; }
   .rvDau h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; } .rvDau p { margin: 4px 0 0; color: var(--mo); }
+  .oTrong [data-chu-canh] { text-align: center; line-height: 1.6; font-variant-numeric: tabular-nums; } [data-rv-dung] { flex: none; height: 34px; padding: 0 14px; }
   #rvMoi { margin-left: auto; flex: none; gap: 8px; height: 40px; } #rvMoi svg { width: 17px; height: 17px; transition: transform .6s var(--ios); } #rvMoi:hover svg { transform: rotate(180deg); }
   .rvBuoc { list-style: none; display: flex; margin: 0 0 24px; padding: 16px 22px; background: var(--mat); border: 1px solid var(--vien); border-radius: 16px; }
   .rvBuoc li { display: flex; align-items: center; gap: 12px; color: var(--mo); white-space: nowrap; }
@@ -1261,7 +1262,19 @@ $("#rvForm").onsubmit = async (e) => {
 };
 const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["ghep", "Ghép video"]];
 const TEN_CANH = ["Người mẫu giới thiệu", "Cận cảnh sản phẩm", "Người mẫu khuyên dùng"];
-const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đang tải về", "cho-lai": "Muse quá tải, tự gửi lại sau ít phút", loi: "Lỗi" };
+const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong, chờ tải về", "cho-lai": "Muse quá tải", "gui-hut": "Mạng chập chờn, đang gửi lại", loi: "Lỗi" };
+// Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
+function chuCanhRv(r, i) {
+  const tt = r.canhTt?.[i], l = r.canhLai?.[i], tu = r.canhTu?.[i];
+  if (tt === "cho-lai" && l) { const con = Math.ceil((l.den - Date.now()) / 1000); return `Muse quá tải<br>${con > 0 ? `Gửi lại lần ${l.lan} sau ${dinhDangGiay(con)}` : `Đang gửi lại lần ${l.lan}`}`; }
+  if (tt === "dang-tao" && tu) return `Muse đang tạo${l?.lan && l.den ? ` lần ${l.lan + 1}` : ""}<br>${dinhDangGiay(Math.max(0, Math.floor((Date.now() - tu) / 1000)))}`;
+  return CHU_CANH[tt] || "Chờ gửi";
+}
+function ptRv(r) {
+  if (r.buoc === "ghep") return 94;
+  const diem = (i) => { const tt = r.canhTt?.[i]; return tt === "xong" ? 1 : tt === "cho-tai" ? .9 : tt === "dang-tao" ? .1 + .7 * (1 - Math.exp(-Math.max(0, Date.now() - (r.canhTu?.[i] || Date.now())) / 150000)) : 0; };
+  return Math.round(5 + 80 * (diem(0) + diem(1) + diem(2)) / 3);
+}
 const nhomCanh = (loi) => {           // giống nhomCanh trong review.mjs
   const c = (loi || []).map((x) => String(x).trim()).filter(Boolean), n = c.length, a = n >= 4 ? 2 : 1, b = n >= 5 ? n - 2 : Math.max(a, n - 1);
   return [c.slice(0, a), c.slice(a, b), c.slice(b)].map((x) => x.join(" "));
@@ -1272,9 +1285,9 @@ const veKichBan = (r) => !r.kichBan ? "" : `<div class="kbDs ${r.loi?.length ? "
 function veCanhRv(r) {
   if (r.trangThai !== "dang-chay" && !r.clip?.some(Boolean)) return "";
   return `<div class="oCanh ${r.khung === "16:9" ? "ngang" : ""}">${TEN_CANH.map((ten, i) => {
-    const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["dang-tao", "cho-tai", "cho-lai"].includes(tt);
+    const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["dang-tao", "cho-tai", "cho-lai", "gui-hut"].includes(tt);
     const trong = r.clip?.[i] ? `<video src="/video/${esc(r.clip[i])}#t=0.1" controls muted playsinline preload="metadata"></video>`
-      : `<div class="oTrong">${quay ? `<span class="xoay"></span>` : ""}<span>${r.trangThai === "dang-chay" ? CHU_CANH[tt] || "Chờ gửi" : "Chưa có"}</span></div>`;
+      : `<div class="oTrong">${quay ? `<span class="xoay"></span>` : ""}<span data-chu-canh="${i}">${r.trangThai === "dang-chay" ? chuCanhRv(r, i) : "Chưa có"}</span></div>`;
     return `<figure>${trong}<figcaption>${i + 1}. ${ten}</figcaption></figure>`;
   }).join("")}</div>`;
 }
@@ -1294,9 +1307,8 @@ function veRv(r) {
   }
   if (r.trangThai === "dang-chay") {
     const viTri = TEN_BUOC.findIndex((x) => x[0] === r.buoc), xong = (b) => TEN_BUOC.findIndex((x) => x[0] === b) < viTri;
-    const diem = { cho: 0, "dang-tao": .45, "cho-tai": .9, xong: 1 };
-    const pt = r.buoc === "ghep" ? 94 : Math.round(5 + 80 * [0, 1, 2].reduce((t, i) => t + (diem[r.canhTt?.[i]] || 0), 0) / 3);
-    than = `<div class="tienDo"><div class="tdThanh"><i style="width:${pt}%"></i></div><b>${pt}%</b></div><div class="buocs">${TEN_BUOC.map(([b, ten]) => {
+    const pt = ptRv(r);
+    than = `<div class="tienDo"><div class="tdThanh"><i data-rv-thanh style="width:${pt}%"></i></div><b data-rv-pt>${pt}%</b>${r.buoc === "clip" ? `<button type="button" class="nut" data-rv-dung="${r.id}" ${r.buocPhu === "dang-dung" ? "disabled" : ""}>${r.buocPhu === "dang-dung" ? "Đang dừng…" : "Dừng"}</button>` : ""}</div><div class="buocs">${TEN_BUOC.map(([b, ten]) => {
       const lop = b === r.buoc ? "dang" : xong(b) ? "xong" : "";
       return `<div class="${lop}">${lop === "dang" ? `<span class="xoay"></span>` : `<span class="dot"></span>`}${ten}${lop === "dang" ? ` · <span data-rv-dem="${r.id}">${dinhDangGiay(giayTroiQua(r))}</span>${r.buocPhu === "doi-vpn" ? " · Muse chặn IP, đang đổi VPN thử lại" : r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}` : ""}</div>`;
     }).join("")}</div>`;
@@ -1380,12 +1392,18 @@ $("#rvDs").addEventListener("click", async (e) => {
     const s = e.target.closest("[data-rv-sua]");
     if (s) { s.disabled = true; capNhatRv(await api(`/api/review/${s.dataset.rvSua}/sua-loi`, {})); }
     if (l) { l.disabled = true; const r = await api(`/api/review/${l.dataset.rvLai}/lam-lai`, {}); capNhatRv(r); diToi(`#mini-app/review/${r.id}`, `rv-${r.id}`); l.disabled = false; }
+    const dg = e.target.closest("[data-rv-dung]");
+    if (dg) { dg.disabled = true; dg.textContent = "Đang dừng…"; await api(`/api/review/${dg.dataset.rvDung}/dung`, {}); }
     const cat = e.target.closest("[data-rv-cat]");
     if (cat) { catRv(rvDs.find((y) => y.id === cat.dataset.rvCat)); location.hash = "#mini-app/review"; veDsRv(); }
     if (x && confirm("Xoá video review này khỏi lịch sử?")) { const cu = rvDs.find((y) => y.id === x.dataset.rvXoa); await api(`/api/review/${x.dataset.rvXoa}/xoa`, {}); if (cu) catRv(cu); if (maRv()) location.hash = "#mini-app/review"; veDsRv(); }
   } catch (err) { alert(err.message); if (c) c.disabled = false; }
 });
-setInterval(() => { for (const r of rvDs) if (r.trangThai === "dang-chay") { const d = document.querySelector(`[data-rv-dem="${r.id}"]`); if (d) d.textContent = dinhDangGiay(giayTroiQua(r)); } }, 1000);
+setInterval(() => { for (const r of rvDs) if (r.trangThai === "dang-chay") { const d = document.querySelector(`[data-rv-dem="${r.id}"]`); if (d) d.textContent = dinhDangGiay(giayTroiQua(r));
+  const the = document.getElementById(`rv-${r.id}`); if (!the) continue;
+  the.querySelectorAll("[data-chu-canh]").forEach((x) => { const c = chuCanhRv(r, +x.dataset.chuCanh); if (x.innerHTML !== c) x.innerHTML = c; });
+  const pt = ptRv(r), t = the.querySelector("[data-rv-thanh]"); if (t) { t.style.width = `${pt}%`; the.querySelector("[data-rv-pt]").textContent = `${pt}%`; }
+} }, 1000);
 veORv();
 
 // ─── Nạp + sự kiện ───────────────────────────────────────────────────────
