@@ -312,17 +312,56 @@ async function taiVideo(page, src) {
 // sau ~6 giây, vị trí giữ lựa chọn cũ (United States). Popup đôi khi mở màn quảng cáo (Rate us / Invite) → bấm X góc trên.
 const URBAN_VPN = "eppiocemhmnlbhjplcgkofciiegomcon";
 
+const VEEPN = "majdfhpaihoncoakbjgbdhglocklcgno";
+function coTienIch(id) {
+  try { return fs.readdirSync(path.join(HO_SO, ACC || "Default", "Extensions", id)).length > 0; } catch { return false; }
+}
+
+// Hồ sơ có VPN riêng thì dùng VPN riêng trước: đo 19/12, Muse không mở được qua IP Windscribe cài cho cả máy.
 async function batVpn(ctx, { noiLai = false } = {}) {
-  const caMay = ipLaMy(await nuocCuaMay());
-  if (caMay && !noiLai) return { vpn: "ca-may" };   // noiLai: vẫn sửa proxy Urban VPN còn sót trong hồ sơ, nếu có
-  let co = ctx.serviceWorkers().some((w) => w.url().includes(URBAN_VPN));
-  for (let i = 0; i < 6 && !co; i++) {       // worker của tiện ích có thể lên chậm
-    await new Promise((r) => setTimeout(r, 500));
-    co = ctx.serviceWorkers().some((w) => w.url().includes(URBAN_VPN));
+  const ds = [[VEEPN, batVeepn], [URBAN_VPN, batUrban]].filter(([id]) => coTienIch(id));
+  let loi = null;
+  for (const [, bat] of ds) {
+    try { return await bat(ctx, noiLai); } catch (e) { loi ||= e; }
   }
-  if (!co && caMay) return { vpn: "ca-may" };
-  if (!co && ACC) throw new LoiMuse(MA.vpn, "vpn", "Chưa bật VPN", `Bật VPN cho cả máy, chọn Mỹ, rồi thử lại (hoặc cài Urban VPN vào ${ACC})`);
-  if (!co) return { vpn: "khong-co" };
+  if (loi) throw loi;
+  if (ipLaMy(await nuocCuaMay())) return { vpn: "ca-may" };
+  if (ACC) throw new LoiMuse(MA.vpn, "vpn", "Chưa bật VPN", `Mở ${ACC} từ tool Quản lý Chrome, cài VeePN và chọn United States rồi thử lại`);
+  return { vpn: "khong-co" };
+}
+
+// VeePN 6.0.2 (đo 19/12): src/popup/popup.html có button.connect-button, thêm lớp connect-button--connected khi đã nối.
+async function batVeepn(ctx, noiLai) {
+  const p = await ctx.newPage();
+  try {
+    await p.goto(`chrome-extension://${VEEPN}/src/popup/popup.html`, { waitUntil: "domcontentloaded" });
+    const nut = p.locator("button.connect-button").first();
+    const daNoi = () => p.locator("button.connect-button--connected").count().then((n) => n > 0, () => false);
+    await nut.waitFor({ state: "visible", timeout: 15_000 }).catch(() => {
+      throw new LoiMuse(MA.vpn, "vpn", "Không thấy nút kết nối của VeePN", "Mở Chrome của acc này, mở VeePN xem có bật được không");
+    });
+    await p.waitForTimeout(2500);              // chờ cửa sổ nạp trạng thái, kẻo bấm nhầm thành tắt
+    const nuoc = (await p.locator(".connect-region__country").first().innerText({ timeout: 2000 }).catch(() => "")).trim();
+    if (nuoc && !/united states/i.test(nuoc)) throw new LoiMuse(MA.vpn, "vpn", `VeePN đang chọn ${nuoc}`, "Mở VeePN đổi sang United States rồi thử lại");
+    if (await daNoi()) {
+      if (!noiLai) return { vpn: "da-bat" };
+      await nut.click();                       // ngắt rồi nối lại để đổi máy chủ VPN
+      for (let i = 0; i < 15 && await daNoi(); i++) await p.waitForTimeout(1000);
+      await p.waitForTimeout(1500);
+    }
+    await nut.click();
+    const het = Date.now() + 40_000;
+    while (Date.now() < het) {
+      if (await daNoi()) return { vpn: "da-bat" };
+      await p.waitForTimeout(1000);
+    }
+    throw new LoiMuse(MA.vpn, "vpn", "VeePN không kết nối được sau 40 giây", "Mở VeePN đổi vị trí khác ở United States rồi thử lại");
+  } finally {
+    await p.close().catch(() => {});
+  }
+}
+
+async function batUrban(ctx, noiLai) {
   const p = await ctx.newPage();
   try {
     await p.goto(`chrome-extension://${URBAN_VPN}/popup/index.html`, { waitUntil: "domcontentloaded" });
