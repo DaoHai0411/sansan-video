@@ -1059,7 +1059,7 @@ function veRv(r) {
   const tt = { "viet-loi": ["chay", "Đang viết lời"], "cho-duyet": ["", r.loi?.length ? "Chờ duyệt" : "Chọn kịch bản"], "dang-chay": ["chay", "Đang làm video"], xong: ["xong", "Xong"], loi: ["loi", "Lỗi"] }[r.trangThai] || ["", r.trangThai];
   const anh = [r.anhNguoi, ...(r.anhSp || [])].map((a) => `<img src="/anh/${esc(a)}" alt="">`).join("");
   let than = "";
-  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>Claude đang viết 3 kịch bản…</div>`;
+  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>Muse đang viết 3 kịch bản…${r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}</div>`;
   if (r.trangThai === "cho-duyet" || r.trangThai === "loi") {
     than = `${r.loiChu ? `<div class="loi" title="Bấm để xem đủ" onclick="this.classList.toggle('mo')">${esc(r.loiChu)}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}${veKichBan(r)}
       ${!r.loi?.length ? "" : `<div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r.loi)}</span></div>

@@ -90,12 +90,10 @@ Không dùng markdown, không giải thích, không ghi tỉ lệ khung hay th�
 function vietPrompt(noiDung, soAnh) {
   return hoiClaude(LOI_DAN_CLAUDE, `Số ảnh đính kèm: ${soAnh}\nMô tả của người dùng:\n${noiDung}`);
 }
-// anh: đường dẫn ảnh cho Claude xem; chỉ mở công cụ đọc tệp, không cho lệnh nào khác.
-function hoiClaude(loiDan, noiDung, anh = []) {
+function hoiClaude(loiDan, noiDung) {
   return new Promise((ok, loi) => {
     if (!fs.existsSync(CLAUDE)) return loi(new Error("Không thấy Claude CLI trên máy"));
-    const p = spawn(CLAUDE, ["-p", "--output-format", "text", "--model", process.env.MUSE_CLAUDE_MODEL || "sonnet",
-      ...(anh.length ? ["--tools", "Read", "--allowedTools", "Read", "--add-dir", path.dirname(anh[0])] : [])],
+    const p = spawn(CLAUDE, ["-p", "--output-format", "text", "--model", process.env.MUSE_CLAUDE_MODEL || "sonnet"],
       { cwd: os.tmpdir(), windowsHide: true });
     let ra = "", e = "";
     p.stdout.on("data", (d) => { ra += d; });
@@ -108,7 +106,7 @@ function hoiClaude(loiDan, noiDung, anh = []) {
       if (ma === 0 && t) ok(t);
       else loi(new Error((e || ra || `Claude CLI thoát mã ${ma}`).trim().slice(0, 300)));
     });
-    p.stdin.end(`${loiDan}\n\n${noiDung}${anh.length ? `\n\nDùng công cụ Read xem các ảnh sau trước khi viết:\n${anh.join("\n")}` : ""}`);
+    p.stdin.end(`${loiDan}\n\n${noiDung}`);
   });
 }
 
@@ -183,7 +181,7 @@ function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = a
 }
 
 // ─── App Review sản phẩm (review.mjs) ─────────────────────────────────────
-const appReview = taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, phat, maMoi, gioVN, hoiClaude,
+const appReview = taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, phat, maMoi, gioVN,
   luuAnh: (...a) => luuAnh(...a), taoVideo: (doiSo, tuyChon) => taoVideo(hoSo.dangDung, doiSo, tuyChon) });
 
 // ─── Hàng đợi: một video một lúc ──────────────────────────────────────────

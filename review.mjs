@@ -1,5 +1,5 @@
 // App "Review sản phẩm": ảnh người + ảnh sản phẩm + thông tin → video review ~30 giây.
-// Các bước: viết lời (Claude, hỏng thì ghép theo khung 5 câu) → anh duyệt → Muse tạo 3 clip 10 giây, người mẫu tự nói lời
+// Các bước: Muse viết 3 kịch bản (hỏng thì dùng bản ghép sẵn) → anh chọn → Muse tạo 3 clip 10 giây, người mẫu tự nói lời
 // → ghép 3 clip giữ tiếng gốc (+ nhạc nền) bằng ffmpeg. Mỗi bước lưu vào data/review.json để máy chủ tắt vẫn còn.
 import fs from "node:fs";
 import path from "node:path";
@@ -31,23 +31,25 @@ export function nhomCanh(loi) {
 }
 const soChu = (x) => x.split(/\s+/).filter(Boolean).length;
 
-const loiDan = (r) => `Bạn viết kịch bản video review sản phẩm bán hàng dài 30 giây, người mẫu ${r.giong === "nam" ? "nam" : "nữ"} nói chuyện tự nhiên, thân thiện kiểu TikTok/Reels.
-Xem ảnh sản phẩm để biết đó là món gì, nhãn ghi gì, rồi tự chọn 3 HƯỚNG kịch bản khác hẳn nhau, hợp nhất với sản phẩm (ví dụ: chạm đúng nỗi lo, tình huống đời thường, hỏi đáp nhanh, mẹo hay, khui hàng xem cận, so thói quen cũ và mới, hài nhẹ…). Ba câu mở đầu phải khác kiểu nhau.
+const loiDan = (r) => `Chỉ trả lời bằng chữ: KHÔNG tạo video, KHÔNG tạo ảnh, KHÔNG tạo tệp, không hỏi lại. Viết ngay trong tin trả lời này.
+Bạn viết kịch bản video review sản phẩm bán hàng dài 30 giây, người mẫu ${r.giong === "nam" ? "nam" : "nữ"} nói chuyện tự nhiên, thân thiện kiểu TikTok/Reels.
+Tên sản phẩm: ${r.ten}
+Xem ảnh sản phẩm đính kèm để biết đó là món gì, nhãn ghi gì, rồi tự chọn 3 HƯỚNG kịch bản khác hẳn nhau, hợp nhất với sản phẩm (ví dụ: chạm đúng nỗi lo, tình huống đời thường, hỏi đáp nhanh, mẹo hay, khui hàng xem cận, so thói quen cũ và mới, hài nhẹ…). Ba câu mở đầu phải khác kiểu nhau.
 ${(MIEN[r.mien] || MIEN.nam).viet}
-Số viết bằng chữ để đọc đúng.
-Trả về DUY NHẤT một JSON, không markdown, dạng:
+Số viết bằng chữ để đọc đúng. Không dùng từ tiếng Anh (routine, combo chỉ khi nằm trong tên sản phẩm…), trừ tên sản phẩm và tên chất.
+Trả về DUY NHẤT một JSON đúng cú pháp, đặt trong khối mã, dạng:
 {"kichBan": [{"ten": "tên hướng, 2–4 chữ", "loi": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"], "canh": ["cảnh 1", "cảnh 2", "cảnh 3"]}, …đủ 3 hướng]}
 "loi" là 5 câu nói nối tiếp:
-1. Câu mở đầu giữ chân người xem theo đúng hướng đó (dưới 12 chữ).
-2. Giới thiệu sản phẩm là gì.
-3. Điểm nổi bật: CHỈ dựa vào tên, nhãn và hình dáng thấy trong ảnh hoặc điều ai cũng biết về loại sản phẩm đó. Thực phẩm bổ sung, mỹ phẩm chỉ nói "hỗ trợ", không hứa chữa bệnh hay kết quả chắc chắn.
+1. Câu mở đầu giữ chân người xem theo đúng hướng đó (8–12 chữ).
+2. Giới thiệu sản phẩm là gì (18–22 chữ).
+3. Điểm nổi bật (25–31 chữ): CHỈ dựa vào tên, nhãn và hình dáng thấy trong ảnh hoặc điều ai cũng biết về loại sản phẩm đó. Thực phẩm bổ sung, mỹ phẩm chỉ nói "hỗ trợ", không hứa chữa bệnh hay kết quả chắc chắn.
 4. Dùng lúc nào, hợp với ai, hoặc vì sao tiện.
 5. Mời bấm giỏ hàng xem thêm.
 KHÔNG nhắc giá, giảm giá, quà tặng, số người mua, chứng nhận; không bịa là người nói đã dùng và có kết quả.
-Câu 1 + câu 2 tối đa 32 chữ; câu 3 tối đa 30 chữ; câu 4 + câu 5 tối đa 32 chữ.
+Độ dài BẮT BUỘC (mỗi tiếng là một chữ, "Vitamin C" là 2 chữ), vì mỗi phần nói vừa đủ 10 giây: câu 1 + câu 2 cộng lại từ 26 đến 32 chữ; riêng câu 3 từ 25 đến 31 chữ; câu 4 + câu 5 cộng lại từ 26 đến 32 chữ. Ngắn quá thì thêm chi tiết đời thường cho tự nhiên. Đếm lại từng phần trước khi trả lời.
 "canh" là 3 mô tả cảnh tiếng Việt cho AI tạo clip 10 giây (người mẫu trong ảnh + sản phẩm trong ảnh), bối cảnh hợp với hướng đó:
 cảnh 1 người mẫu cầm sản phẩm nói chuyện; cảnh 2 cận cảnh sản phẩm, có tay cầm lên; cảnh 3 người mẫu cầm sản phẩm mỉm cười khuyên dùng.
-Mỗi cảnh 1–2 câu: bối cảnh, hành động, ánh sáng, chuyển động máy quay. Cảnh 1 và cảnh 3 cùng một nơi. Không nhắc chữ trên màn hình.`;
+Mỗi cảnh 1–2 câu: bối cảnh, hành động, ánh sáng, chuyển động máy quay. Cảnh 1 và cảnh 3 cùng một nơi. Không nhắc chữ trên màn hình. Chỉ in ra JSON, không thêm câu nào khác.`;
 
 function canhMacDinh(ten) {
   return [
@@ -57,7 +59,7 @@ function canhMacDinh(ten) {
   ];
 }
 
-// Claude không viết được thì dùng 3 hướng ghép sẵn này, không nêu công dụng vì không biết chắc.
+// Muse không viết được thì dùng 3 hướng ghép sẵn này, không nêu công dụng vì không biết chắc.
 function kichBanMacDinh(r) {
   const d = (MIEN[r.mien] || MIEN.nam).duoi, canh = canhMacDinh(r.ten);
   return [
@@ -80,7 +82,7 @@ function chay(lenh, doiSo, { hetGioMs = 300_000, cwd, gomLoi = false } = {}) {
 }
 const doDai = async (tep) => Number((await chay("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", tep])).trim());
 
-export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat, luuAnh, hoiClaude, maMoi, gioVN }) {
+export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat, luuAnh, maMoi, gioVN }) {
   const TEP = path.join(DATA, "review.json");
   const THU_MUC = path.join(DATA, "review");
   fs.mkdirSync(THU_MUC, { recursive: true });
@@ -100,16 +102,20 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
   async function vietLoi(r) {
     delete r.canhBao;
     try {
-      const tra = await hoiClaude(loiDan(r), `Tên sản phẩm: ${r.ten}`, r.anhSp.map((a) => path.join(THU_MUC_ANH, a)));
-      const j = JSON.parse(tra.slice(tra.indexOf("{"), tra.lastIndexOf("}") + 1));
+      const thuMuc = path.join(THU_MUC, r.id), tep = path.join(thuMuc, "hoi.json");
+      fs.mkdirSync(thuMuc, { recursive: true });
+      fs.writeFileSync(tep, JSON.stringify({ tin: loiDan(r), anh: r.anhSp.map((a) => path.join(THU_MUC_ANH, a)) }));
+      const { kq } = await taoVideo(["hoi", tep], { choDong: (c) => { if (c) r.buocPhu = "cho-dong"; else delete r.buocPhu; bao(r); } });
+      if (kq.status !== "ok") throw new Error(kq.error?.detail || "Muse lỗi");
+      const j = kq.tra;
       const kb = (j.kichBan || []).slice(0, 3).map((k) => ({ ten: String(k.ten || "").trim().slice(0, 40), loi: (k.loi || []).map(String), canh: (k.canh || []).map(String) }));
-      if (kb.length !== 3 || kb.some((k) => !k.ten || k.loi.length < 3 || k.canh.length !== 3)) throw new Error("Claude trả sai khuôn");
+      if (kb.length !== 3 || kb.some((k) => !k.ten || k.loi.length < 3 || k.canh.length !== 3)) throw new Error("Muse trả sai khuôn");
       r.kichBan = kb;
     } catch (e) {
       r.kichBan = kichBanMacDinh(r);
-      r.canhBao = /401|authenticate|login/i.test(e.message) ? "Claude trên máy hết phiên đăng nhập nên đang dùng kịch bản ghép sẵn. Đăng nhập lại rồi bấm Viết 3 hướng khác" : `Claude không viết được (${String(e.message).slice(0, 120)}) — đang dùng kịch bản ghép sẵn`;
+      r.canhBao = `Muse chưa viết được (${String(e.message).slice(0, 120)}) — đang dùng kịch bản ghép sẵn, bấm Viết 3 hướng khác để thử lại`;
     }
-    delete r.chon; delete r.loi; delete r.canh;
+    delete r.chon; delete r.loi; delete r.canh; delete r.buocPhu;
     r.trangThai = "cho-duyet"; bao(r);
   }
 
