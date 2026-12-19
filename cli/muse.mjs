@@ -242,14 +242,23 @@ async function theVideoMoi(page, moc) {
 }
 
 async function layVideoTuThe(page, viTri) {
-  await page.locator(THE_VIDEO).nth(viTri).locator("[data-hatch-video-wrapper]").first().click();
-  const het = Date.now() + 90_000;
+  const mo = () => page.locator(THE_VIDEO).nth(viTri).locator("[data-hatch-video-wrapper]").first().click({ timeout: 15_000 });
+  await mo();
+  // VPN miễn phí tải chậm (đo 19/12: 90 giây không đủ) → chờ tối đa 4 phút, quá 2 phút chưa nạp thì đóng trình xem mở lại một lần.
+  const het = Date.now() + 240_000, moLai = Date.now() + 120_000;
+  let daMoLai = false;
   while (Date.now() < het) {
+    if (!daMoLai && Date.now() > moLai) {
+      daMoLai = true;
+      await page.keyboard.press("Escape").catch(() => {});
+      await page.waitForTimeout(1000);
+      await mo().catch(() => {});
+    }
     const v = (await videoMoi(page)).find((x) => x.src && x.d > 0 && x.w > 0);
     if (v) return v;
     await page.waitForTimeout(1500);
   }
-  throw new LoiMuse(MA.giaoDien, "khong-mo-duoc-video", "Muse đã tạo video nhưng trình xem không nạp được sau 90 giây",
+  throw new LoiMuse(MA.giaoDien, "khong-mo-duoc-video", "Muse đã tạo video nhưng trình xem không nạp được sau 4 phút",
     "Vào muse.ai mở video tải tay; video không mất");
 }
 
