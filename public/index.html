@@ -629,9 +629,18 @@
 
   .rvDau { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; }
   .rvDau h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; } .rvDau p { margin: 4px 0 0; color: var(--mo); }
-  .rvBuoc { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mo); white-space: nowrap; }
-  .rvBuoc span { display: flex; align-items: center; gap: 8px; } .rvBuoc i { width: 24px; height: 1px; background: var(--vien); }
-  .rvBuoc b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--vien); color: var(--chu); font-size: 12px; }
+  .rvBuoc { list-style: none; display: flex; margin: 0 0 24px; padding: 16px 22px; background: var(--mat); border: 1px solid var(--vien); border-radius: 16px; }
+  .rvBuoc li { display: flex; align-items: center; gap: 12px; color: var(--mo); white-space: nowrap; }
+  .rvBuoc li:not(:last-child) { flex: 1; }
+  .rvBuoc li:not(:last-child)::after { content: ""; flex: 1; height: 2px; margin: 0 22px 0 10px; border-radius: 2px; background: var(--vien); transition: background-color .5s var(--ios); }
+  .bIc { width: 42px; height: 42px; flex: none; border-radius: 13px; display: grid; place-items: center; background: var(--mat2); border: 1px solid var(--vien); transition: background-color .4s var(--ios), color .3s, border-color .4s; }
+  .bIc svg { width: 20px; height: 20px; }
+  .bChu small { display: block; font-size: 12px; line-height: 1.35; } .bChu b { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .rvBuoc li.dang .bIc { background: var(--nutNen); border-color: var(--nutNen); color: #fff; box-shadow: 0 0 0 4px rgba(47,129,247,.18); }
+  .rvBuoc li.dang small { color: var(--nhan2); } .rvBuoc li:is(.dang, .xong) b { color: var(--chu); }
+  .rvBuoc li.xong .bIc { background: rgba(47,129,247,.14); border-color: rgba(47,129,247,.45); color: var(--nhan2); }
+  .rvBuoc li.xong::after { background: var(--nhan) !important; }
+  .rvBuoc li.ban .bIc svg { animation: banNhip 1.4s ease-in-out infinite; } @keyframes banNhip { 50% { opacity: .45; transform: scale(.88); } }
   .rv { grid-template-columns: 380px minmax(0, 1fr); gap: 24px; }
   .rvForm { padding: 20px; gap: 14px; position: static; }
   .nhom { font-size: 15px; margin-top: 4px; }
@@ -672,7 +681,11 @@
     body.hep .menu .dau { padding: 0; } body.hep .tim { padding: 0 12px; cursor: pointer; }
     body.hep #thuGon svg { transform: scaleX(-1); }
   }
-  @media (min-width: 640px) and (max-width: 1279px) { footer { padding-left: 100px; padding-right: 100px; } .rv { grid-template-columns: minmax(0, 1fr); } .rvBuoc { display: none; } }
+  @media (min-width: 640px) and (max-width: 1279px) { footer { padding-left: 100px; padding-right: 100px; } .rv { grid-template-columns: minmax(0, 1fr); } }
+  @media not (min-width: 900px) {
+    .rvBuoc { padding: 14px 8px; margin-bottom: 18px; } .rvBuoc li, .rvBuoc li:not(:last-child) { flex: 1 1 0; min-width: 0; position: relative; flex-direction: column; gap: 8px; text-align: center; }
+    .rvBuoc li:not(:last-child)::after { position: absolute; top: 20px; left: calc(50% + 29px); width: calc(100% - 58px); margin: 0; } .bChu small { display: none; } .bChu b { font-size: 13px; }
+  }
   @media not (min-width: 640px) {
     .menu { position: fixed; left: 0; top: 0; bottom: 0; z-index: 40; width: 280px; transform: translateX(-100%); transition: transform .3s var(--ios); padding-top: max(20px, env(safe-area-inset-top)); }
     #thuGon { display: none; } .tim input { font-size: 16px; } .muc { height: 48px; font-size: 16px; }
@@ -680,7 +693,7 @@
     .hmNut .thanh { display: none; } .hmNut { padding: 0 10px; gap: 6px; } .tt { flex: none; }
     .vienTT { top: 66px; }
     main { padding: 16px 12px; } footer { padding: 0 12px 12px; } .o textarea { font-size: 16px; } .doan .chip, .chip { height: 34px; }
-    .appKhung { padding: 20px 12px 100px; } .rvBuoc { display: none; } .rvDau { margin-bottom: 18px; } .rvDau h2 { font-size: 20px; }
+    .appKhung { padding: 20px 12px 100px; } .rvDau { margin-bottom: 18px; } .rvDau h2 { font-size: 20px; }
     .rv { grid-template-columns: minmax(0, 1fr); } .rvForm, .thRv { padding: 16px; } .doiAnh { grid-template-columns: auto 1fr; }
     .ganDay > div { grid-template-columns: 1fr 1fr; gap: 12px; }
     .thRv .dau { flex-wrap: wrap; } .thRv .dau > div:nth-child(2) { flex: 1; min-width: calc(100% - 110px); } .thRv .dau .nhanTT, .thRv .dau .nhanTT.loi { margin-left: 0; }
@@ -751,8 +764,12 @@
   <div id="appReview" hidden>
     <div class="rvDau">
       <div><h2>Review sản phẩm</h2><p>Ảnh người mẫu + ảnh sản phẩm → video 30 giây, người mẫu tự nói</p></div>
-      <div class="rvBuoc"><span><b>1</b>Nhập</span><i></i><span><b>2</b>Chọn kịch bản</span><i></i><span><b>3</b>Nhận video</span></div>
     </div>
+    <ol class="rvBuoc" id="rvBuoc" aria-label="Các bước">
+      <li><span class="bIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="bChu"><small>Bước 1</small><b>Nhập thông tin</b></span></li>
+      <li><span class="bIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span class="bChu"><small>Bước 2</small><b>Chọn kịch bản</b></span></li>
+      <li><span class="bIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5L10 15.5z"/></svg></span><span class="bChu"><small>Bước 3</small><b>Nhận video</b></span></li>
+    </ol>
     <div class="rv">
       <form class="rvForm" id="rvForm">
         <div class="nhom"><span class="soNhom">1</span>Hình ảnh</div>
@@ -1297,8 +1314,21 @@ function rvHien() {
 }
 function catRv(r) { if ((r.luc || "") > (localStorage.getItem("rvCat") || "")) localStorage.setItem("rvCat", r.luc); }
 let rvDangVe;
+// Thanh 3 bước sáng theo việc đang hiện: chưa có gì = 1, có kịch bản = 2, đang làm video = 3, xong = cả ba
+const IC_XONG = '<path d="m5 12.5 4.5 4.5L19 7.5"/>';
+let icBuoc;
+function veBuoc(r) {
+  const li = [...document.querySelectorAll("#rvBuoc li")], xong = r?.trangThai === "xong";
+  icBuoc ||= li.map((x) => x.querySelector("svg").innerHTML);
+  const b = !r ? 0 : xong ? 3 : r.trangThai === "dang-chay" || (r.trangThai === "loi" && r.clip) ? 2 : 1;
+  li.forEach((x, i) => {
+    x.className = i < b ? "xong" : i === b ? `dang${dangLam(r || {}) ? " ban" : ""}` : "";
+    if (i === b) x.setAttribute("aria-current", "step"); else x.removeAttribute("aria-current");
+    x.querySelector("svg").innerHTML = i < b ? IC_XONG : icBuoc[i];
+  });
+}
 function veDsRv() {
-  const r = rvHien(); rvDangVe = r?.id || "";
+  const r = rvHien(); rvDangVe = r?.id || ""; veBuoc(r);
   $("#rvDs").innerHTML = r ? veRv(r) : `<div class="rvTrong"><div class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></div><b>Chưa có video nào đang làm</b>
     <span>Thêm ảnh người mẫu, ảnh sản phẩm, tên sản phẩm rồi bấm Viết 3 kịch bản</span></div>`;
 }
@@ -1309,6 +1339,7 @@ function capNhatRv(r) {
   if ((rvHien()?.id || "") !== rvDangVe) return veDsRv();
   const cu = document.getElementById(`rv-${r.id}`);
   if (!cu) return;
+  veBuoc(r);
   if (cu.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA" && ["cho-duyet", "loi"].includes(r.trangThai)) return;
   cu.outerHTML = veRv(r); document.getElementById(`rv-${r.id}`).style.animation = "none";
 }
