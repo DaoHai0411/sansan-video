@@ -336,6 +336,7 @@ async function batVeepn(ctx, noiLai) {
   try {
     await p.goto(`chrome-extension://${VEEPN}/src/popup/popup.html`, { waitUntil: "domcontentloaded" });
     const nut = p.locator("button.connect-button").first();
+    const bam = () => nut.evaluate((n) => n.click());   // nút có hiệu ứng động, nut.click() chờ mãi không "đứng yên"
     const daNoi = () => p.locator("button.connect-button--connected").count().then((n) => n > 0, () => false);
     await nut.waitFor({ state: "visible", timeout: 15_000 }).catch(() => {
       throw new LoiMuse(MA.vpn, "vpn", "Không thấy nút kết nối của VeePN", "Mở Chrome của acc này, mở VeePN xem có bật được không");
@@ -345,11 +346,11 @@ async function batVeepn(ctx, noiLai) {
     if (nuoc && !/united states/i.test(nuoc)) throw new LoiMuse(MA.vpn, "vpn", `VeePN đang chọn ${nuoc}`, "Mở VeePN đổi sang United States rồi thử lại");
     if (await daNoi()) {
       if (!noiLai) return { vpn: "da-bat" };
-      await nut.click();                       // ngắt rồi nối lại để đổi máy chủ VPN
+      await bam();                       // ngắt rồi nối lại để đổi máy chủ VPN
       for (let i = 0; i < 15 && await daNoi(); i++) await p.waitForTimeout(1000);
       await p.waitForTimeout(1500);
     }
-    await nut.click();
+    await bam();
     const het = Date.now() + 40_000;
     while (Date.now() < het) {
       if (await daNoi()) return { vpn: "da-bat" };
