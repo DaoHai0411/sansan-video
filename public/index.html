@@ -526,6 +526,31 @@
   .botDi .chi { background: #efe1cf; } .botDi .chan::after { background: #e2cdb6; }
   .chao { left: 92px; top: 24px; }
 
+  /* ═══ Bông hướng dẫn: nút góc phải + khoanh từng chỗ cần bấm ═══ */
+  .hdNut { position: fixed; right: 22px; bottom: max(22px, env(safe-area-inset-bottom)); width: 64px; height: 64px; z-index: 30; padding: 4px; border: 0; background: none; cursor: pointer;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
+  .hdNut .bongMat { animation: thoBong 3.4s ease-in-out infinite; }
+  .hdNut:hover .bongMat { animation: nayBong .7s cubic-bezier(.28,.84,.42,1); }
+  .hdNut:focus-visible { outline: 2px solid var(--nhan); outline-offset: 2px; border-radius: 20px; }
+  body.dangHd .hdNut { visibility: hidden; }
+  .hdLo { position: fixed; z-index: 70; border-radius: 18px; pointer-events: none; box-shadow: 0 0 0 3px var(--nhan), 0 0 0 9999px rgba(0,0,0,.66); }
+  .hdLo.khong { box-shadow: 0 0 0 9999px rgba(0,0,0,.66); }
+  .hdHop { position: fixed; z-index: 71; width: min(360px, calc(100vw - 24px)); background: #fff; color: #111; border-radius: 22px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+  .hdHop[hidden], .hdLo[hidden] { display: none; }
+  .hdHop:focus { outline: none; }
+  .hdDau { display: flex; gap: 12px; align-items: flex-start; }
+  .hdDau > i { width: 52px; height: 52px; flex: none; }
+  .hdHop.hdNay .hdDau > i .bongMat { animation: nayBong .7s cubic-bezier(.28,.84,.42,1); }
+  .hdDau b { display: block; font-size: 16px; line-height: 1.35; padding-right: 26px; }
+  .hdDau p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #3a3a3c; }
+  .hdTat { position: absolute; right: 10px; top: 10px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #f0f0f2; color: #555; font-size: 18px; line-height: 1; }
+  .hdCuoi { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .hdCuoi span { flex: 1; font-size: 13px; color: #6b6b70; }
+  .hdCuoi button { white-space: nowrap; height: 38px; padding: 0 16px; border-radius: 999px; border: 0; background: #ececef; color: #111; font-size: 14px; font-weight: 600; }
+  .hdCuoi button.chinh { background: var(--nhan); color: #fff; }
+  .appKhung { padding-bottom: 110px; }
+  @media not (min-width: 640px) { .hdNut { width: 54px; height: 54px; right: 12px; } body.trangStudio .hdNut { bottom: 150px; } .hdCuoi button { height: 44px; } .hdTat { width: 40px; height: 40px; right: 6px; top: 6px; } .hdDau b { padding-right: 34px; } .appKhung { padding-bottom: 100px; } }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   @media not (min-width: 640px) {
@@ -643,6 +668,14 @@
 <section class="trang" data-trang="tao-app" hidden><div class="rong"><div><b>Tạo app AI</b>Sắp có</div></div></section>
 </div>
 
+<button type="button" class="hdNut" id="hdNut" title="Hướng dẫn từng bước" aria-label="Hướng dẫn từng bước"></button>
+<div class="hdLo" id="hdLo" hidden></div>
+<div class="hdHop" id="hdHop" role="dialog" aria-labelledby="hdTen" tabindex="-1" hidden>
+  <div class="hdDau"><i id="hdBong"></i><div><b id="hdTen"></b><p id="hdChu" aria-live="polite"></p></div></div>
+  <button type="button" class="hdTat" id="hdTat" title="Đóng" aria-label="Đóng hướng dẫn">×</button>
+  <div class="hdCuoi"><span id="hdSo"></span><button type="button" id="hdLui">Quay lại</button><button type="button" class="chinh" id="hdToi">Tiếp</button></div>
+</div>
+
 <script>
 const $ = (s) => document.querySelector(s);
 
@@ -659,6 +692,7 @@ function doiTrang() {
   document.querySelectorAll(".muc").forEach((el) => el.classList.toggle("dang", el.dataset.trang === t));
   document.querySelector("#tieuDe").textContent = TEN_TRANG[t];
   document.body.classList.remove("moMenuDt");
+  document.body.classList.toggle("trangStudio", t === "studio");
   if (t === "studio") requestAnimationFrame(() => { const k = document.querySelector("#khung"); k.scrollTop = k.scrollHeight; });
 }
 addEventListener("hashchange", doiTrang);
@@ -1140,6 +1174,96 @@ veORv();
   if (cur && !cur.tt) { hs = await api("/api/trang-thai").catch(() => hs); veHs(); }
   nhap.focus();
 })();
+
+// ─── Bông hướng dẫn từng bước ────────────────────────────────────────────────
+// Lời viết sẵn trong mã, không gọi AI. Mỗi bước: o = các chỗ để khoanh (lấy chỗ đầu tiên đang hiện), hash = trang của bước đó.
+// Khung tối không chặn bấm: tới bước nào làm luôn được ở bước đó.
+const cha = (sel, lop) => () => document.querySelector(sel)?.closest(lop);
+const BUOC_REVIEW = [
+  { hash: "#mini-app/review", o: [cha("#rvNguoi", ".truong")], ten: "Thêm ảnh người mẫu", chu: "Bấm Thêm ảnh rồi chọn 1 tấm. Nên chọn ảnh rõ mặt, chỉ có một người." },
+  { hash: "#mini-app/review", o: [cha("#rvSp", ".truong")], ten: "Thêm ảnh sản phẩm", chu: "Chọn từ 1 đến 3 ảnh. Nhãn trên sản phẩm càng rõ thì video càng đúng." },
+  { hash: "#mini-app/review", o: [cha("#rvTen", ".truong")], ten: "Gõ tên sản phẩm", chu: "Gõ đúng tên muốn người mẫu đọc trong video." },
+  { hash: "#mini-app/review", o: [cha("[data-giong]", ".doi")], ten: "Chọn giọng và khung hình", chu: "Chọn giọng Nữ hay Nam, miền Bắc, Trung hay Nam. Khung 9:16 là video dọc, 16:9 là video ngang." },
+  { hash: "#mini-app/review", o: [cha("#rvNhacNut", ".truong")], ten: "Thêm nhạc nền nếu thích", chu: "Không cần nhạc thì bỏ qua bước này." },
+  { hash: "#mini-app/review", o: ["#rvGui"], ten: "Bấm Viết 3 kịch bản", chu: "Chờ khoảng nửa phút, 3 kịch bản sẽ hiện ra ở phần Video review." },
+  { hash: "#mini-app/review", o: [".kbDs", "#rvDs .thRv", "#rvDs"], ten: "Chọn 1 kịch bản", chu: "Bấm vào kịch bản ưng nhất, rồi sửa lại lời nếu muốn. Chưa ưng thì bấm Viết 3 hướng khác." },
+  { hash: "#mini-app/review", o: ["[data-rv-chay]", "#rvDs .thRv", "#rvDs"], ten: "Bấm Tạo video", chu: "Đọc lại lời lần cuối rồi bấm Tạo video, chờ khoảng 3 phút. Nếu app báo chờ đóng Chrome thì đóng Chrome ở tool Quản lý Chrome." },
+  { hash: "#mini-app/review", o: ["#rvDs .khungDt", "#rvDs .thRv", "#rvDs"], ten: "Xem và tải video", chu: "Xong thì video hiện ở đây, bấm Tải video để lưu về máy. Sai chữ nào thì bấm Sửa lời nói." },
+  { hash: "#mini-app/review", o: ["#hmNut"], ten: "Xem token còn bao nhiêu", chu: "Số này là phần đã dùng trong tuần. Mỗi video review tốn khoảng 15%." },
+];
+const BUOC_APP = [
+  { hash: "#mini-app", o: [".theApp"], ten: "Mở app Review sản phẩm", chu: "App này làm video người mẫu tự nói giới thiệu sản phẩm. Bấm Tiếp để vào." },
+  ...BUOC_REVIEW,
+];
+const BUOC_STUDIO = [
+  { hash: "#studio", o: [cha("#nhap", ".o")], ten: "Tả video muốn làm", chu: "Gõ ai, đang làm gì, ở đâu. Ví dụ: con mèo cam chơi cuộn len trong phòng nắng." },
+  { hash: "#studio", o: ["#nutAnh"], ten: "Đính kèm ảnh nếu có", chu: "Thêm tối đa 4 ảnh để video giống người hoặc đồ vật trong ảnh." },
+  { hash: "#studio", o: [cha("[data-khung]", ".chon")], ten: "Chọn khung hình", chu: "9:16 là dọc, 16:9 là ngang, 1:1 là vuông. Bật AI viết prompt để xem lại mô tả trước khi tạo, tắt thì gửi đi luôn." },
+  { hash: "#studio", o: ["#nutGui"], ten: "Bấm gửi", chu: "Video hiện ngay trong đoạn chat, thường mất vài phút." },
+  { hash: "#studio", o: ["#hmNut"], ten: "Xem token còn bao nhiêu", chu: "Số này là phần đã dùng trong tuần. Mỗi clip 10 giây tốn khoảng 5%." },
+  { hash: "#studio", o: ['.muc[data-trang="mini-app"]', "#moMenu"], ten: "Muốn làm video review?", chu: "Vào mục App. Bấm Tiếp, Bông chỉ luôn." },
+  ...BUOC_APP,
+];
+let hdBuoc = null, hdI = 0, hdCho = "", hdKhung = 0, hdCu = null;
+const hdHien = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && getComputedStyle(el).visibility !== "hidden"; };
+const hdTim = () => { for (const o of hdBuoc[hdI].o) { const el = typeof o === "function" ? o() : document.querySelector(o); if (hdHien(el)) return el; } return null; };
+function hdDat() {                       // mỗi khung hình đặt lại chỗ khoanh, nên cuộn hay thẻ vẽ lại vẫn bám đúng
+  cancelAnimationFrame(hdKhung);
+  if (!hdBuoc) return;
+  hdKhung = requestAnimationFrame(hdDat);
+  const lo = $("#hdLo"), hop = $("#hdHop"), el = hdTim(), W = innerWidth, H = innerHeight, w = hop.offsetWidth, h = hop.offsetHeight, G = 14;
+  // Nút có hiệu ứng nhích vài px khi rê chuột: bỏ qua xê dịch nhỏ, không thì bong bóng đuổi theo rồi rung mãi
+  const r = el?.getBoundingClientRect(), moi = [el, hdI, W, H, w, h, r?.left, r?.top, r?.right, r?.bottom];
+  if (hdCu && moi.every((v, i) => i < 6 ? v === hdCu[i] : v === hdCu[i] || Math.abs(v - hdCu[i]) < 6)) return;
+  hdCu = moi;
+  lo.classList.toggle("khong", !el);
+  let x = (W - w) / 2, y = (H - h) / 2;
+  if (el) {
+    const t = Math.max(6, r.top - 8), l = Math.max(6, r.left - 8), b = Math.min(H - 6, r.bottom + 8), p = Math.min(W - 6, r.right + 8);
+    Object.assign(lo.style, { left: `${l}px`, top: `${t}px`, width: `${Math.max(0, p - l)}px`, height: `${Math.max(0, b - t)}px` });
+    x = l + (p - l) / 2 - w / 2;
+    if (b + G + h < H) y = b + G;
+    else if (t - G - h > 0) y = t - G - h;
+    else if (p + G + w < W) { x = p + G; y = t; }
+    else if (l - G - w > 0) { x = l - G - w; y = t; }
+    else y = H - h - 12;
+  } else Object.assign(lo.style, { left: "50%", top: "50%", width: "0px", height: "0px" });
+  hop.style.left = `${Math.max(12, Math.min(W - w - 12, x))}px`;
+  hop.style.top = `${Math.max(12, Math.min(H - h - 12, y))}px`;
+}
+function hdToi(i) {
+  if (i >= hdBuoc.length) return hdDong();
+  hdI = i;
+  const b = hdBuoc[i], hop = $("#hdHop");
+  if (location.hash !== b.hash && !(b.hash === "#studio" && !location.hash)) { hdCho = b.hash; location.hash = b.hash; }
+  $("#hdTen").textContent = b.ten; $("#hdChu").textContent = b.chu;
+  $("#hdSo").textContent = `${i + 1}/${hdBuoc.length}`;
+  $("#hdLui").hidden = i === 0; $("#hdToi").textContent = i === hdBuoc.length - 1 ? "Xong" : "Tiếp";
+  hop.classList.remove("hdNay"); void hop.offsetWidth; hop.classList.add("hdNay");
+  setTimeout(() => { const el = hdBuoc && hdTim(); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: el.offsetHeight > innerHeight * .6 ? "start" : "center" }); }, 60);
+}
+function hdMo() {
+  const h = location.hash;
+  hdBuoc = h === "#mini-app/review" ? BUOC_REVIEW : h.startsWith("#mini-app") || h === "#tao-app" ? BUOC_APP : BUOC_STUDIO;
+  document.body.classList.remove("moMenuDt"); document.body.classList.add("dangHd");
+  chao.hidden = true;
+  $("#hdLo").hidden = $("#hdHop").hidden = false;
+  hdToi(0); hdDat(); $("#hdHop").focus({ preventScroll: true });
+}
+function hdDong() {
+  hdBuoc = hdCu = null; document.body.classList.remove("dangHd");
+  $("#hdLo").hidden = $("#hdHop").hidden = true; $("#hdNut").focus({ preventScroll: true });
+}
+$("#hdNut").innerHTML = veBong(); $("#hdBong").innerHTML = veBong();
+$("#hdNut").onclick = hdMo; $("#hdTat").onclick = hdDong;
+$("#hdToi").onclick = () => hdToi(hdI + 1); $("#hdLui").onclick = () => hdToi(hdI - 1);
+addEventListener("keydown", (e) => { if (hdBuoc && e.key === "Escape") hdDong(); });
+addEventListener("hashchange", () => {   // người dùng tự bấm sang trang khác: nhảy tới bước của trang đó, không có thì đóng
+  if (!hdBuoc) return;
+  if (location.hash === hdCho) { hdCho = ""; return; }
+  const i = hdBuoc.findIndex((b) => b.hash === location.hash);
+  if (i < 0) hdDong(); else hdToi(i);
+});
 </script>
 </body>
 </html>
