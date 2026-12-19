@@ -14,3 +14,7 @@ test("nhận ra Muse quá tải", () => {
 test("từ chối nội dung không bị coi là quá tải", () => {
   assert.equal(co(quaTai, "Em không thể tạo video này vì nội dung vi phạm chính sách"), false);
 });
+test("nhận đúng đoạn chat của từng cảnh, không lấy nhầm tên sản phẩm", () => {
+  const dau = new Function(`return ${/const dauRieng = ([^\n]*);/.exec(ma)[1]}`)();
+  assert.equal(dau('sản phẩm "Túi xách nữ": giữ đúng. Nói đúng nguyên văn: "Mình để ý cái viền đen quanh nắp túi" Giọng nữ'), "Mình để ý cái viền đen quanh nắp túi");
+});

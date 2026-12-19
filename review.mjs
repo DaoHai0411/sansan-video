@@ -162,7 +162,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
           huy: () => luot.dung,
           nhanTienTrinh: (p) => { luot.p = p; if (luot.dung) p.stdin.write("dung\n"); },
           doiAcc: (_, ten) => { r.accDang = ten; delete r.canhUrl; for (const i of con) r.canhTt[i] = "cho"; phu(); },
-          tienDo: ({ so, buoc, tep, url, lan, den }) => { if (r.canhTt[so - 1] !== buoc) (r.canhTu ||= [])[so - 1] = Date.now(); r.canhTt[so - 1] = buoc; if (lan) (r.canhLai ||= [])[so - 1] = { lan, den }; if (buoc === "cho-lai" && r.canhUrl) r.canhUrl[so - 1] = null; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
+          tienDo: ({ so, buoc, tep, url, lan, den, bo }) => { if (r.canhTt[so - 1] !== buoc) (r.canhTu ||= [])[so - 1] = Date.now(); r.canhTt[so - 1] = buoc; if (lan) (r.canhLai ||= [])[so - 1] = { lan, den }; if ((buoc === "cho-lai" || bo) && r.canhUrl) r.canhUrl[so - 1] = null; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
           lamLai: async (k, goi) => {                 // Muse từ chối thẳng vì khu vực (chưa tạo gì) → đổi IP VPN, thử lại 1 lần
             if (k.status === "ok" || k.error?.type !== "khu-vuc" || k.canh?.some((c) => c.error?.type !== "khu-vuc")) return k;
             for (const i of con) r.canhTt[i] = "cho";
@@ -173,7 +173,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
           },
         });
         delete r.buocPhu; luot.p = null;
-        if (luot.dung) throw new Error("Đã dừng. Cảnh nào đã gửi Muse thì bấm Chạy tiếp sẽ lấy về, không tạo lại");
+        if (luot.dung) throw new Error("Đã dừng. Bấm Chạy tiếp để làm nốt, cảnh nào Muse đã tạo xong thì chỉ tải về");
         for (const c of kq.canh || []) if (c.path) { r.clip[c.so - 1] = path.basename(c.path); r.canhTt[c.so - 1] = "xong"; }
         const hong = (kq.canh || []).filter((c) => c.error);
         // Muse đã trả lời là không làm cảnh này ⇒ lần sau gửi mới; còn lại (hết giờ, tải hỏng) thì lần sau chỉ tải về

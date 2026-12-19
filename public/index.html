@@ -1262,7 +1262,7 @@ $("#rvForm").onsubmit = async (e) => {
 };
 const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["ghep", "Ghép video"]];
 const TEN_CANH = ["Người mẫu giới thiệu", "Cận cảnh sản phẩm", "Người mẫu khuyên dùng"];
-const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong, chờ tải về", "cho-lai": "Muse quá tải", "gui-hut": "Mạng chập chờn, đang gửi lại", loi: "Lỗi" };
+const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong, chờ tải về", "cho-lai": "Muse quá tải", "cho-luot": "Muse quá tải<br>Chờ cảnh kia qua rồi gửi", "gui-hut": "Mạng chập chờn, đang gửi lại", loi: "Lỗi" };
 // Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
 function chuCanhRv(r, i) {
   const tt = r.canhTt?.[i], l = r.canhLai?.[i], tu = r.canhTu?.[i];
@@ -1285,7 +1285,7 @@ const veKichBan = (r) => !r.kichBan ? "" : `<div class="kbDs ${r.loi?.length ? "
 function veCanhRv(r) {
   if (r.trangThai !== "dang-chay" && !r.clip?.some(Boolean)) return "";
   return `<div class="oCanh ${r.khung === "16:9" ? "ngang" : ""}">${TEN_CANH.map((ten, i) => {
-    const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["dang-tao", "cho-tai", "cho-lai", "gui-hut"].includes(tt);
+    const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["dang-tao", "cho-tai", "cho-lai", "cho-luot", "gui-hut"].includes(tt);
     const trong = r.clip?.[i] ? `<video src="/video/${esc(r.clip[i])}#t=0.1" controls muted playsinline preload="metadata"></video>`
       : `<div class="oTrong">${quay ? `<span class="xoay"></span>` : ""}<span data-chu-canh="${i}">${r.trangThai === "dang-chay" ? chuCanhRv(r, i) : "Chưa có"}</span></div>`;
     return `<figure>${trong}<figcaption>${i + 1}. ${ten}</figcaption></figure>`;
