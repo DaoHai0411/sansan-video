@@ -337,6 +337,12 @@
   .oCanh figure { margin: 0; min-width: 0; }
   .thRv .oCanh video, .oTrong { width: 100%; aspect-ratio: 9/16; max-height: none; margin: 0; border-radius: 14px; background: #0b0b0c; object-fit: cover; display: block; }
   .oCanh.ngang video, .oCanh.ngang .oTrong { aspect-ratio: 16/9; }
+  .rvForm .gat { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; font-size: 14px; color: var(--chu); cursor: pointer; }
+  .gat input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .gat i { flex: none; width: 44px; height: 26px; border-radius: 13px; background: #3a3a3e; position: relative; transition: background .2s; }
+  .gat i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .gat input:checked + i { background: var(--nhan); } .gat input:checked + i::after { transform: translateX(18px); }
+  .gat input:focus-visible + i { outline: 2px solid #fff; outline-offset: 2px; }
   .oTrong.coBia { background-size: cover; background-position: center; justify-content: flex-end; padding-bottom: 12px; } .oTrong.coBia > span:last-child { background: rgba(0,0,0,.72); color: #fff; border-radius: 10px; padding: 5px 10px; }
   .oTrong { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 12px; color: var(--mo); text-align: center; border: 1px solid var(--vien); }
   .oCanh figcaption { font-size: 12px; color: var(--mo); margin-top: 6px; text-align: center; }
@@ -790,6 +796,7 @@
           <div class="truong"><label>Khung hình</label><div class="doan"><button type="button" class="chip bat" data-rvkhung="9:16">9:16</button><button type="button" class="chip" data-rvkhung="16:9">16:9</button></div></div>
           <div class="truong rong2"><label>Miền</label><div class="doan"><button type="button" class="chip" data-mien="bac">Bắc</button><button type="button" class="chip" data-mien="trung">Trung</button><button type="button" class="chip bat" data-mien="nam">Nam</button></div></div>
         </div>
+        <label class="gat"><span>Đồng bộ giọng nói, nhân vật, quần áo</span><input type="checkbox" id="rvDongBo" role="switch" checked><i></i></label>
         <div class="truong"><label>Nhạc nền (tuỳ chọn)</label><div><button type="button" class="chip" id="rvNhacNut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Chọn file nhạc</button><span class="nhacTen" id="rvNhacTen"></span></div></div>
         <input type="file" id="rvTep" accept="image/png,image/jpeg,image/webp" hidden>
         <input type="file" id="rvTepNhac" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" hidden>
@@ -1255,7 +1262,7 @@ $("#rvForm").onsubmit = async (e) => {
   if (!$("#rvTen").value.trim()) return $("#rvTen").focus();
   const nut = $("#rvGui"); nut.disabled = true; nut.firstElementChild.textContent = "Đang gửi…";
   try {
-    const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: { dataUrl: rvNguoi }, anhSp: rvSp.map((d) => ({ dataUrl: d })), nhac: rvNhac });
+    const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: { dataUrl: rvNguoi }, anhSp: rvSp.map((d) => ({ dataUrl: d })), nhac: rvNhac, dongBo: $("#rvDongBo").checked });
     if (location.hash !== "#mini-app/review") location.hash = "#mini-app/review";
     capNhatRv(r);
   } catch (err) { alert(err.message); }
@@ -1333,6 +1340,7 @@ function catRv(r) { if ((r.luc || "") > (localStorage.getItem("rvCat") || "")) l
 $("#rvMoi").onclick = () => {
   rvNguoi = null; rvSp = []; rvNhac = null; veORv();
   $("#rvTen").value = ""; $("#rvNhacTen").textContent = "";
+  $("#rvDongBo").checked = true;
   ["[data-giong=nu]", "[data-mien=nam]", '[data-rvkhung="9:16"]'].forEach((x) => $(x).click());
   const chay = rvDs.find(dangLam); if (chay) localStorage.setItem("rvAnChay", chay.id);
   if (rvDs.length) catRv(rvDs.reduce((a, b) => ((a.luc || "") > (b.luc || "") ? a : b)));
