@@ -709,24 +709,39 @@
     .thRv .dau { flex-wrap: wrap; } .thRv .dau > div:nth-child(2) { flex: 1; min-width: calc(100% - 110px); } .thRv .dau .nhanTT, .thRv .dau .nhanTT.loi { margin-left: 0; }
     .hdNut { width: 50px; height: 50px; } .chao { right: 12px; bottom: 84px; } body.trangStudio .hdNut { bottom: 148px; } body.trangStudio .chao { bottom: 204px; }
   }
-  /* Lưới app: video tràn kín thẻ, tên nằm trên lớp bóng đen mờ */
-  .taLuoi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-  .theApp { max-width: none; display: block; position: relative; padding: 0; border-radius: 22px; overflow: hidden; aspect-ratio: 4/5; isolation: isolate; }
-  .taNen { position: absolute; inset: 0; display: grid; place-items: center; background: #1b1d22; color: #69717e; transition: transform .6s var(--lo); }
-  .taNen video { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 50% 60%; display: block; }
-  .taNen > svg { width: 84px; height: 84px; stroke-width: 1.4; margin-bottom: 70px; }
-  .taChu { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 110px 20px 20px; color: #fff; }
-  .taChu::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0,0,0,.88) 0, rgba(0,0,0,.72) 38%, rgba(0,0,0,0) 100%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent); }
-  .theApp .bieu { width: 52px; height: 52px; border-radius: 15px; color: #fff; } .theApp .bieu svg { width: 26px; height: 26px; }
-  .theApp .taChu b { font-size: clamp(19px, 1.75vw, 25px); font-weight: 700; letter-spacing: -.015em; line-height: 1.2; min-width: 0; }
-  .theApp .toi { width: 24px; height: 24px; color: #fff; } .theApp:hover .toi { color: #fff; }
-  @media (hover: hover) { .theApp:hover .taNen { transform: scale(1.04); } }
-  @media (max-width: 1080px) { .taLuoi { gap: 14px; } .taChu { gap: 11px; padding: 90px 14px 14px; } .theApp .bieu { width: 42px; height: 42px; border-radius: 12px; } .theApp .bieu svg { width: 21px; height: 21px; } .theApp .taChu b { font-size: 17px; } .theApp .toi { width: 20px; height: 20px; } }
-  @media (max-width: 760px) {
-    .taLuoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .theApp { border-radius: 18px; }
-    .theApp:first-child { grid-column: 1 / -1; aspect-ratio: 4/5; } .theApp:first-child .taChu { padding: 100px 18px 18px; } .theApp:first-child b { font-size: 24px; } .theApp:first-child .bieu { width: 50px; height: 50px; }
-    .theApp:not(:first-child) .toi { display: none; } .theApp:not(:first-child) .taChu b { font-size: 16px; } .theApp:not(:first-child) .bieu { width: 36px; height: 36px; border-radius: 10px; } .taNen > svg { width: 56px; height: 56px; margin-bottom: 46px; }
+  /* Lưới app: video tràn kín thẻ, tên nằm trên lớp bóng đen mờ; rê chuột: thẻ nổi lên, hình phóng nhẹ, nút trượt ra, thẻ kia dịu xuống */
+  .taLuoi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; --muot: cubic-bezier(.22,.9,.3,1); }
+  .theApp, .theApp:hover { max-width: none; display: block; position: relative; padding: 0; border: 0; border-radius: 24px; overflow: hidden; aspect-ratio: 4/5; isolation: isolate; background: #16181c; transition: transform .5s var(--muot), box-shadow .5s var(--muot), opacity .4s, filter .4s; }
+  .theApp::after { content: ""; position: absolute; inset: 0; z-index: 3; padding: 0; background: none; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); transition: box-shadow .4s; }
+  .theApp::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,.2), transparent 70%); }
+  .taNen { position: absolute; inset: 0; display: grid; place-items: center; background: #1b1d22; color: #69717e; filter: saturate(.88) brightness(.9); transition: transform .9s var(--muot), filter .6s; }
+  .taNen video { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 50% 60%; display: block; border-radius: 0; }
+  .taNen > svg { width: 88px; height: 88px; stroke-width: 1.2; margin-bottom: 50px; transition: color .4s, transform .6s var(--muot); }
+  .theApp .bieu, .taMui { position: absolute; top: 16px; z-index: 2; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: rgba(15,16,19,.5); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+  .theApp .bieu { left: 16px; } .theApp .bieu svg, .theApp:hover .bieu svg { width: 21px; height: 21px; animation: none; }
+  .taMui { right: 16px; border-radius: 50%; transition: background .35s, color .35s; }
+  .taMui .toi, .theApp:hover .taMui .toi { width: 19px; height: 19px; margin: 0; color: inherit; transform: rotate(-45deg); transition: transform .45s var(--muot); }
+  .taChu { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 120px 22px 22px; color: #fff; }
+  .taChu::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(6,7,9,.96) 0, rgba(6,7,9,.86) 30%, rgba(6,7,9,.5) 62%, rgba(6,7,9,0) 100%); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask-image: linear-gradient(to top, #000 35%, transparent); mask-image: linear-gradient(to top, #000 35%, transparent); }
+  .theApp .taChu b { font-size: clamp(22px, 2.1vw, 30px); font-weight: 650; letter-spacing: -.022em; line-height: 1.15; }
+  .taHe { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s var(--muot), opacity .35s; } .taHe > div { overflow: hidden; min-height: 0; }
+  .theApp .taNut { display: grid; place-items: center; height: 46px; margin-top: 16px; border-radius: 13px; background: #fff; color: #0c0d10; font-size: 15px; font-weight: 600; }
+  @media (hover: hover) {
+    .taLuoi:hover .theApp:not(:hover) { opacity: .5; filter: saturate(.6); }
+    .theApp:hover { transform: translateY(-8px); box-shadow: 0 30px 60px -12px rgba(0,0,0,.75); } .theApp:hover::before { opacity: 1; }
   }
+  .theApp:is(:hover, :focus-visible)::after { box-shadow: inset 0 0 0 1px rgba(255,255,255,.34); }
+  .theApp:is(:hover, :focus-visible) .taNen { transform: scale(1.07); filter: none; } .theApp:is(:hover, :focus-visible) .taNen > svg { color: #e9ebef; transform: rotate(-8deg); }
+  .theApp:is(:hover, :focus-visible) .taMui { background: #fff; color: #0c0d10; } .theApp:is(:hover, :focus-visible) .taMui .toi { transform: rotate(0); }
+  .theApp:is(:hover, :focus-visible) .taHe { grid-template-rows: 1fr; opacity: 1; }
+  .theApp:focus-visible { outline: 2px solid #fff; outline-offset: 4px; } .theApp:active { transform: scale(.985); transition-duration: .12s; }
+  @media (max-width: 1080px) { .taLuoi { gap: 14px; } .taChu { padding: 100px 16px 16px; } .theApp .taChu b { font-size: 20px; } .theApp .bieu, .taMui { top: 12px; width: 36px; height: 36px; } .theApp .bieu { left: 12px; border-radius: 11px; } .taMui { right: 12px; } }
+  @media (max-width: 760px) {
+    .taLuoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .theApp, .theApp:hover { border-radius: 20px; }
+    .theApp:first-child { grid-column: 1 / -1; } .theApp:first-child .taChu { padding: 110px 18px 18px; } .theApp:first-child .taChu b { font-size: 27px; }
+    .theApp:not(:first-child) .taChu { padding: 70px 14px 14px; } .theApp:not(:first-child) .taChu b { font-size: 17px; } .theApp:not(:first-child) .taMui { display: none; } .taNen > svg { width: 56px; height: 56px; margin-bottom: 24px; }
+  }
+  @media (hover: none) { .theApp:first-child .taHe { grid-template-rows: 1fr; opacity: 1; } .theApp:not(:first-child) .taHe { display: none; } }
 </style>
 </head>
 <body>
@@ -786,9 +801,9 @@
 <section class="trang" data-trang="mini-app" hidden><div class="appKhung">
   <div id="dsApp" class="luoiApp hienDan">
     <div class="taLuoi">
-      <a class="theApp" href="#mini-app/review"><div class="taNen" data-mau="Review sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></div><div class="taChu"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></span><b>Review sản phẩm</b><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
-      <a class="theApp" href="#studio"><div class="taNen" data-mau="Studio AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><div class="taChu"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><b>Studio AI</b><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
-      <a class="theApp" href="#tao-app"><div class="taNen" data-mau=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></div><div class="taChu"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></span><b>Tạo app AI</b><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
+      <a class="theApp" href="#mini-app/review"><div class="taNen" data-mau="Review sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Review sản phẩm</b><div class="taHe"><div><span class="taNut">Tạo video</span></div></div></div></a>
+      <a class="theApp" href="#studio"><div class="taNen" data-mau="Studio AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Studio AI</b><div class="taHe"><div><span class="taNut">Mở Studio</span></div></div></div></a>
+      <a class="theApp" href="#tao-app"><div class="taNen" data-mau=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Tạo app AI</b><div class="taHe"><div><span class="taNut">Tạo app</span></div></div></div></a>
     </div>
     <div class="ganDay" id="ganDay" hidden><h3>Video gần đây<a href="#lich-su">Xem tất cả</a></h3><div></div></div>
   </div>
@@ -1276,6 +1291,8 @@ $("#rvTepNhac").onchange = async (e) => {
   $("#rvNhacTen").innerHTML = `${esc(f.name)} <a href="#" id="rvBoNhac" style="color:var(--do)">bỏ</a>`;
   $("#rvBoNhac").onclick = (ev) => { ev.preventDefault(); rvNhac = null; $("#rvNhacTen").textContent = ""; };
 };
+// Vệt sáng trên thẻ app đi theo con trỏ
+document.querySelector(".taLuoi").addEventListener("pointermove", (e) => { const t = e.target.closest(".theApp"); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty("--x", `${e.clientX - r.left}px`); t.style.setProperty("--y", `${e.clientY - r.top}px`); });
 // Nền thẻ app: video xong gần nhất của chính app đó
 const xemMau = new IntersectionObserver((d) => d.forEach((x) => { if (x.isIntersecting && !matchMedia("(prefers-reduced-motion: reduce)").matches) x.target.play().catch(() => {}); else x.target.pause(); }));
 function veMauApp(ds) {
