@@ -39,6 +39,9 @@ const MAU_HAN_MUC = [/usage limit/i, /weekly limit/i, /weekly video generation l
 // Muse từ chối / chặn vùng: báo ngay, không chờ. (Đo 18/12: "tính năng hiện không khả dụng cho tài khoản ở quốc gia/khu vực của anh")
 const MAU_KHU_VUC = [/quốc gia\s*\/?\s*khu vực/i, /không khả dụng/i, /not available (in|for) (your )?(country|region)/i, /isn'?t available in your/i];
 const MAU_TU_CHOI = [/chưa tạo được/i, /không thể tạo/i, /không tạo được/i, /can'?t create/i, /cannot create/i, /unable to (create|generate)/i];
+// Máy tạo video của Muse quá tải / lỗi phía họ: chưa có video, không trừ token (đo 19/12) ⇒ chờ rồi gửi lại được.
+const MAU_QUA_TAI = [/quá tải/i, /lỗi (từ )?(phía )?(máy chủ|hệ thống)/i, /hệ thống[^.]{0,30}(đang )?(bận|lỗi)/i, /overloaded/i, /server error/i, /high demand/i];
+const CHO_GUI_LAI = [60, 150];      // giây chờ trước mỗi lần gửi lại
 
 const MA = { ok: 0, sai: 2, chuaDangNhap: 3, ban: 11, hetGioDangNhap: 12, chrome: 24, traLoiChu: 42, giaoDien: 43, hetGio: 44, vpn: 45 };
 
@@ -639,8 +642,16 @@ async function lenhNhieuVideo([tep], co) {
   try {
     if (ds.some((c) => !c.url)) await batVpn(ctx, { noiLai: !!co.doi_vpn }); else await tatVpn(ctx);
     const viec = [];
+    const guiCanh = async (v) => {
+      await guiChatMoi(v.page, { moTa: v.c.moTa, anh: (v.c.anh || []).slice(0, 4), khung, giay });
+      v.guiLuc = v.doiLuc = v.taiLuc = Date.now(); v.chuCu = "";
+      baoBuoc(v.so, "dang-tao");
+      for (let i = 0; i < 40 && /\/thread\/new/.test(v.page.url()); i++) await v.page.waitForTimeout(500);
+      if (/\/thread\/[0-9a-f-]{20,}/.test(v.page.url())) baoBuoc(v.so, "dang-tao", { url: v.page.url() });
+      v.chuaCoChat = /\/thread\/new/.test(v.page.url());      // tin vào được thì Muse đổi địa chỉ sang đoạn chat riêng ngay
+    };
     for (const c of ds) {
-      const v = { so: c.so, moc: c.moTa.replace(/\s+/g, " ").trim().slice(-40), chuCu: "", doiLuc: Date.now() };
+      const v = { c, so: c.so, lan: 0, moc: c.moTa.replace(/\s+/g, " ").trim().slice(-40), chuCu: "", doiLuc: Date.now() };
       viec.push(v);
       try {
         v.page = await ctx.newPage();
@@ -648,12 +659,7 @@ async function lenhNhieuVideo([tep], co) {
         const t = await choTrang(v.page);
         if (t === "chua") throw new LoiMuse(MA.chuaDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Đăng nhập lại acc này ở tool Quản lý Chrome");
         if (c.url) { v.guiLuc = v.doiLuc = v.taiLuc = Date.now(); baoBuoc(v.so, "dang-tao"); continue; }
-        await guiChatMoi(v.page, { moTa: c.moTa, anh: (c.anh || []).slice(0, 4), khung, giay });
-        v.guiLuc = v.doiLuc = v.taiLuc = Date.now();
-        baoBuoc(v.so, "dang-tao");
-        for (let i = 0; i < 40 && /\/thread\/new/.test(v.page.url()); i++) await v.page.waitForTimeout(500);
-        if (/\/thread\/[0-9a-f-]{20,}/.test(v.page.url())) baoBuoc(v.so, "dang-tao", { url: v.page.url() });
-        v.chuaCoChat = /\/thread\/new/.test(v.page.url());      // tin vào được thì Muse đổi địa chỉ sang đoạn chat riêng ngay
+        await guiCanh(v);
       } catch (e) {
         v.loi = goiLoi(e); baoBuoc(v.so, "loi");
         if (!viec.some((x) => x.guiLuc)) throw e;              // chưa gửi được cảnh nào: dừng, lượt sau làm lại từ đầu
@@ -663,12 +669,31 @@ async function lenhNhieuVideo([tep], co) {
       for (const v of viec) {
         if (v.loi || v.the) continue;
         try {
+          if (v.hen) {
+            if (Date.now() < v.hen) continue;
+            v.hen = 0;
+            try {
+              await taiLai(v.page, `${MUSE_URL}thread/new`);
+              await choTrang(v.page);
+              await guiCanh(v);
+            } catch (e) {                                  // không chắc tin đã tới chưa: báo lỗi, đừng tự gửi lần nữa
+              if (/has been closed|Target closed/i.test(String(e.message))) throw e;
+              v.loi = goiLoi(e); baoBuoc(v.so, "loi");
+            }
+            continue;
+          }
           if ((await theVideoMoi(v.page, v.moc)).length) { v.the = true; v.mat = Date.now() - v.guiLuc; baoBuoc(v.so, "cho-tai"); continue; }
           const chu = await chuSauTinNhan(v.page, v.moc);
           const tra = chu.replace(/^[\s\S]*?Aspect ratio[^\n]*\n?/, "").trim();
           if (MAU_HAN_MUC.some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "het-han-muc", "Muse báo hết hạn mức", tra.slice(0, 400));
           if (MAU_KHU_VUC.some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "khu-vuc", "Muse chặn tạo video ở khu vực này", tra.slice(0, 400));
-          if (MAU_TU_CHOI.some((m) => m.test(tra)) && Date.now() - v.doiLuc > 8000) throw new LoiMuse(MA.traLoiChu, "tu-choi", "Muse không tạo video", tra.slice(0, 500));
+          if (MAU_TU_CHOI.some((m) => m.test(tra)) && Date.now() - v.doiLuc > 8000) {
+            if (!MAU_QUA_TAI.some((m) => m.test(tra))) throw new LoiMuse(MA.traLoiChu, "tu-choi", "Muse không tạo video", tra.slice(0, 500));
+            if (v.lan >= CHO_GUI_LAI.length) throw new LoiMuse(MA.traLoiChu, "qua-tai", "Máy tạo video của Muse đang quá tải", "Chờ vài phút rồi bấm Chạy tiếp, cảnh lỗi không tốn token");
+            v.hen = Date.now() + CHO_GUI_LAI[v.lan++] * 1000;
+            baoBuoc(v.so, "cho-lai");
+            continue;
+          }
           if (chu !== v.chuCu) { v.chuCu = chu; v.doiLuc = Date.now(); }
           if (v.chuaCoChat) {
             if (/\/thread\/[0-9a-f-]{20,}/.test(v.page.url())) { v.chuaCoChat = false; baoBuoc(v.so, "dang-tao", { url: v.page.url() }); }

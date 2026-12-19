@@ -7,16 +7,19 @@ import { spawn } from "node:child_process";
 
 // Anh Hải chọn 19/12/2026: người mẫu tự nói trong clip Muse (khớp miệng, mượt), không lồng giọng máy. Tả giọng y hệt ở cả 3 cảnh cho giống nhau.
 const GIONG = {
-  nu: "nữ khoảng 23 tuổi, giọng trong, ấm và tươi, cao độ vừa, tốc độ nói vừa phải",
-  nam: "nam khoảng 26 tuổi, giọng ấm, gần gũi, cao độ vừa, tốc độ nói vừa phải",
+  nu: "nữ khoảng 25 tuổi, giọng đời thường, ấm và tươi, không trau chuốt",
+  nam: "nam khoảng 26 tuổi, giọng đời thường, ấm, gần gũi, không trau chuốt",
 };
 const MIEN = {
   bac: { giong: "người Hà Nội, nói chuẩn giọng miền Bắc Việt Nam", duoi: "nhé",
-    viet: "Viết như người Hà Nội nói: dùng nhé, này, đấy, lắm luôn, các bạn, vào, xem… vừa phải; không dùng nha, nè, á, dữ lắm, coi, vô." },
+    viet: "Viết như người Hà Nội nói: dùng nhé, này, đấy, lắm luôn, các bạn, vào, xem… vừa phải; không dùng nha, nè, á, dữ lắm, coi, vô.",
+    mau: "Ơ hay thật, tớ cứ tưởng nó bé lắm, thế mà nhét điện thoại với ví vào vẫn còn thừa chỗ." },
   trung: { giong: "người Huế, nói giọng miền Trung Việt Nam nhẹ nhàng, rõ chữ, dễ nghe", duoi: "nghe",
-    viet: "Viết như người miền Trung nói mà cả nước vẫn hiểu: dùng nghe, nì, hỉ, ni, mấy bạn… vừa phải, mỗi câu tối đa một từ; không dùng nhé, nè, dữ lắm." },
+    viet: "Viết như người miền Trung nói mà cả nước vẫn hiểu: dùng nghe, nì, hỉ, ni, mấy bạn… vừa phải, mỗi câu tối đa một từ; không dùng nhé, nè, dữ lắm.",
+    mau: "Mới đầu mình cũng tưởng hắn nhỏ xíu, ai dè bỏ điện thoại với ví vô vẫn còn chỗ nghe." },
   nam: { giong: "người Sài Gòn, nói giọng miền Nam Việt Nam", duoi: "nha",
-    viet: "Viết như người Sài Gòn nói: dùng nha, nè, á, dữ lắm, mấy bạn, coi, vô, liền, thôi… vừa phải, mỗi câu tối đa một hai từ; không dùng nhé, ạ, vậy đấy." },
+    viet: "Viết như người Sài Gòn nói: dùng nha, nè, á, dữ lắm, mấy bạn, coi, vô, liền, thôi… vừa phải, mỗi câu tối đa một hai từ; không dùng nhé, ạ, vậy đấy.",
+    mau: "Ủa mới đầu mình tưởng nó nhỏ xíu à, ai dè bỏ điện thoại với bóp vô vẫn còn dư chỗ luôn." },
 };
 const taGiong = (r) => { const [a, ...b] = (GIONG[r.giong] || GIONG.nu).split(", "); return [a, (MIEN[r.mien] || MIEN.nam).giong, ...b].join(", "); };
 const CHU_TOI_DA = 36;            // clip 10 giây: đo 19/12 nói 31 chữ hết 9,1 giây
@@ -31,7 +34,7 @@ export function nhomCanh(loi) {
 }
 const soChu = (x) => x.split(/\s+/).filter(Boolean).length;
 
-const loiDan = (r) => `Chỉ trả lời bằng chữ: KHÔNG tạo video, KHÔNG tạo ảnh, KHÔNG tạo tệp, không hỏi lại. Viết ngay trong tin trả lời này.
+export const loiDan = (r) => `Chỉ trả lời bằng chữ: KHÔNG tạo video, KHÔNG tạo ảnh, KHÔNG tạo tệp, không hỏi lại. Viết ngay trong tin trả lời này.
 Bạn viết kịch bản video review sản phẩm bán hàng dài 30 giây, người mẫu ${r.giong === "nam" ? "nam" : "nữ"} nói chuyện tự nhiên, thân thiện kiểu TikTok/Reels.
 Tên sản phẩm: ${r.ten}
 Xem ảnh sản phẩm đính kèm để biết đó là món gì, nhãn ghi gì, rồi tự chọn 3 HƯỚNG kịch bản khác hẳn nhau, hợp nhất với sản phẩm (ví dụ: chạm đúng nỗi lo, tình huống đời thường, hỏi đáp nhanh, mẹo hay, khui hàng xem cận, so thói quen cũ và mới, hài nhẹ…). Ba câu mở đầu phải khác kiểu nhau.
@@ -39,14 +42,20 @@ ${(MIEN[r.mien] || MIEN.nam).viet}
 Số viết bằng chữ để đọc đúng. Không dùng từ tiếng Anh (routine, combo chỉ khi nằm trong tên sản phẩm…), trừ tên sản phẩm và tên chất.
 Trả về DUY NHẤT một JSON đúng cú pháp, đặt trong khối mã, dạng:
 {"kichBan": [{"ten": "tên hướng, 2–4 chữ", "loi": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"], "canh": ["cảnh 1", "cảnh 2", "cảnh 3"]}, …đủ 3 hướng]}
-"loi" là 5 câu nói nối tiếp:
-1. Câu mở đầu giữ chân người xem theo đúng hướng đó (8–12 chữ).
-2. Giới thiệu sản phẩm là gì (18–22 chữ).
-3. Điểm nổi bật (25–31 chữ): CHỈ dựa vào tên, nhãn và hình dáng thấy trong ảnh hoặc điều ai cũng biết về loại sản phẩm đó. Thực phẩm bổ sung, mỹ phẩm chỉ nói "hỗ trợ", không hứa chữa bệnh hay kết quả chắc chắn.
-4. Dùng lúc nào, hợp với ai, hoặc vì sao tiện.
-5. Mời bấm giỏ hàng xem thêm.
+"loi" là 5 đoạn nói nối tiếp, là LỜI NÓI MIỆNG chứ không phải văn viết, nghe như đang kể cho bạn thân:
+1. Mở đầu như buột miệng nói ra, đúng hướng đó (7–11 chữ).
+2. Nói món này là gì một cách tự nhiên, gọi "cái túi này", "chai này"… nhắc tên sản phẩm một lần (14–18 chữ).
+3. Chỉ MỘT điểm đáng chú ý nhất, nói vì sao mình để ý nó (23–28 chữ). CHỈ dựa vào tên, nhãn và hình dáng thấy trong ảnh hoặc điều ai cũng biết về loại sản phẩm đó. Thực phẩm bổ sung, mỹ phẩm chỉ nói "hỗ trợ", không hứa chữa bệnh hay kết quả chắc chắn.
+4. Một tình huống đời thường cụ thể để dùng (13–17 chữ).
+5. Rủ xem giỏ hàng nhẹ nhàng, mỗi hướng một kiểu nói khác nhau (8–12 chữ).
+Cho giống người nói thật:
+- Câu ngắn dài xen kẽ, có từ nối miệng (mà, thì, xong rồi, tại vì, kiểu, thiệt ra…). Mỗi phần tối đa 2 dấu phẩy.
+- KHÔNG liệt kê một loạt chi tiết ngăn bằng dấu phẩy, KHÔNG tả từng bộ phận như trang bán hàng, KHÔNG mở đầu "Đây là…", không dùng chữ văn viết như: kèm, sở hữu, nổi bật, tinh tế, điểm nhấn, vui mắt, sang trọng.
+- Từ đệm cuối câu chỉ dùng ở 2 trong 5 đoạn, đừng câu nào cũng có.
+- Đọc thầm thành tiếng, chỗ nào nghe như quảng cáo thì viết lại.
+Ví dụ giọng kể đúng kiểu (chỉ học cách nói, đừng chép): "${(MIEN[r.mien] || MIEN.nam).mau}"
 KHÔNG nhắc giá, giảm giá, quà tặng, số người mua, chứng nhận; không bịa là người nói đã dùng và có kết quả.
-Độ dài BẮT BUỘC (mỗi tiếng là một chữ, "Vitamin C" là 2 chữ), vì mỗi phần nói vừa đủ 10 giây: câu 1 + câu 2 cộng lại từ 26 đến 32 chữ; riêng câu 3 từ 25 đến 31 chữ; câu 4 + câu 5 cộng lại từ 26 đến 32 chữ. Ngắn quá thì thêm chi tiết đời thường cho tự nhiên. Đếm lại từng phần trước khi trả lời.
+Độ dài BẮT BUỘC (mỗi tiếng là một chữ, "Vitamin C" là 2 chữ), vì mỗi phần nói vừa đủ 10 giây: đoạn 1 + đoạn 2 cộng lại từ 23 đến 29 chữ; riêng đoạn 3 từ 23 đến 28 chữ; đoạn 4 + đoạn 5 cộng lại từ 23 đến 29 chữ. Đếm lại từng phần trước khi trả lời.
 "canh" là 3 mô tả cảnh tiếng Việt cho AI tạo clip 10 giây (người mẫu trong ảnh + sản phẩm trong ảnh), bối cảnh hợp với hướng đó:
 cảnh 1 người mẫu cầm sản phẩm nói chuyện; cảnh 2 cận cảnh sản phẩm, có tay cầm lên; cảnh 3 người mẫu cầm sản phẩm mỉm cười khuyên dùng.
 Mỗi cảnh 1–2 câu: bối cảnh, hành động, ánh sáng, chuyển động máy quay. Cảnh 1 và cảnh 3 cùng một nơi. Không nhắc chữ trên màn hình. Chỉ in ra JSON, không thêm câu nào khác.`;
@@ -132,10 +141,12 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         `Ảnh đính kèm thứ nhất là người mẫu: giữ đúng khuôn mặt, kiểu tóc. ${r.anhSp.length > 1 ? `${r.anhSp.length} ảnh sau` : "Ảnh thứ hai"} là sản phẩm "${r.ten}": giữ đúng bao bì, nhãn chữ, màu sắc, hình dáng.`,
         i === 1 ? "Cảnh này chỉ cần sản phẩm và bàn tay, không cần thấy mặt người mẫu." : "",
         r.canh[i],
-        i === 1 ? "Video có tiếng: giọng người mẫu nói bằng tiếng Việt phía sau hình (không thấy người nói)."
+        i === 1 ? "Video có tiếng: chính người mẫu đang tự cầm điện thoại quay sản phẩm vừa quay vừa nói bằng tiếng Việt, không thấy mặt, tiếng nói gần máy như quay thật."
           : "Video có tiếng: người mẫu nhìn thẳng ống kính và TỰ NÓI thành tiếng bằng tiếng Việt, miệng cử động khớp từng chữ.",
         `Nói đúng nguyên văn, không thêm bớt, không lặp:\n"${noi[i]}"`,
-        `Giọng: ${taGiong(r)}. Nói chuyện tự nhiên như đang quay TikTok tâm sự với bạn bè, có ngắt nghỉ và nhấn nhá, không đọc như phát thanh viên. Nói liền mạch, xong lời trước khi hết clip. Hết câu cuối thì ${i === 1 ? "im lặng" : "ngậm miệng mỉm cười, im lặng"} tới hết clip, tuyệt đối không nói thêm chữ nào ngoài lời trên.`,
+        `Giọng: ${taGiong(r)}. Đang kể cho bạn thân nghe, KHÔNG phải đọc kịch bản: có hơi thở thật, chỗ nhanh chỗ chậm, lên xuống giọng theo cảm xúc, nhấn vào chữ quan trọng, hơi cười trong giọng, các chữ nối vào nhau tự nhiên. Không đọc rời từng chữ, không ngắt đều sau mỗi dấu phẩy, không giọng quảng cáo, không giọng đọc máy.`,
+        i === 1 ? "" : "Mặt và tay cử động theo lời: chớp mắt, nhướn mày, gật nhẹ, có lúc liếc xuống sản phẩm rồi nhìn lại ống kính, không đứng yên một dáng.",
+        `Bắt đầu nói ngay từ đầu clip, xong lời trước khi hết clip. Hết câu cuối thì ${i === 1 ? "im lặng" : "ngậm miệng mỉm cười, im lặng"} tới hết clip, tuyệt đối không nói thêm chữ nào ngoài lời trên.`,
         "Âm thanh chỉ có giọng nói này và tiếng phòng rất nhẹ, không nhạc nền, không có giọng người khác. Nhãn sản phẩm luôn rõ nét, không xoay nhanh. Không có chữ, phụ đề hay logo chèn lên hình.",
       ].filter(Boolean).join("\n");
       // Gửi mọi cảnh còn thiếu cùng lúc. Chỉ gọi lại khi Muse báo hết lượt giữa chừng (cảnh đó chưa tạo gì) để sang acc khác.
@@ -147,7 +158,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO], {
           choDong: (c) => phu(c && "cho-dong"),
           doiAcc: (_, ten) => { r.accDang = ten; delete r.canhUrl; for (const i of con) r.canhTt[i] = "cho"; phu(); },
-          tienDo: ({ so, buoc, tep, url }) => { r.canhTt[so - 1] = buoc; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
+          tienDo: ({ so, buoc, tep, url }) => { r.canhTt[so - 1] = buoc; if (buoc === "cho-lai" && r.canhUrl) r.canhUrl[so - 1] = null; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
           lamLai: async (k, goi) => {                 // Muse từ chối thẳng vì khu vực (chưa tạo gì) → đổi IP VPN, thử lại 1 lần
             if (k.status === "ok" || k.error?.type !== "khu-vuc" || k.canh?.some((c) => c.error?.type !== "khu-vuc")) return k;
             for (const i of con) r.canhTt[i] = "cho";
@@ -161,7 +172,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         for (const c of kq.canh || []) if (c.path) { r.clip[c.so - 1] = path.basename(c.path); r.canhTt[c.so - 1] = "xong"; }
         const hong = (kq.canh || []).filter((c) => c.error);
         // Muse đã trả lời là không làm cảnh này ⇒ lần sau gửi mới; còn lại (hết giờ, tải hỏng) thì lần sau chỉ tải về
-        for (const c of hong) if (["het-han-muc", "khu-vuc", "tu-choi"].includes(c.error.type) && r.canhUrl) r.canhUrl[c.so - 1] = null;
+        for (const c of hong) if (["het-han-muc", "khu-vuc", "tu-choi", "qua-tai"].includes(c.error.type) && r.canhUrl) r.canhUrl[c.so - 1] = null;
         if (kq.status === "ok" && hong.every((c) => c.error.type === "het-han-muc")) continue;
         const e = hong.find((c) => c.error.type !== "het-han-muc")?.error || kq.error || {};
         throw new Error(`${hong.length ? `Cảnh ${hong.map((c) => c.so).join(", ")}: ` : ""}${e.detail || "Muse lỗi"}${e.remediation ? `. ${e.remediation}` : ""}`);

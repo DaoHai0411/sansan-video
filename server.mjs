@@ -271,6 +271,18 @@ function guiTep(req, res, tep, loai) {
   res.writeHead(200, { "content-type": loai, "content-length": kt, "accept-ranges": "bytes", ...(/html/.test(loai) ? { "cache-control": "no-cache" } : {}) });
   fs.createReadStream(tep).pipe(res);
 }
+// Ảnh bìa của video cho trang Lịch sử: lấy một khung hình, làm một lần rồi giữ trong data/bia
+const dangLamBia = new Map();
+function lamBia(ten) {
+  const ra = path.join(DATA, "bia", `${ten}.jpg`);
+  if (fs.existsSync(ra)) return Promise.resolve(ra);
+  if (!dangLamBia.has(ten)) dangLamBia.set(ten, new Promise((ok) => {
+    fs.mkdirSync(path.dirname(ra), { recursive: true });
+    const p = spawn("ffmpeg", ["-v", "error", "-y", "-ss", "0.5", "-i", path.join(THU_MUC_VIDEO, ten), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "4", ra], { windowsHide: true });
+    p.on("error", () => ok(ra)); p.on("close", () => ok(ra));
+  }).finally(() => dangLamBia.delete(ten)));
+  return dangLamBia.get(ten);
+}
 const tenAnToan = (s) => /^[\w.-]+$/.test(s) && !s.includes("..");
 
 const may = http.createServer(async (req, res) => {
@@ -282,6 +294,7 @@ const may = http.createServer(async (req, res) => {
       return guiJson(res, 403, { loi: "Không cho phép" });
 
     if (req.method === "GET" && (p === "/" || p === "/index.html")) return guiTep(req, res, path.join(GOC, "public", "index.html"), "text/html; charset=utf-8");
+    if (req.method === "GET" && p.startsWith("/bia/") && tenAnToan(p.slice(5)) && fs.existsSync(path.join(THU_MUC_VIDEO, p.slice(5)))) return guiTep(req, res, await lamBia(p.slice(5)), "image/jpeg");
     if (req.method === "GET" && p.startsWith("/video/") && tenAnToan(p.slice(7))) return guiTep(req, res, path.join(THU_MUC_VIDEO, p.slice(7)), "video/mp4");
     if (req.method === "GET" && p.startsWith("/anh/") && tenAnToan(p.slice(5))) {
       const t = p.slice(5); return guiTep(req, res, path.join(THU_MUC_ANH, t), t.endsWith(".png") ? "image/png" : t.endsWith(".webp") ? "image/webp" : "image/jpeg");

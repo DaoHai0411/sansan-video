@@ -1,0 +1,16 @@
+// Câu Muse trả lời thật ngày 19/12 khi máy tạo video quá tải: phải nhận ra để chờ rồi gửi lại, không nhầm với từ chối nội dung.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const ma = fs.readFileSync(new URL("../cli/muse.mjs", import.meta.url), "utf8");
+const lay = (ten) => new Function(`return ${new RegExp(`const ${ten} = (\\[[^;]*\\]);`).exec(ma)[1]}`)();
+const tuChoi = lay("MAU_TU_CHOI"), quaTai = lay("MAU_QUA_TAI"), co = (ds, t) => ds.some((m) => m.test(t));
+
+test("nhận ra Muse quá tải", () => {
+  for (const t of ["clip này chưa tạo được ạ — cả lần đầu và lần thử lại đều lỗi phía máy chủ nên chưa có file video",
+    "clip này chưa tạo được ạ — hệ thống tạo video đang quá tải sau 2 lần gửi nên chưa có MP4 phát được"]) assert.ok(co(tuChoi, t) && co(quaTai, t), t);
+});
+test("từ chối nội dung không bị coi là quá tải", () => {
+  assert.equal(co(quaTai, "Em không thể tạo video này vì nội dung vi phạm chính sách"), false);
+});

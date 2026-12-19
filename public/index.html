@@ -624,8 +624,6 @@
   .ganDay h3 { font-size: 16px; font-weight: 600; margin: 0 0 14px; }
   .ganDay > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
   .ganDay button { text-align: left; padding: 0; min-width: 0; }
-  .ganDay video { aspect-ratio: 4/5; object-fit: cover; border-radius: 12px; border: 1px solid var(--vien); pointer-events: none; transition: border-color .2s; }
-  .ganDay button:hover video { border-color: var(--nhan); }
   .ganDay b { display: block; font-weight: 500; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ganDay span { font-size: 12px; color: var(--mo); }
 
@@ -658,6 +656,14 @@
   .rvTrong { border: 1px dashed #3a3e46; border-radius: 16px; padding: 64px 20px; }
   .oIcon { width: 56px; height: 56px; border-radius: 14px; background: var(--mat2); border: 1px solid var(--vien); display: grid; place-items: center; color: var(--mo); margin-bottom: 10px; } .oIcon svg { width: 26px; height: 26px; }
 
+  .ganDay h3 { display: flex; align-items: baseline; gap: 14px; } .ganDay h3 a { font-size: 13px; font-weight: 500; color: var(--nhan2); text-decoration: none; } .ganDay h3 a:hover { text-decoration: underline; }
+  .lsLoc { margin-bottom: 22px; } #lsDs { margin-top: 0; }
+  .lsThe { min-width: 0; position: relative; } .lsThe > button:first-child { display: block; width: 100%; }
+  .lsThe img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 12px; border: 1px solid var(--vien); background: var(--mat2); transition: border-color .2s; } .lsThe img.mo { filter: brightness(.6); } .lsThe > button:first-child:hover img { border-color: var(--nhan); }
+  #lsTrong[hidden] { display: none; }
+  .lsTt { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(12,13,15,.82); color: var(--chu) !important; font-size: 12px; }
+  .lsTt.loi { color: #ff8a82 !important; margin: 0; }
+  .lsThe .nut { width: 100%; justify-content: center; margin-top: 10px; height: 34px; padding: 0 10px; text-align: center; }
   .chao { right: 22px; bottom: 98px; } body.trangStudio .chao { bottom: 140px; }
   /* Thu gọn: chỉ còn biểu tượng */
   @media (min-width: 640px) {
@@ -694,6 +700,7 @@
     <a class="muc" href="#studio" data-trang="studio" title="Studio AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Studio AI</span></a>
     <a class="muc" href="#mini-app" data-trang="mini-app" title="App"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>App</span></a>
     <a class="muc" href="#mini-app/review" data-trang="mini-app" title="Review sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg><span>Review sản phẩm</span><span class="dem" id="demRv" hidden></span></a>
+    <a class="muc" href="#lich-su" data-trang="lich-su" title="Lịch sử"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Lịch sử</span></a>
     <a class="muc" href="#tao-app" data-trang="tao-app" title="Tạo app AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg><span>Tạo app AI</span></a>
   </nav>
   <div class="menuCuoi">
@@ -739,7 +746,7 @@
   <div id="dsApp" class="luoiApp hienDan">
     <a class="theApp" href="#mini-app/review"><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></span>
       <div><b>Review sản phẩm</b><span>Ảnh người mẫu + ảnh sản phẩm → video review 30 giây</span></div><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-    <div class="ganDay" id="ganDay" hidden><h3>Video gần đây</h3><div></div></div>
+    <div class="ganDay" id="ganDay" hidden><h3>Video gần đây<a href="#lich-su">Xem tất cả</a></h3><div></div></div>
   </div>
   <div id="appReview" hidden>
     <div class="rvDau">
@@ -770,6 +777,11 @@
     </div>
   </div>
 </div></section>
+<section class="trang" data-trang="lich-su" hidden><div class="appKhung"><div>
+  <div class="doan lsLoc" id="lsLoc"><button type="button" class="chip bat" data-loc="">Tất cả</button><button type="button" class="chip" data-loc="Review sản phẩm">Review sản phẩm</button><button type="button" class="chip" data-loc="Studio AI">Studio AI</button></div>
+  <div class="ganDay" id="lsDs"><div></div></div>
+  <div class="rvTrong" id="lsTrong" hidden><div class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div><b>Chưa có gì</b></div>
+</div></div></section>
 <section class="trang" data-trang="tao-app" hidden><div class="rong"><div><span class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></span><b>Tạo app AI</b>Sắp có</div></div></section>
 </div>
 
@@ -785,7 +797,7 @@
 const $ = (s) => document.querySelector(s);
 
 // ─── Menu trái: chuyển trang theo #hash, thu gọn nhớ trong máy ───────────────
-const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "tao-app": "Tạo app AI" };
+const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "lich-su": "Lịch sử", "tao-app": "Tạo app AI" };
 function doiTrang() {
   const [goc, con] = location.hash.slice(1).split("/");
   const t = TEN_TRANG[goc] ? goc : "studio";
@@ -817,8 +829,8 @@ function timKiem() {
   const q = khongDau($("#tim").value.trim()), kq = $("#timKq");
   kq.hidden = !q; $("#menuNav").hidden = !!q;
   if (!q) return;
-  const ds = [["Studio AI", "Trang", "#studio"], ["App", "Trang", "#mini-app"], ["Review sản phẩm", "App", "#mini-app/review"], ["Tạo app AI", "Trang", "#tao-app"],
-    ...rvDs.map((x) => [x.ten, "Video review", "#mini-app/review", `rv-${x.id}`]),
+  const ds = [["Studio AI", "Trang", "#studio"], ["App", "Trang", "#mini-app"], ["Review sản phẩm", "App", "#mini-app/review"], ["Lịch sử", "Trang", "#lich-su"], ["Tạo app AI", "Trang", "#tao-app"],
+    ...rvDs.map((x) => [x.ten, "Video review", `#mini-app/review/${x.id}`, `rv-${x.id}`]),
     ...tinNhan.filter((m) => m.vai === "nguoi").reverse().map((m) => [m.noiDung, "Studio AI", "#studio", `t-${m.id}`])]
     .filter((x) => khongDau(x[0]).includes(q)).slice(0, 12);
   kq.innerHTML = ds.length ? ds.map((x, i) => `<button type="button" data-kq="${i}"><b>${esc(x[0])}</b><span>${x[1]}</span></button>`).join("") : "<p>Không tìm thấy</p>";
@@ -827,28 +839,38 @@ function timKiem() {
 $("#tim").oninput = timKiem;
 $("#tim").onkeydown = (e) => { if (e.key === "Enter") $("#timKq button")?.click(); if (e.key === "Escape") { e.currentTarget.value = ""; timKiem(); } };
 document.querySelector(".tim").addEventListener("click", () => { if (document.body.classList.contains("hep") && innerWidth >= 640) { datHep(false); $("#tim").focus(); } });
-let ganDayCu = "";
-function veGanDay() {
-  $("#demRv").hidden = !rvDs.length; $("#demRv").textContent = rvDs.length;
+let ganDayCu = "", lsLoc = "";
+// Mọi thứ đã làm, mới nhất trước: video review (kể cả dở dang) + video Studio đã xong
+function dsLichSu() {
   const cau = (i) => { for (let k = i - 1; k >= 0; k--) if (tinNhan[k].vai === "nguoi") return tinNhan[k].noiDung; return "Video"; };
-  const ds = [...rvDs.filter((x) => x.trangThai === "xong" && x.video).map((x) => ({ video: x.video, ten: x.ten, loai: "Review sản phẩm", luc: x.luc, hash: "#mini-app/review", id: `rv-${x.id}` })),
-    ...tinNhan.map((m, i) => m.vai === "may" && m.trangThai === "xong" && m.video && { video: m.video, ten: cau(i), loai: "Studio AI", luc: m.luc || "", hash: "#studio", id: `t-${m.id}` }).filter(Boolean)]
-    .sort((a, b) => (b.luc || "").localeCompare(a.luc || "")).slice(0, 10);
-  const khoa = JSON.stringify(ds); if (khoa === ganDayCu) return; ganDayCu = khoa;
-  $("#ganDay").hidden = !ds.length;
-  $("#ganDay > div").innerHTML = ds.map((x, i) => `<button type="button" data-gd="${i}"><video data-src="/video/${esc(x.video)}#t=0.5" muted playsinline preload="metadata" tabindex="-1"></video><b>${esc(x.ten)}</b><span>${x.loai}</span></button>`).join("");
-  document.querySelectorAll("[data-gd]").forEach((b) => b.onclick = () => diToi(ds[b.dataset.gd].hash, ds[b.dataset.gd].id));
-  taiGanDay();
+  const TT = { "viet-loi": "Đang viết lời", "cho-duyet": "Chưa tạo", "dang-chay": "Đang làm", loi: "Lỗi" };
+  return [...rvDs.map((x) => ({ video: x.video || x.clip?.find(Boolean), anh: x.anhNguoi, ten: x.ten, loai: "Review sản phẩm", luc: x.luc, tt: x.video && x.trangThai === "cho-duyet" ? "Đang sửa" : TT[x.trangThai], xong: x.trangThai === "xong" && !!x.video,
+      hash: `#mini-app/review/${x.id}`, id: `rv-${x.id}`, lai: x.loi?.length && !dangLam(x) ? x.id : "" })),
+    ...tinNhan.map((m, i) => m.vai === "may" && m.trangThai === "xong" && m.video && { video: m.video, ten: cau(i), loai: "Studio AI", luc: m.luc || "", xong: true, hash: "#studio", id: `t-${m.id}` }).filter(Boolean)]
+    .sort((a, b) => (b.luc || "").localeCompare(a.luc || ""));
 }
-// Video nhỏ chỉ tải khi đang ở trang App, rời trang thì nhả đường truyền cho phần khác
-function taiGanDay() {
-  const mo = location.hash === "#mini-app";
-  document.querySelectorAll("#ganDay video").forEach((v) => {
-    if (mo && !v.src) v.src = v.dataset.src;
-    if (!mo && v.src) { v.removeAttribute("src"); v.load(); }
-  });
+const ngayGio = (l) => (l ? `${l.slice(8, 10)}/${l.slice(5, 7)} ${l.slice(11, 16)}` : "");
+const theLs = (x, i) => `<div class="lsThe"><button type="button" data-gd="${i}"><img ${x.xong ? "" : `class="mo"`} src="${x.video ? `/bia/${esc(x.video)}` : `/anh/${esc(x.anh)}`}" alt="" loading="lazy"><b title="${esc(x.ten)}">${esc(x.ten)}</b><span>${x.loai}${x.luc ? ` · ${ngayGio(x.luc)}` : ""}</span>${x.tt ? `<span class="lsTt ${x.tt === "Lỗi" ? "loi" : ""}">${x.tt}</span>` : ""}</button>
+  ${x.lai ? `<button type="button" class="nut" data-ls-lai="${x.lai}">Làm lại</button>` : ""}</div>`;
+function veLuoi(khung, ds) {
+  khung.innerHTML = ds.map(theLs).join("");
+  khung.querySelectorAll("[data-gd]").forEach((b) => b.onclick = () => diToi(ds[b.dataset.gd].hash, ds[b.dataset.gd].id));
 }
-addEventListener("hashchange", taiGanDay);
+// Làm lại từ Lịch sử: bản mới cùng ảnh, lời và cảnh; bản cũ giữ nguyên
+$("#lsDs").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-ls-lai]"); if (!b) return;
+  b.disabled = true;
+  try { const r = await api(`/api/review/${b.dataset.lsLai}/lam-lai`, {}); capNhatRv(r); diToi(`#mini-app/review/${r.id}`, `rv-${r.id}`); } catch (err) { alert(err.message); }
+  b.disabled = false;
+});
+$("#lsLoc").onclick = (e) => { const b = e.target.closest("[data-loc]"); if (!b) return; lsLoc = b.dataset.loc; document.querySelectorAll("[data-loc]").forEach((x) => x.classList.toggle("bat", x === b)); ganDayCu = ""; veGanDay(); };
+function veGanDay() {
+  const n = rvDs.filter(dangLam).length; $("#demRv").hidden = !n; $("#demRv").textContent = n;
+  const ds = dsLichSu(), khoa = JSON.stringify(ds); if (khoa === ganDayCu) return; ganDayCu = khoa;
+  const gan = ds.filter((x) => x.xong).slice(0, 10).map((x) => ({ ...x, lai: "" })), loc = ds.filter((x) => !lsLoc || x.loai === lsLoc);
+  $("#ganDay").hidden = !gan.length; veLuoi($("#ganDay > div"), gan);
+  $("#lsTrong").hidden = !!loc.length; veLuoi($("#lsDs > div"), loc);
+}
 // ─── Con bot chào ─────────────────────────────────────────────────────────────
 // Linh vật "Bông": cục bông kem tai tròn, mắt to long lanh, má hồng
 let soBong = 0;
@@ -1212,13 +1234,14 @@ $("#rvForm").onsubmit = async (e) => {
   const nut = $("#rvGui"); nut.disabled = true; nut.firstElementChild.textContent = "Đang gửi…";
   try {
     const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: { dataUrl: rvNguoi }, anhSp: rvSp.map((d) => ({ dataUrl: d })), nhac: rvNhac });
+    if (location.hash !== "#mini-app/review") location.hash = "#mini-app/review";
     capNhatRv(r);
   } catch (err) { alert(err.message); }
   nut.disabled = false; nut.firstElementChild.textContent = "Viết 3 kịch bản";
 };
 const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["ghep", "Ghép video"]];
 const TEN_CANH = ["Người mẫu giới thiệu", "Cận cảnh sản phẩm", "Người mẫu khuyên dùng"];
-const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đang tải về", loi: "Lỗi" };
+const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đang tải về", "cho-lai": "Muse quá tải, tự gửi lại sau ít phút", loi: "Lỗi" };
 const nhomCanh = (loi) => {           // giống nhomCanh trong review.mjs
   const c = (loi || []).map((x) => String(x).trim()).filter(Boolean), n = c.length, a = n >= 4 ? 2 : 1, b = n >= 5 ? n - 2 : Math.max(a, n - 1);
   return [c.slice(0, a), c.slice(a, b), c.slice(b)].map((x) => x.join(" "));
@@ -1229,7 +1252,7 @@ const veKichBan = (r) => !r.kichBan ? "" : `<div class="kbDs ${r.loi?.length ? "
 function veCanhRv(r) {
   if (r.trangThai !== "dang-chay" && !r.clip?.some(Boolean)) return "";
   return `<div class="oCanh ${r.khung === "16:9" ? "ngang" : ""}">${TEN_CANH.map((ten, i) => {
-    const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["dang-tao", "cho-tai"].includes(tt);
+    const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["dang-tao", "cho-tai", "cho-lai"].includes(tt);
     const trong = r.clip?.[i] ? `<video src="/video/${esc(r.clip[i])}#t=0.1" controls muted playsinline preload="metadata"></video>`
       : `<div class="oTrong">${quay ? `<span class="xoay"></span>` : ""}<span>${r.trangThai === "dang-chay" ? CHU_CANH[tt] || "Chờ gửi" : "Chưa có"}</span></div>`;
     return `<figure>${trong}<figcaption>${i + 1}. ${ten}</figcaption></figure>`;
@@ -1246,8 +1269,8 @@ function veRv(r) {
       ${(r.loi || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-loi="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
       <div class="muc2">3 cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
       ${(r.canh || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-canh="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}`}
-      <div class="hang">${r.loi?.length ? `<button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>` : ""}${r.trangThai === "cho-duyet" && !r.clip?.some(Boolean) ? `<button class="nut" data-rv-viet="${r.id}">Viết 3 hướng khác</button>` : ""}${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-xoa="${r.id}">Xoá</button>
-      ${r.loi?.length ? `<span class="demChu" data-ton="${r.id}">${tonRv(r, r.loi, r.canh)}</span>` : ""}</div>`;
+      <div class="hang">${r.loi?.length ? `<button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>` : ""}${!r.canhTt || r.kichBan ? `<button class="nut" data-rv-viet="${r.id}">Viết 3 hướng khác</button>` : ""}${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button>
+      ${r.video ? `<a class="nut" href="/video/${esc(r.video)}" download="review-${esc(r.ten).slice(0, 40)}.mp4" style="text-decoration:none">Tải bản đã xong</a>` : ""}${r.loi?.length ? `<span class="demChu" data-ton="${r.id}">${tonRv(r, r.loi, r.canh)}</span>` : ""}</div>`;
   }
   if (r.trangThai === "dang-chay") {
     const viTri = TEN_BUOC.findIndex((x) => x[0] === r.buoc), xong = (b) => TEN_BUOC.findIndex((x) => x[0] === b) < viTri;
@@ -1261,21 +1284,33 @@ function veRv(r) {
   if (r.trangThai === "xong") {
     than = `<div class="khungDt ${r.khung === "16:9" ? "ngang" : ""}"><video src="/video/${esc(r.video)}" controls playsinline preload="metadata"></video></div>
       <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="review-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
-      <button class="nut" data-rv-sua="${r.id}">Sửa lời nói</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
+      <button class="nut" data-rv-sua="${r.id}">Sửa lời nói</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
   }
   return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"} miền ${{ bac: "Bắc", trung: "Trung" }[r.mien] || "Nam"}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
 }
+// Trang Review chỉ hiện một việc: việc mở từ Lịch sử (#mini-app/review/<mã>), việc đang chạy, hoặc việc mới nhất chưa cất. Còn lại nằm ở trang Lịch sử.
+const maRv = () => /^#mini-app\/review\/([a-f0-9]+)$/.exec(location.hash)?.[1];
+const dangLam = (r) => ["viet-loi", "dang-chay"].includes(r.trangThai);
+function rvHien() {
+  const id = maRv(), moc = localStorage.getItem("rvCat") || "";
+  return (id && rvDs.find((x) => x.id === id)) || rvDs.find(dangLam) || rvDs.find((x) => (x.luc || "") > moc) || null;
+}
+function catRv(r) { if ((r.luc || "") > (localStorage.getItem("rvCat") || "")) localStorage.setItem("rvCat", r.luc); }
+let rvDangVe;
 function veDsRv() {
-  $("#rvDs").innerHTML = rvDs.length ? rvDs.map(veRv).join("") : `<div class="rvTrong"><div class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></div><b>Chưa có video review nào</b>
+  const r = rvHien(); rvDangVe = r?.id || "";
+  $("#rvDs").innerHTML = r ? veRv(r) : `<div class="rvTrong"><div class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></div><b>Chưa có video nào đang làm</b>
     <span>Thêm ảnh người mẫu, ảnh sản phẩm, tên sản phẩm rồi bấm Viết 3 kịch bản</span></div>`;
 }
+addEventListener("hashchange", () => { if (location.hash.startsWith("#mini-app/review") && (rvHien()?.id || "") !== rvDangVe) veDsRv(); });
 function capNhatRv(r) {
   const i = rvDs.findIndex((x) => x.id === r.id);
-  if (i < 0) { rvDs.unshift(r); return veDsRv(); }
-  rvDs[i] = r;
+  if (i < 0) rvDs.unshift(r); else rvDs[i] = r;
+  if ((rvHien()?.id || "") !== rvDangVe) return veDsRv();
   const cu = document.getElementById(`rv-${r.id}`);
-  if (cu && cu.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA" && ["cho-duyet", "loi"].includes(r.trangThai)) return;
-  if (cu) { cu.outerHTML = veRv(r); document.getElementById(`rv-${r.id}`).style.animation = "none"; } else veDsRv();
+  if (!cu) return;
+  if (cu.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA" && ["cho-duyet", "loi"].includes(r.trangThai)) return;
+  cu.outerHTML = veRv(r); document.getElementById(`rv-${r.id}`).style.animation = "none";
 }
 $("#rvDs").addEventListener("input", (e) => {
   const id = e.target.dataset.loi || e.target.dataset.canh; if (!id) return;
@@ -1299,8 +1334,10 @@ $("#rvDs").addEventListener("click", async (e) => {
     if (v) { v.disabled = true; capNhatRv(await api(`/api/review/${v.dataset.rvViet}/viet-lai`, {})); }
     const s = e.target.closest("[data-rv-sua]");
     if (s) { s.disabled = true; capNhatRv(await api(`/api/review/${s.dataset.rvSua}/sua-loi`, {})); }
-    if (l) { l.disabled = true; const r = await api(`/api/review/${l.dataset.rvLai}/lam-lai`, {}); capNhatRv(r); document.getElementById(`rv-${r.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); l.disabled = false; }
-    if (x && confirm("Xoá video review này khỏi danh sách?")) await api(`/api/review/${x.dataset.rvXoa}/xoa`, {});
+    if (l) { l.disabled = true; const r = await api(`/api/review/${l.dataset.rvLai}/lam-lai`, {}); capNhatRv(r); diToi(`#mini-app/review/${r.id}`, `rv-${r.id}`); l.disabled = false; }
+    const cat = e.target.closest("[data-rv-cat]");
+    if (cat) { catRv(rvDs.find((y) => y.id === cat.dataset.rvCat)); location.hash = "#mini-app/review"; veDsRv(); }
+    if (x && confirm("Xoá video review này khỏi lịch sử?")) { const cu = rvDs.find((y) => y.id === x.dataset.rvXoa); await api(`/api/review/${x.dataset.rvXoa}/xoa`, {}); if (cu) catRv(cu); if (maRv()) location.hash = "#mini-app/review"; }
   } catch (err) { alert(err.message); if (c) c.disabled = false; }
 });
 setInterval(() => { for (const r of rvDs) if (r.trangThai === "dang-chay") { const d = document.querySelector(`[data-rv-dem="${r.id}"]`); if (d) d.textContent = dinhDangGiay(giayTroiQua(r)); } }, 1000);
@@ -1314,7 +1351,7 @@ veORv();
   es.addEventListener("tin", (e) => { capNhatTin(JSON.parse(e.data)); veGanDay(); });
   es.addEventListener("ho-so", (e) => { hs = JSON.parse(e.data); veHs(); });
   es.addEventListener("review", (e) => { capNhatRv(JSON.parse(e.data)); veGanDay(); });
-  es.addEventListener("review-xoa", (e) => { const id = JSON.parse(e.data).id; rvDs = rvDs.filter((x) => x.id !== id); veDsRv(); veGanDay(); });
+  es.addEventListener("review-xoa", (e) => { const id = JSON.parse(e.data).id; rvDs = rvDs.filter((x) => x.id !== id); if (id === rvDangVe) veDsRv(); veGanDay(); });
   rvDs = await api("/api/review").catch(() => []); veDsRv(); veGanDay();
   const cur = hs.ds.find((h) => h.id === hs.dangDung);
   if (cur && !cur.tt) { hs = await api("/api/trang-thai").catch(() => hs); veHs(); }
@@ -1333,8 +1370,8 @@ const BUOC_REVIEW = [
   { hash: "#mini-app/review", o: [cha("#rvNhacNut", ".truong")], ten: "Thêm nhạc nền nếu thích", chu: "Không cần nhạc thì bỏ qua bước này." },
   { hash: "#mini-app/review", o: ["#rvGui"], ten: "Bấm Viết 3 kịch bản", chu: "Chờ khoảng nửa phút, 3 kịch bản sẽ hiện ra ở phần Video review." },
   { hash: "#mini-app/review", o: [".kbDs", "#rvDs .thRv", "#rvDs"], ten: "Chọn 1 kịch bản", chu: "Bấm vào kịch bản ưng nhất, rồi sửa lại lời nếu muốn. Chưa ưng thì bấm Viết 3 hướng khác." },
-  { hash: "#mini-app/review", o: ["[data-rv-chay]", "#rvDs .thRv", "#rvDs"], ten: "Bấm Tạo video", chu: "Đọc lại lời lần cuối rồi bấm Tạo video, chờ khoảng 3 phút. Nếu app báo chờ đóng Chrome thì đóng Chrome ở tool Quản lý Chrome." },
-  { hash: "#mini-app/review", o: ["#rvDs .khungDt", "#rvDs .thRv", "#rvDs"], ten: "Xem và tải video", chu: "Xong thì video hiện ở đây, bấm Tải video để lưu về máy. Sai chữ nào thì bấm Sửa lời nói." },
+  { hash: "#mini-app/review", o: ["[data-rv-chay]", "#rvDs .thRv", "#rvDs"], ten: "Bấm Tạo video", chu: "Đọc lại lời lần cuối rồi bấm Tạo video, chờ khoảng 3 phút. Muse quá tải thì app tự gửi lại. Nếu app báo chờ đóng Chrome thì đóng Chrome ở tool Quản lý Chrome." },
+  { hash: "#mini-app/review", o: ["#rvDs .khungDt", "#rvDs .thRv", "#rvDs"], ten: "Xem và tải video", chu: "Xong thì video hiện ở đây, bấm Tải video để lưu về máy. Sai chữ nào thì bấm Sửa lời nói. Video cũ nằm trong mục Lịch sử." },
   { hash: "#mini-app/review", o: ["#hmNut"], ten: "Xem token còn bao nhiêu", chu: "Số này là phần đã dùng trong tuần. Mỗi video review tốn khoảng 15%." },
 ];
 const BUOC_APP = [
@@ -1381,7 +1418,7 @@ function hdToi(i) {
   if (i >= hdBuoc.length) return hdDong();
   hdI = i;
   const b = hdBuoc[i], hop = $("#hdHop");
-  if (location.hash !== b.hash && !(b.hash === "#studio" && !location.hash)) { hdCho = b.hash; location.hash = b.hash; }
+  if (location.hash !== b.hash && !(b.hash === "#mini-app/review" && maRv()) && !(b.hash === "#studio" && !location.hash)) { hdCho = b.hash; location.hash = b.hash; }
   $("#hdTen").textContent = b.ten; $("#hdChu").textContent = b.chu;
   $("#hdSo").textContent = `${i + 1}/${hdBuoc.length}`;
   $("#hdLui").hidden = i === 0; $("#hdToi").textContent = i === hdBuoc.length - 1 ? "Xong" : "Tiếp";
@@ -1390,7 +1427,7 @@ function hdToi(i) {
 }
 function hdMo() {
   const h = location.hash;
-  hdBuoc = h === "#mini-app/review" ? BUOC_REVIEW : h.startsWith("#mini-app") || h === "#tao-app" ? BUOC_APP : BUOC_STUDIO;
+  hdBuoc = h.startsWith("#mini-app/review") ? BUOC_REVIEW : h.startsWith("#mini-app") || h === "#tao-app" ? BUOC_APP : BUOC_STUDIO;
   document.body.classList.remove("moMenuDt"); document.body.classList.add("dangHd");
   chao.hidden = true;
   $("#hdLo").hidden = $("#hdHop").hidden = false;
