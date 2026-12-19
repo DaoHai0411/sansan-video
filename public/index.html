@@ -559,18 +559,9 @@
   <button class="moMenu" id="moMenu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="tieuDe" id="tieuDe">Studio AI</div>
   <div class="tt">
-    <div class="hmNut" id="hmNut" hidden title="Hạn mức tuần của Muse đã dùng"></div>
-    <button class="hsNut" id="hsNut" title="Hồ sơ Muse">
-      <span class="cham" id="cham"></span><b id="hsTen">Muse</b>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
+    <button class="hmNut" id="hmNut" hidden></button>
   </div>
 </header>
-<div class="bang" id="bang" hidden>
-  <div id="dsHs"></div>
-  <form class="them" id="formThem"><input id="tenMoi" maxlength="40" placeholder="Tên hồ sơ mới"><button class="nut" type="submit">Thêm</button></form>
-</div>
-
 <div class="vienTT" id="vienTT" hidden><span class="qua"></span><div><b>Muse</b><span id="vienChu"></span></div></div>
 <section class="trang" data-trang="studio">
 <main id="khung"><div class="cot" id="cot"></div></main>
@@ -848,7 +839,7 @@ function veMay(m) {
       <textarea class="prompt" data-prompt="${m.id}" style="margin-top:10px">${esc(m.prompt)}</textarea>
       <div class="hang"><button class="nut ${daGui ? "" : "chinh"}" data-tao="${m.id}">Tạo lại</button></div>`;
   } else if (t === "huy") than = `<span class="phu" style="margin:0">Đã huỷ</span>`;
-  const nhanHs = m.hoSo && ["cho", "dang-tao", "xong", "loi"].includes(t) ? `<div class="phu"><span>${esc(tenHs(m.hoSo) || "hồ sơ đã xoá")}${m.choDong ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}</span></div>` : "";
+  const nhanHs = m.choDong ? `<div class="phu"><span>Chờ đóng Chrome ở tool Quản lý Chrome</span></div>` : "";
   return `<div class="tin may" id="t-${m.id}"><div class="bong">${than}</div>${nhanHs}</div>`;
 }
 const ve = (m) => (m.vai === "nguoi" ? veNguoi(m) : veMay(m));
@@ -890,17 +881,8 @@ setInterval(() => {
   }
 }, 1000);
 
-// ─── Hồ sơ Muse ──────────────────────────────────────────────────────────
+// ─── Lượng token đã dùng (acc do tool Quản lý Chrome quản lý, ở đây chỉ xem) ─────
 let hs = { ds: [], dangDung: null, dangDangNhap: null };
-const tenHs = (id) => hs.ds.find((h) => h.id === id)?.ten || "";
-function moTaTt(h) {
-  if (hs.dangDangNhap === h.id) return ["vang", "Đang mở cửa sổ Chrome — xong thì đóng cửa sổ"];
-  if (h.hetDen) return ["vang", "Hết lượt đến " + new Date(h.hetDen).toLocaleDateString("vi-VN", { day: "numeric", month: "numeric", timeZone: "Asia/Ho_Chi_Minh" })];
-  const t = h.tt;
-  if (!t) return ["", "Chưa kiểm"];
-  if (t.dang_nhap) return ["ok", "Đã đăng nhập"];
-  return ["khong", t.loi || "Chưa đăng nhập"];
-}
 // Hạn mức tuần: Muse chỉ cho phần trăm đã dùng + ngày hồi ("Dec 25")
 const THANG = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 function ngayHoi(t) {
@@ -908,65 +890,21 @@ function ngayHoi(t) {
   return m && THANG[m[1].toLowerCase()] ? `${m[2]}/${THANG[m[1].toLowerCase()]}` : (t || "");
 }
 const mucHm = (pt) => (pt >= 90 ? "do" : pt >= 70 ? "vang" : "");
-let dangLamMoi = null;
-function veHm(h) {
-  const hm = h.hanMuc;
-  const nut = `<button class="lammoi ${dangLamMoi === h.id ? "quay" : ""}" data-hm="${h.id}" title="Đọc lại hạn mức" ${dangLamMoi ? "disabled" : ""}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>`;
-  if (!hm) return `<div class="hm"><span>Chưa đọc hạn mức</span>${nut}</div>`;
-  const pt = Math.max(0, Math.min(100, hm.da_dung));
-  return `<div class="hm ${mucHm(pt)}"><span class="thanh"><i style="width:${pt}%"></i></span><b>${pt}%</b><span>· hồi ${esc(ngayHoi(hm.hoi_lai))}</span>${nut}</div>`;
-}
+let dangDocHm = false;
 function veHs() {
-  const cur = hs.ds.find((h) => h.id === hs.dangDung);
-  const hmc = cur?.hanMuc;
-  $("#hmNut").hidden = !hmc;
-  if (hmc) {
-    const pt = Math.max(0, Math.min(100, hmc.da_dung));
-    $("#hmNut").className = "hmNut " + mucHm(pt);
-    $("#hmNut").innerHTML = `<span class="thanh"><i style="width:${pt}%"></i></span><b>${pt}%</b>`;
-    $("#hmNut").title = `${cur.ten}: đã dùng ${pt}% hạn mức tuần${hmc.goi ? ` (${hmc.goi})` : ""}, hồi ${ngayHoi(hmc.hoi_lai)}`;
-  }
-  $("#hsTen").textContent = cur ? cur.ten : "Muse";
-  $("#cham").className = "cham " + (cur ? moTaTt(cur)[0] : "");
-  $("#dsHs").innerHTML = hs.ds.map((h) => {
-    const [mau, chu] = moTaTt(h);
-    const dangMo = hs.dangDangNhap === h.id;
-    return `<div class="hs ${h.id === hs.dangDung ? "chon" : ""}">
-      <span class="cham ${mau}"></span>
-      <div class="ten"><div data-chon="${h.id}" title="Dùng hồ sơ này"><b>${esc(h.ten)}</b><span>${esc(chu)}</span></div>${veHm(h)}</div>
-      ${h.ngoai ? `<span class="nho" style="pointer-events:none">Quản lý Chrome</span>` : `<button class="nho" data-mo="${h.id}" ${hs.dangDangNhap ? "disabled" : ""} title="Mở Chrome của hồ sơ này để cài / bật VPN">${dangMo ? "Đang mở…" : "Mở Chrome"}</button>
-      ${dangMo ? "" : `<button class="nho" data-dn="${h.id}" ${hs.dangDangNhap ? "disabled" : ""}>${h.tt?.dang_nhap ? "Đăng nhập lại" : "Đăng nhập"}</button>`}`}
-      ${!h.ngoai && hs.ds.filter((x) => !x.ngoai).length > 1 ? `<button class="xoa" data-xoa="${h.id}" title="Xoá hồ sơ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg></button>` : ""}
-    </div>`;
-  }).join("");
+  const cur = hs.ds.find((h) => h.id === hs.dangDung), hm = cur?.hanMuc, nut = $("#hmNut");
+  nut.hidden = !cur;
+  nut.disabled = dangDocHm;
+  const pt = hm ? Math.max(0, Math.min(100, hm.da_dung)) : 0;
+  nut.className = "hmNut " + (hm ? mucHm(pt) : "");
+  nut.innerHTML = dangDocHm ? "Đang đọc…" : hm ? `<span class="thanh"><i style="width:${pt}%"></i></span><b>${pt}%</b>` : "Chưa đọc token";
+  nut.title = hm ? `Đã dùng ${pt}% token tuần này, hồi ${ngayHoi(hm.hoi_lai)}. Bấm để đọc lại` : "Bấm để đọc lượng token";
 }
-$("#hsNut").onclick = (e) => { e.stopPropagation(); $("#bang").hidden = !$("#bang").hidden; };
-document.addEventListener("click", (e) => { if (!$("#bang").hidden && !e.target.closest("#bang") && !e.target.closest("#hsNut")) $("#bang").hidden = true; });
-$("#dsHs").addEventListener("click", async (e) => {
-  const chon = e.target.closest("[data-chon]"), dn = e.target.closest("[data-dn]"), xoa = e.target.closest("[data-xoa]"), mo = e.target.closest("[data-mo]");
-  const hm = e.target.closest("[data-hm]");
-  if (hm) {
-    e.stopPropagation();
-    dangLamMoi = hm.dataset.hm; veHs();
-    try { hs = await api(`/api/ho-so/${hm.dataset.hm}/han-muc`, {}); } catch (err) { alert(err.message); }
-    dangLamMoi = null; veHs();
-    return;
-  }
-  try {
-    if (chon) await api(`/api/ho-so/${chon.dataset.chon}/chon`, {});
-    if (dn) await api(`/api/ho-so/${dn.dataset.dn}/dang-nhap`, {});
-    if (mo) await api(`/api/ho-so/${mo.dataset.mo}/mo`, {});
-    if (xoa && confirm(`Xoá hồ sơ "${tenHs(xoa.dataset.xoa)}"? Đăng nhập Muse của hồ sơ này sẽ mất.`)) await api(`/api/ho-so/${xoa.dataset.xoa}/xoa`, {});
-  } catch (err) { alert(err.message); }
-});
-$("#dsHs").addEventListener("dblclick", async (e) => {
-  const t = e.target.closest("[data-chon]"); if (!t || hs.ds.find((h) => h.id === t.dataset.chon)?.ngoai) return;
-  const ten = prompt("Tên hồ sơ", tenHs(t.dataset.chon));
-  if (ten && ten.trim()) api(`/api/ho-so/${t.dataset.chon}/doi-ten`, { ten }).catch((err) => alert(err.message));
-});
-$("#formThem").onsubmit = async (e) => {
-  e.preventDefault();
-  try { await api("/api/ho-so", { ten: $("#tenMoi").value }); $("#tenMoi").value = ""; } catch (err) { alert(err.message); }
+$("#hmNut").onclick = async () => {
+  if (dangDocHm) return;
+  dangDocHm = true; veHs();
+  try { hs = await api(`/api/ho-so/${hs.dangDung}/han-muc`, {}); } catch (err) { alert(err.message); }
+  dangDocHm = false; veHs();
 };
 
 // ─── Soạn tin ────────────────────────────────────────────────────────────

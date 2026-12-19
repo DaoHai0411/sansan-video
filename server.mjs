@@ -111,8 +111,9 @@ const TEP_HO_SO = path.join(DATA, "ho-so.json");
 let hoSo;
 try { hoSo = JSON.parse(fs.readFileSync(TEP_HO_SO, "utf8")); } catch { hoSo = null; }
 if (!hoSo?.ds?.length) hoSo = { ds: [{ id: "mac-dinh", ten: "Muse 1" }], dangDung: "mac-dinh" };
-const tatCaHoSo = () => [...hoSo.ds, ...dsAccNgoai()];      // hồ sơ của Muse Chat + acc từ tool Quản lý Chrome
-if (!tatCaHoSo().some((h) => h.id === hoSo.dangDung)) hoSo.dangDung = hoSo.ds[0].id;
+// Acc do tool Quản lý Chrome quản lý. Hồ sơ riêng cũ của Muse Chat chỉ dùng khi tool đó chưa giao acc nào.
+const tatCaHoSo = () => { const ngoai = dsAccNgoai(); return ngoai.length ? ngoai : hoSo.ds; };
+if (!tatCaHoSo().some((h) => h.id === hoSo.dangDung)) hoSo.dangDung = tatCaHoSo()[0].id;
 const luuHoSo = () => fs.writeFileSync(TEP_HO_SO, JSON.stringify(hoSo, null, 1));
 luuHoSo();
 const thuMucHoSo = (id) => (id === "mac-dinh" ? path.join(DATA, "trinh-duyet") : path.join(DATA, "ho-so", id));
@@ -142,7 +143,7 @@ setInterval(() => {                 // tool Quản lý Chrome vừa thêm / bỏ
   const moi = JSON.stringify(dsAccNgoai());
   if (moi === dauNgoai) return;
   dauNgoai = moi;
-  if (!timHoSo(hoSo.dangDung)) { hoSo.dangDung = hoSo.ds[0].id; luuHoSo(); }
+  if (!timHoSo(hoSo.dangDung)) { hoSo.dangDung = tatCaHoSo()[0].id; luuHoSo(); }
   phatHoSo();
 }, 2000).unref();
 
@@ -190,7 +191,7 @@ async function chayHang() {
     m.trangThai = "dang-tao"; m.batDau = Date.now(); capNhat(m);
     const hs = timHoSo(m.hoSo);
     let kq;
-    if (!hs) kq = { status: "fail", error: { detail: "Hồ sơ Muse của tin này đã bị xoá", remediation: "Chọn hồ sơ khác rồi tạo lại" } };
+    if (!hs) kq = { status: "fail", error: { detail: "Acc của tin này không còn trong Muse Chat", remediation: "Bấm Tạo lại" } };
     else {
       const doiSo = ["video", m.prompt, "--khung", m.khung, "--ra", THU_MUC_VIDEO];
       if (m.giay) doiSo.push("--giay", String(m.giay));
@@ -209,7 +210,7 @@ async function chayHang() {
       m.trangThai = "loi";
       m.loi = kq.error || { detail: "Lỗi không rõ" };
       if (kq.exit_code === 3) {
-        m.loi.remediation = `Đăng nhập lại hồ sơ ${timHoSo(m.hoSo)?.ten || ""} ${accTuId(m.hoSo) ? "ở tool Quản lý Chrome" : "ở góc trên"}, hoặc chọn hồ sơ khác, rồi tạo lại`;
+        m.loi.remediation = `Đăng nhập lại ${timHoSo(m.hoSo)?.ten || "acc"} ở tool Quản lý Chrome, hoặc chọn acc khác ở đó, rồi tạo lại`;
       }
     }
     m.xongLuc = gioVN();
