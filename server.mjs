@@ -90,10 +90,12 @@ Không dùng markdown, không giải thích, không ghi tỉ lệ khung hay th�
 function vietPrompt(noiDung, soAnh) {
   return hoiClaude(LOI_DAN_CLAUDE, `Số ảnh đính kèm: ${soAnh}\nMô tả của người dùng:\n${noiDung}`);
 }
-function hoiClaude(loiDan, noiDung) {
+// anh: đường dẫn ảnh cho Claude xem; chỉ mở công cụ đọc tệp, không cho lệnh nào khác.
+function hoiClaude(loiDan, noiDung, anh = []) {
   return new Promise((ok, loi) => {
     if (!fs.existsSync(CLAUDE)) return loi(new Error("Không thấy Claude CLI trên máy"));
-    const p = spawn(CLAUDE, ["-p", "--output-format", "text", "--model", process.env.MUSE_CLAUDE_MODEL || "sonnet"],
+    const p = spawn(CLAUDE, ["-p", "--output-format", "text", "--model", process.env.MUSE_CLAUDE_MODEL || "sonnet",
+      ...(anh.length ? ["--tools", "Read", "--allowedTools", "Read", "--add-dir", path.dirname(anh[0])] : [])],
       { cwd: os.tmpdir(), windowsHide: true });
     let ra = "", e = "";
     p.stdout.on("data", (d) => { ra += d; });
@@ -106,7 +108,7 @@ function hoiClaude(loiDan, noiDung) {
       if (ma === 0 && t) ok(t);
       else loi(new Error((e || ra || `Claude CLI thoát mã ${ma}`).trim().slice(0, 300)));
     });
-    p.stdin.end(`${loiDan}\n\n${noiDung}`);
+    p.stdin.end(`${loiDan}\n\n${noiDung}${anh.length ? `\n\nDùng công cụ Read xem các ảnh sau trước khi viết:\n${anh.join("\n")}` : ""}`);
   });
 }
 

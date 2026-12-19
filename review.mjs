@@ -7,9 +7,18 @@ import { spawn } from "node:child_process";
 
 // Anh Hải chọn 19/12/2026: người mẫu tự nói trong clip Muse (khớp miệng, mượt), không lồng giọng máy. Tả giọng y hệt ở cả 3 cảnh cho giống nhau.
 const GIONG = {
-  nu: "nữ khoảng 23 tuổi, người Sài Gòn (giọng miền Nam Việt Nam), giọng trong, ấm và tươi, cao độ vừa, tốc độ nói vừa phải",
-  nam: "nam khoảng 26 tuổi, người Sài Gòn (giọng miền Nam Việt Nam), giọng ấm, gần gũi, cao độ vừa, tốc độ nói vừa phải",
+  nu: "nữ khoảng 23 tuổi, giọng trong, ấm và tươi, cao độ vừa, tốc độ nói vừa phải",
+  nam: "nam khoảng 26 tuổi, giọng ấm, gần gũi, cao độ vừa, tốc độ nói vừa phải",
 };
+const MIEN = {
+  bac: { giong: "người Hà Nội, nói chuẩn giọng miền Bắc Việt Nam", duoi: "nhé",
+    viet: "Viết như người Hà Nội nói: dùng nhé, này, đấy, lắm luôn, các bạn, vào, xem… vừa phải; không dùng nha, nè, á, dữ lắm, coi, vô." },
+  trung: { giong: "người Huế, nói giọng miền Trung Việt Nam nhẹ nhàng, rõ chữ, dễ nghe", duoi: "nghe",
+    viet: "Viết như người miền Trung nói mà cả nước vẫn hiểu: dùng nghe, nì, hỉ, ni, mấy bạn… vừa phải, mỗi câu tối đa một từ; không dùng nhé, nè, dữ lắm." },
+  nam: { giong: "người Sài Gòn, nói giọng miền Nam Việt Nam", duoi: "nha",
+    viet: "Viết như người Sài Gòn nói: dùng nha, nè, á, dữ lắm, mấy bạn, coi, vô, liền, thôi… vừa phải, mỗi câu tối đa một hai từ; không dùng nhé, ạ, vậy đấy." },
+};
+const taGiong = (r) => { const [a, ...b] = (GIONG[r.giong] || GIONG.nu).split(", "); return [a, (MIEN[r.mien] || MIEN.nam).giong, ...b].join(", "); };
 const CHU_TOI_DA = 36;            // clip 10 giây: đo 19/12 nói 31 chữ hết 9,1 giây
 const KICH_THUOC = { "9:16": [720, 1280], "16:9": [1280, 720] };
 const CHUYEN = 0.4;               // giây mờ chuyển giữa hai clip
@@ -22,21 +31,23 @@ export function nhomCanh(loi) {
 }
 const soChu = (x) => x.split(/\s+/).filter(Boolean).length;
 
-const LOI_DAN = `Bạn viết kịch bản video review sản phẩm bán hàng dài 30 giây, giọng nữ miền Nam nói chuyện tự nhiên, thân thiện kiểu TikTok/Reels.
-Viết như người Sài Gòn nói: dùng nha, nè, á, dữ lắm, mấy bạn, coi, vô, liền, thôi… vừa phải, mỗi câu tối đa một hai từ; không dùng nhé, ạ, vậy đấy, cực kỳ.
-Số và phần trăm viết bằng chữ để đọc đúng (278.000đ → hai trăm bảy mươi tám ngàn; 52% → năm mươi hai phần trăm).
+const loiDan = (r) => `Bạn viết kịch bản video review sản phẩm bán hàng dài 30 giây, người mẫu ${r.giong === "nam" ? "nam" : "nữ"} nói chuyện tự nhiên, thân thiện kiểu TikTok/Reels.
+Xem ảnh sản phẩm để biết đó là món gì, nhãn ghi gì, rồi tự chọn 3 HƯỚNG kịch bản khác hẳn nhau, hợp nhất với sản phẩm (ví dụ: chạm đúng nỗi lo, tình huống đời thường, hỏi đáp nhanh, mẹo hay, khui hàng xem cận, so thói quen cũ và mới, hài nhẹ…). Ba câu mở đầu phải khác kiểu nhau.
+${(MIEN[r.mien] || MIEN.nam).viet}
+Số viết bằng chữ để đọc đúng.
 Trả về DUY NHẤT một JSON, không markdown, dạng:
-{"loi": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"], "canh": ["cảnh 1", "cảnh 2", "cảnh 3"]}
-"loi" là 5 câu đọc nối tiếp, tổng 75–90 chữ:
-1. Câu dẫn chạm đúng vấn đề của người xem, kết bằng "khoan lướt vội nha" hoặc tương tự (dưới 12 chữ).
+{"kichBan": [{"ten": "tên hướng, 2–4 chữ", "loi": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"], "canh": ["cảnh 1", "cảnh 2", "cảnh 3"]}, …đủ 3 hướng]}
+"loi" là 5 câu nói nối tiếp:
+1. Câu mở đầu giữ chân người xem theo đúng hướng đó (dưới 12 chữ).
 2. Giới thiệu sản phẩm là gì.
-3. Công dụng nổi bật, dựa ĐÚNG thông tin người bán đưa, không bịa công dụng, không hứa chữa bệnh.
-4. Giá và mức giảm (nếu có).
-5. Kêu gọi bấm giỏ hàng coi giá.
+3. Điểm nổi bật: CHỈ dựa vào tên, nhãn và hình dáng thấy trong ảnh hoặc điều ai cũng biết về loại sản phẩm đó. Thực phẩm bổ sung, mỹ phẩm chỉ nói "hỗ trợ", không hứa chữa bệnh hay kết quả chắc chắn.
+4. Dùng lúc nào, hợp với ai, hoặc vì sao tiện.
+5. Mời bấm giỏ hàng xem thêm.
+KHÔNG nhắc giá, giảm giá, quà tặng, số người mua, chứng nhận; không bịa là người nói đã dùng và có kết quả.
 Câu 1 + câu 2 tối đa 32 chữ; câu 3 tối đa 30 chữ; câu 4 + câu 5 tối đa 32 chữ.
-"canh" là 3 mô tả cảnh tiếng Việt cho AI tạo clip 10 giây (người mẫu trong ảnh + sản phẩm trong ảnh):
-cảnh 1 người mẫu cầm sản phẩm giới thiệu; cảnh 2 cận cảnh sản phẩm trên bàn, có tay cầm lên; cảnh 3 người mẫu cầm sản phẩm mỉm cười khuyên dùng.
-Mỗi cảnh 1–2 câu: bối cảnh hợp sản phẩm, hành động, ánh sáng, chuyển động máy quay. Không nhắc chữ trên màn hình.`;
+"canh" là 3 mô tả cảnh tiếng Việt cho AI tạo clip 10 giây (người mẫu trong ảnh + sản phẩm trong ảnh), bối cảnh hợp với hướng đó:
+cảnh 1 người mẫu cầm sản phẩm nói chuyện; cảnh 2 cận cảnh sản phẩm, có tay cầm lên; cảnh 3 người mẫu cầm sản phẩm mỉm cười khuyên dùng.
+Mỗi cảnh 1–2 câu: bối cảnh, hành động, ánh sáng, chuyển động máy quay. Cảnh 1 và cảnh 3 cùng một nơi. Không nhắc chữ trên màn hình.`;
 
 function canhMacDinh(ten) {
   return [
@@ -46,15 +57,14 @@ function canhMacDinh(ten) {
   ];
 }
 
-function loiMacDinh({ ten, congDung, gia, giam }) {
-  const cd = congDung.trim().replace(/\s+/g, " ");
+// Claude không viết được thì dùng 3 hướng ghép sẵn này, không nêu công dụng vì không biết chắc.
+function kichBanMacDinh(r) {
+  const d = (MIEN[r.mien] || MIEN.nam).duoi, canh = canhMacDinh(r.ten);
   return [
-    "Khoan lướt vội nha, món này đáng coi lắm nè!",
-    `Nay mình giới thiệu cho mấy bạn ${ten} nè, món này dạo này nhiều người hỏi dữ lắm.`,
-    /[.!?…]$/.test(cd) ? cd : `${cd}.`,
-    gia ? `Giá đang có ${gia} thôi${giam ? `, giảm tới ${giam} lận` : ""}.` : "Giá đang tốt lắm nha.",
-    "Bạn nào đang cần thì bấm vô giỏ hàng coi giá liền nha!",
-  ];
+    ["Giới thiệu nhanh", `Khoan lướt đã, xem món này chút ${d}!`, `Đây là ${r.ten}, mình giới thiệu nhanh cho mọi người.`],
+    ["Hỏi đáp", "Có ai đang tìm món này giống mình không?", `Hôm nay mình cầm trên tay ${r.ten} đây.`],
+    ["Xem cận sản phẩm", "Mình cho mọi người xem tận tay luôn!", `Đây là ${r.ten}, nhìn kỹ từng chi tiết ${d}.`],
+  ].map(([ten, c1, c2]) => ({ ten, loi: [c1, c2, "Mọi người nhìn kỹ bao bì, nhãn ghi rõ ràng, cầm lên gọn tay, để đâu cũng tiện.", `Ai đang cần thì tìm hiểu thêm ${d}.`, `Bấm vào giỏ hàng để xem chi tiết ${d}!`], canh: [...canh] }));
 }
 
 function chay(lenh, doiSo, { hetGioMs = 300_000, cwd, gomLoi = false } = {}) {
@@ -77,7 +87,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
   let ds = [];
   try { ds = JSON.parse(fs.readFileSync(TEP, "utf8")); } catch { ds = []; }
   for (const r of ds) {
-    if (r.trangThai === "viet-loi") { r.loi = loiMacDinh(r); r.canh = canhMacDinh(r.ten); r.trangThai = "cho-duyet"; }
+    if (r.trangThai === "viet-loi") { r.kichBan = kichBanMacDinh(r); r.trangThai = "cho-duyet"; r.canhBao = "Máy chủ tắt khi đang viết, bấm Viết 3 hướng khác"; }
     if (r.trangThai === "dang-chay") {
       r.trangThai = "loi";
       r.loiChu = "Máy chủ tắt khi đang chạy. Clip đang tạo dở có thể đã gửi Muse — bấm Chạy tiếp để làm nốt các bước còn lại.";
@@ -88,16 +98,18 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
   luu();
 
   async function vietLoi(r) {
+    delete r.canhBao;
     try {
-      const tra = await hoiClaude(LOI_DAN, [`Tên sản phẩm: ${r.ten}`, `Công dụng / điểm nổi bật: ${r.congDung}`,
-        `Giá bán: ${r.gia || "(không ghi)"}`, `Mức giảm: ${r.giam || "(không ghi)"}`].join("\n"));
+      const tra = await hoiClaude(loiDan(r), `Tên sản phẩm: ${r.ten}`, r.anhSp.map((a) => path.join(THU_MUC_ANH, a)));
       const j = JSON.parse(tra.slice(tra.indexOf("{"), tra.lastIndexOf("}") + 1));
-      if (!Array.isArray(j.loi) || j.loi.length < 3 || !Array.isArray(j.canh) || j.canh.length !== 3) throw new Error("Claude trả sai khuôn");
-      r.loi = j.loi.map(String); r.canh = j.canh.map(String);
+      const kb = (j.kichBan || []).slice(0, 3).map((k) => ({ ten: String(k.ten || "").trim().slice(0, 40), loi: (k.loi || []).map(String), canh: (k.canh || []).map(String) }));
+      if (kb.length !== 3 || kb.some((k) => !k.ten || k.loi.length < 3 || k.canh.length !== 3)) throw new Error("Claude trả sai khuôn");
+      r.kichBan = kb;
     } catch (e) {
-      r.loi = loiMacDinh(r); r.canh = canhMacDinh(r.ten);
-      r.canhBao = `Claude không viết được (${String(e.message).slice(0, 120)}) — đang dùng lời ghép sẵn, anh sửa lại cho hay rồi bấm Tạo video`;
+      r.kichBan = kichBanMacDinh(r);
+      r.canhBao = /401|authenticate|login/i.test(e.message) ? "Claude trên máy hết phiên đăng nhập nên đang dùng kịch bản ghép sẵn. Đăng nhập lại rồi bấm Viết 3 hướng khác" : `Claude không viết được (${String(e.message).slice(0, 120)}) — đang dùng kịch bản ghép sẵn`;
     }
+    delete r.chon; delete r.loi; delete r.canh;
     r.trangThai = "cho-duyet"; bao(r);
   }
 
@@ -117,7 +129,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         i === 1 ? "Video có tiếng: giọng người mẫu nói bằng tiếng Việt phía sau hình (không thấy người nói)."
           : "Video có tiếng: người mẫu nhìn thẳng ống kính và TỰ NÓI thành tiếng bằng tiếng Việt, miệng cử động khớp từng chữ.",
         `Nói đúng nguyên văn, không thêm bớt, không lặp:\n"${noi[i]}"`,
-        `Giọng: ${GIONG[r.giong] || GIONG.nu}. Nói chuyện tự nhiên như đang quay TikTok tâm sự với bạn bè, có ngắt nghỉ và nhấn nhá, không đọc như phát thanh viên. Nói liền mạch, xong lời trước khi hết clip. Hết câu cuối thì ${i === 1 ? "im lặng" : "ngậm miệng mỉm cười, im lặng"} tới hết clip, tuyệt đối không nói thêm chữ nào ngoài lời trên.`,
+        `Giọng: ${taGiong(r)}. Nói chuyện tự nhiên như đang quay TikTok tâm sự với bạn bè, có ngắt nghỉ và nhấn nhá, không đọc như phát thanh viên. Nói liền mạch, xong lời trước khi hết clip. Hết câu cuối thì ${i === 1 ? "im lặng" : "ngậm miệng mỉm cười, im lặng"} tới hết clip, tuyệt đối không nói thêm chữ nào ngoài lời trên.`,
         "Âm thanh chỉ có giọng nói này và tiếng phòng rất nhẹ, không nhạc nền, không có giọng người khác. Nhãn sản phẩm luôn rõ nét, không xoay nhanh. Không có chữ, phụ đề hay logo chèn lên hình.",
       ].filter(Boolean).join("\n");
       // Gửi mọi cảnh còn thiếu cùng lúc. Chỉ gọi lại khi Muse báo hết lượt giữa chừng (cảnh đó chưa tạo gì) để sang acc khác.
@@ -129,7 +141,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO], {
           choDong: (c) => phu(c && "cho-dong"),
           doiAcc: (_, ten) => { r.accDang = ten; delete r.canhUrl; for (const i of con) r.canhTt[i] = "cho"; phu(); },
-          tienDo: ({ so, buoc, tep, url }) => { r.canhTt[so - 1] = buoc; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
+          tienDo: ({ so, buoc, tep, url }) => { r.canhTt[so - 1] = buoc; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
           lamLai: async (k, goi) => {                 // Muse từ chối thẳng vì khu vực (chưa tạo gì) → đổi IP VPN, thử lại 1 lần
             if (k.status === "ok" || k.error?.type !== "khu-vuc" || k.canh?.some((c) => c.error?.type !== "khu-vuc")) return k;
             for (const i of con) r.canhTt[i] = "cho";
@@ -199,15 +211,14 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
 
     if (req.method === "POST" && p === "/api/review") {
       const b = await docBody(req, 60 * 1024 * 1024);
-      const ten = String(b.ten || "").trim().slice(0, 120), congDung = String(b.congDung || "").trim().slice(0, 1500);
+      const ten = String(b.ten || "").trim().slice(0, 120);
       if (!ten) { guiJson(res, 400, { loi: "Thiếu tên sản phẩm" }); return true; }
-      if (!congDung) { guiJson(res, 400, { loi: "Thiếu công dụng / điểm nổi bật" }); return true; }
       if (!b.anhNguoi) { guiJson(res, 400, { loi: "Thiếu ảnh người mẫu" }); return true; }
       if (!Array.isArray(b.anhSp) || !b.anhSp.length) { guiJson(res, 400, { loi: "Thiếu ảnh sản phẩm" }); return true; }
       const [anhNguoi] = luuAnh([b.anhNguoi]);
       const anhSp = luuAnh(b.anhSp.slice(0, 3));
-      const r = { id: maMoi(), luc: gioVN(), ten, congDung, gia: String(b.gia || "").trim().slice(0, 40), giam: String(b.giam || "").trim().slice(0, 40),
-        giong: b.giong === "nam" ? "nam" : "nu", khung: b.khung === "16:9" ? "16:9" : "9:16", anhNguoi, anhSp, trangThai: "viet-loi" };
+      const r = { id: maMoi(), luc: gioVN(), ten,
+        giong: b.giong === "nam" ? "nam" : "nu", mien: MIEN[b.mien] ? b.mien : "nam", khung: b.khung === "16:9" ? "16:9" : "9:16", anhNguoi, anhSp, trangThai: "viet-loi" };
       if (b.nhac?.dataUrl) {
         const m = /^data:audio\/(mpeg|mp3|wav|x-wav|mp4|x-m4a|aac);base64,(.+)$/.exec(b.nhac.dataUrl);
         if (!m) { guiJson(res, 400, { loi: "Nhạc nền phải là MP3/WAV/M4A" }); return true; }
@@ -221,7 +232,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
       return true;
     }
 
-    const m = /^\/api\/review\/([a-f0-9]+)\/(chay|xoa|lam-lai|sua-loi)$/.exec(p);
+    const m = /^\/api\/review\/([a-f0-9]+)\/(chay|xoa|lam-lai|sua-loi|chon|viet-lai)$/.exec(p);
     if (req.method === "POST" && m) {
       const r = ds.find((x) => x.id === m[1]);
       if (!r) { guiJson(res, 404, { loi: "Không thấy video review này" }); return true; }
@@ -237,15 +248,29 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
       }
       if (m[2] === "lam-lai") {                  // bản mới cùng ảnh, lời và cảnh; bản cũ giữ nguyên
         if (!r.loi?.length || r.trangThai === "dang-chay") { guiJson(res, 409, { loi: "Video này đang chạy, chờ xong rồi làm lại" }); return true; }
-        const { ten, congDung, gia, giam, giong, khung, anhNguoi, anhSp, nhac, loi, canh } = r;
-        const moi = { id: maMoi(), luc: gioVN(), ten, congDung, gia, giam, giong, khung, anhNguoi, anhSp, loi: [...loi], canh: [...canh], trangThai: "cho-duyet" };
+        const { ten, giong, mien, khung, anhNguoi, anhSp, nhac, loi, canh, kichBan, chon } = r;
+        const moi = { id: maMoi(), luc: gioVN(), ten, giong, mien, khung, anhNguoi, anhSp, loi: [...loi], canh: [...canh], kichBan: structuredClone(kichBan), chon, trangThai: "cho-duyet" };
         if (nhac) { fs.mkdirSync(path.join(THU_MUC, moi.id), { recursive: true }); fs.copyFileSync(path.join(THU_MUC, r.id, nhac), path.join(THU_MUC, moi.id, nhac)); moi.nhac = nhac; }
         ds.unshift(moi); bao(moi);
         guiJson(res, 200, moi); return true;
       }
       if (!["cho-duyet", "loi"].includes(r.trangThai)) { guiJson(res, 409, { loi: "Video này đang chạy hoặc đã xong" }); return true; }
+      if (m[2] === "viet-lai") {                 // xin 3 hướng khác; chưa tạo cảnh nào nên không tốn lượt Muse
+        r.trangThai = "viet-loi"; delete r.loiChu; bao(r);
+        guiJson(res, 200, r);
+        vietLoi(r); return true;
+      }
+      if (m[2] === "chon") {                     // chọn 1 trong 3 kịch bản; chữ đang sửa dở ở kịch bản cũ được giữ lại
+        const b = await docBody(req), k = r.kichBan?.[b.i];
+        if (!k) { guiJson(res, 400, { loi: "Không có kịch bản này" }); return true; }
+        const cu = r.kichBan[r.chon];
+        if (cu && Array.isArray(b.loi) && b.loi.length) { cu.loi = b.loi.map((c) => String(c).slice(0, 400)); if (b.canh?.length === 3) cu.canh = b.canh.map((c) => String(c).slice(0, 800)); }
+        r.chon = Number(b.i); r.loi = [...k.loi]; r.canh = [...k.canh]; bao(r);
+        guiJson(res, 200, r); return true;
+      }
       if (ds.some((x) => x.trangThai === "dang-chay")) { guiJson(res, 409, { loi: "Đang làm một video review khác, chờ xong rồi bấm" }); return true; }
       const b = await docBody(req);
+      if (!r.loi?.length) { guiJson(res, 400, { loi: "Chọn 1 trong 3 kịch bản trước" }); return true; }
       if (Array.isArray(b.loi) && b.loi.some((c) => String(c).trim())) {
         const moi = b.loi.map((c) => String(c).trim().slice(0, 400));
         const dai = nhomCanh(moi).findIndex((x) => soChu(x) > CHU_TOI_DA || !x);
@@ -258,7 +283,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, phat,
         r.canh = moi;
       }
       // Clip đang có nói lời khác (hoặc clip kiểu cũ không có tiếng nói) ⇒ tạo lại cảnh đó
-      nhomCanh(r.loi).forEach((x, i) => { if (r.loiGui?.[i] === x) return; if (r.clip?.[i]) r.clip[i] = null; if (r.canhUrl?.[i]) r.canhUrl[i] = null; });
+      nhomCanh(r.loi).forEach((x, i) => { if (r.loiGui?.[i] === x && (!r.canhGui?.[i] || r.canhGui[i] === r.canh[i])) return; if (r.clip?.[i]) r.clip[i] = null; if (r.canhUrl?.[i]) r.canhUrl[i] = null; });
       delete r.canhBao;
       guiJson(res, 200, { ok: true });
       chayViec(r);

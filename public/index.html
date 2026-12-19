@@ -307,6 +307,14 @@
   .nhanTT { margin-left: auto; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--mat2); color: var(--mo); white-space: nowrap; }
   .nhanTT.xong { background: rgba(62,207,142,.15); color: var(--xanh); } .nhanTT.loi { background: rgba(255,107,107,.15); color: var(--do); }
   .nhanTT.chay { background: rgba(8,102,255,.18); color: #7fb2ff; }
+  .kbDs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 12px; }
+  .kb { text-align: left; padding: 14px; border-radius: 16px; background: var(--mat2); border: 1px solid transparent; color: var(--chu); font: inherit; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; justify-content: flex-start; }
+  .kb:hover { border-color: rgba(10,132,255,.5); }
+  .kb.bat { border-color: var(--nhan); background: rgba(10,132,255,.18); }
+  .kb b { font-size: 14px; }
+  .kb span { font-size: 13px; line-height: 1.5; color: var(--mo); }
+  .kbDs.gon .kb { padding: 10px 14px; }
+  @media not (min-width: 1100px) { .kbDs:not(.gon) { grid-template-columns: 1fr; } }
   .thRv .muc2 { font-size: 12px; color: var(--mo); margin: 10px 0 6px; text-transform: uppercase; letter-spacing: .4px; }
   .thRv .cau { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
   .thRv .cau i { font-style: normal; color: var(--mo); font-size: 12px; width: 16px; padding-top: 9px; flex: none; }
@@ -604,8 +612,8 @@
   <div id="appReview" hidden>
     <div class="rvHero">
       <span class="rvLogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></span>
-      <div class="rvHeroChu"><h2>Review sản phẩm</h2><p>Ảnh người mẫu + ảnh sản phẩm → video review 30 giây có giọng đọc</p></div>
-      <div class="rvBuoc"><span><b>1</b>Nhập</span><i></i><span><b>2</b>Duyệt lời</span><i></i><span><b>3</b>Nhận video</span></div>
+      <div class="rvHeroChu"><h2>Review sản phẩm</h2><p>Ảnh người mẫu + ảnh sản phẩm → video review 30 giây, người mẫu tự nói</p></div>
+      <div class="rvBuoc"><span><b>1</b>Nhập</span><i></i><span><b>2</b>Chọn kịch bản</span><i></i><span><b>3</b>Nhận video</span></div>
     </div>
     <a class="quayLai" href="#mini-app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>App</a>
     <div class="rv">
@@ -615,22 +623,18 @@
           <div class="truong"><label>Người mẫu</label><div class="oAnh" id="rvNguoi" data-tha="nguoi"></div></div>
           <div class="truong"><label>Sản phẩm <small>tối đa 3</small></label><div class="oAnh" id="rvSp" data-tha="sp"></div></div>
         </div>
-        <div class="nhom"><span class="soNhom">2</span>Thông tin sản phẩm</div>
+        <div class="nhom"><span class="soNhom">2</span>Sản phẩm</div>
         <div class="truong"><label for="rvTen">Tên sản phẩm</label><input id="rvTen" maxlength="120" placeholder="VD: Combo Glutathione + Vitamin C kẽm"></div>
-        <div class="truong"><label for="rvCong">Công dụng / điểm nổi bật</label><textarea id="rvCong" maxlength="1500" placeholder="VD: chống oxy hoá, hỗ trợ đề kháng, giúp da đều màu, căng mịn khi dùng đều đặn"></textarea></div>
-        <div class="doi">
-          <div class="truong"><label for="rvGia">Giá bán</label><input id="rvGia" maxlength="40" placeholder="278.000đ"></div>
-          <div class="truong"><label for="rvGiam">Giảm</label><input id="rvGiam" maxlength="40" placeholder="52%"></div>
-        </div>
         <div class="nhom"><span class="soNhom">3</span>Giọng &amp; khung hình</div>
         <div class="doi">
           <div class="truong"><label>Giọng nói</label><div class="chon" style="justify-content:flex-start;margin:0"><button type="button" class="chip bat" data-giong="nu">👩 Nữ</button><button type="button" class="chip" data-giong="nam">👨 Nam</button></div></div>
+          <div class="truong"><label>Miền</label><div class="chon" style="justify-content:flex-start;margin:0;flex-wrap:nowrap;gap:5px"><button type="button" class="chip" data-mien="bac">Bắc</button><button type="button" class="chip" data-mien="trung">Trung</button><button type="button" class="chip bat" data-mien="nam">Nam</button></div></div>
           <div class="truong"><label>Khung</label><div class="chon" style="justify-content:flex-start;margin:0"><button type="button" class="chip bat" data-rvkhung="9:16">9:16</button><button type="button" class="chip" data-rvkhung="16:9">16:9</button></div></div>
         </div>
         <div class="truong"><label>Nhạc nền (tuỳ chọn)</label><div><button type="button" class="chip" id="rvNhacNut">🎵 Chọn file nhạc</button><span class="nhacTen" id="rvNhacTen"></span></div></div>
         <input type="file" id="rvTep" accept="image/png,image/jpeg,image/webp" hidden>
         <input type="file" id="rvTepNhac" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" hidden>
-        <button class="nutLon" type="submit" id="rvGui"><span>✨ Viết lời nói</span></button>
+        <button class="nutLon" type="submit" id="rvGui"><span>✨ Viết 3 kịch bản</span></button>
       </form>
       <div class="rvDs"><div class="nhom" style="margin:4px 0 0"><span class="soNhom">▶</span>Video review của anh</div><div id="rvDs" class="rvDs"></div></div>
     </div>
@@ -968,7 +972,7 @@ cot.addEventListener("click", async (e) => {
 
 
 // ─── App: Review sản phẩm ────────────────────────────────────────────────────
-let rvDs = [], rvNguoi = null, rvSp = [], rvNhac = null, rvGiong = "nu", rvKhung = "9:16", rvChon = "nguoi";
+let rvDs = [], rvNguoi = null, rvSp = [], rvNhac = null, rvGiong = "nu", rvMien = "nam", rvKhung = "9:16", rvChon = "nguoi";
 const docTep = (f) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
 function veORv() {
   const oThem = (loai, chu, icon) => `<button type="button" class="them1" data-them="${loai}">${icon}<span>${chu}</span></button>`;
@@ -979,7 +983,8 @@ function veORv() {
     + (rvSp.length < 3 ? oThem("sp", rvSp.length ? "Thêm" : "Thêm ảnh", IC_SP) : "");
 }
 $("#rvForm").addEventListener("click", (e) => {
-  const t = e.target.closest("[data-them]"), b = e.target.closest("[data-bong]"), g = e.target.closest("[data-giong]"), k = e.target.closest("[data-rvkhung]");
+  const t = e.target.closest("[data-them]"), b = e.target.closest("[data-bong]"), g = e.target.closest("[data-giong]"), k = e.target.closest("[data-rvkhung]"), mi = e.target.closest("[data-mien]");
+  if (mi) { rvMien = mi.dataset.mien; document.querySelectorAll("[data-mien]").forEach((x) => x.classList.toggle("bat", x === mi)); }
   if (t) { rvChon = t.dataset.them; $("#rvTep").multiple = rvChon === "sp"; $("#rvTep").click(); }
   if (b) { if (b.dataset.bong === "nguoi") rvNguoi = null; else rvSp.splice(Number(b.dataset.bong), 1); veORv(); }
   if (g) { rvGiong = g.dataset.giong; document.querySelectorAll("[data-giong]").forEach((x) => x.classList.toggle("bat", x === g)); }
@@ -1024,14 +1029,12 @@ $("#rvForm").onsubmit = async (e) => {
   if (!rvNguoi) return alert("Thêm ảnh người mẫu");
   if (!rvSp.length) return alert("Thêm ít nhất 1 ảnh sản phẩm");
   if (!$("#rvTen").value.trim()) return $("#rvTen").focus();
-  if (!$("#rvCong").value.trim()) return $("#rvCong").focus();
   const nut = $("#rvGui"); nut.disabled = true; nut.firstElementChild.textContent = "Đang gửi…";
   try {
-    const r = await api("/api/review", { ten: $("#rvTen").value, congDung: $("#rvCong").value, gia: $("#rvGia").value, giam: $("#rvGiam").value,
-      giong: rvGiong, khung: rvKhung, anhNguoi: { dataUrl: rvNguoi }, anhSp: rvSp.map((d) => ({ dataUrl: d })), nhac: rvNhac });
+    const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: { dataUrl: rvNguoi }, anhSp: rvSp.map((d) => ({ dataUrl: d })), nhac: rvNhac });
     capNhatRv(r);
   } catch (err) { alert(err.message); }
-  nut.disabled = false; nut.firstElementChild.textContent = "✨ Viết lời nói";
+  nut.disabled = false; nut.firstElementChild.textContent = "✨ Viết 3 kịch bản";
 };
 const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["ghep", "Ghép video"]];
 const TEN_CANH = ["Người mẫu giới thiệu", "Cận cảnh sản phẩm", "Người mẫu khuyên dùng"];
@@ -1041,7 +1044,8 @@ const nhomCanh = (loi) => {           // giống nhomCanh trong review.mjs
   return [c.slice(0, a), c.slice(a, b), c.slice(b)].map((x) => x.join(" "));
 };
 const demChuRv = (loi) => nhomCanh(loi).map((x, i) => { const n = x.split(/\s+/).filter(Boolean).length; return `<span${n > 36 ? ` style="color:#ff6961"` : ""}>cảnh ${i + 1}: ${n}/36 chữ</span>`; }).join(" · ");
-const tonRv = (r, loi) => { const n = nhomCanh(loi).filter((x, i) => !r.clip?.[i] || r.loiGui?.[i] !== x).length; return n ? `Tạo ${n} cảnh · khoảng ${n * 5}% token tuần` : "Không tốn token"; };
+const tonRv = (r, loi, canh) => { const n = nhomCanh(loi).filter((x, i) => !r.clip?.[i] || r.loiGui?.[i] !== x || (r.canhGui?.[i] && r.canhGui[i] !== canh[i].trim())).length; return n ? `Tạo ${n} cảnh · khoảng ${n * 5}% token tuần` : "Không tốn token"; };
+const veKichBan = (r) => !r.kichBan ? "" : `<div class="kbDs ${r.loi?.length ? "gon" : ""}">${r.kichBan.map((k, i) => `<button type="button" class="kb ${r.chon === i ? "bat" : ""}" data-kb="${i}" data-kb-id="${r.id}"><b>${i + 1}. ${esc(k.ten)}</b>${r.loi?.length ? "" : `<span>${k.loi.map(esc).join(" ")}</span>`}</button>`).join("")}</div>`;
 function veCanhRv(r) {
   if (r.trangThai !== "dang-chay" && !r.clip?.some(Boolean)) return "";
   return `<div class="oCanh ${r.khung === "16:9" ? "ngang" : ""}">${TEN_CANH.map((ten, i) => {
@@ -1052,18 +1056,18 @@ function veCanhRv(r) {
   }).join("")}</div>`;
 }
 function veRv(r) {
-  const tt = { "viet-loi": ["chay", "Đang viết lời"], "cho-duyet": ["", "Chờ duyệt lời"], "dang-chay": ["chay", "Đang làm video"], xong: ["xong", "Xong"], loi: ["loi", "Lỗi"] }[r.trangThai] || ["", r.trangThai];
+  const tt = { "viet-loi": ["chay", "Đang viết lời"], "cho-duyet": ["", r.loi?.length ? "Chờ duyệt" : "Chọn kịch bản"], "dang-chay": ["chay", "Đang làm video"], xong: ["xong", "Xong"], loi: ["loi", "Lỗi"] }[r.trangThai] || ["", r.trangThai];
   const anh = [r.anhNguoi, ...(r.anhSp || [])].map((a) => `<img src="/anh/${esc(a)}" alt="">`).join("");
   let than = "";
-  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>Claude đang viết lời nói và 3 cảnh…</div>`;
+  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>Claude đang viết 3 kịch bản…</div>`;
   if (r.trangThai === "cho-duyet" || r.trangThai === "loi") {
-    than = `${r.loiChu ? `<div class="loi" title="Bấm để xem đủ" onclick="this.classList.toggle('mo')">${esc(r.loiChu)}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}
-      <div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r.loi)}</span></div>
+    than = `${r.loiChu ? `<div class="loi" title="Bấm để xem đủ" onclick="this.classList.toggle('mo')">${esc(r.loiChu)}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}${veKichBan(r)}
+      ${!r.loi?.length ? "" : `<div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r.loi)}</span></div>
       ${(r.loi || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-loi="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
       <div class="muc2">3 cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
-      ${(r.canh || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-canh="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
-      <div class="hang"><button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-xoa="${r.id}">Xoá</button>
-      <span class="demChu" data-ton="${r.id}">${tonRv(r, r.loi)}</span></div>`;
+      ${(r.canh || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-canh="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}`}
+      <div class="hang">${r.loi?.length ? `<button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>` : ""}${r.trangThai === "cho-duyet" && !r.clip?.some(Boolean) ? `<button class="nut" data-rv-viet="${r.id}">Viết 3 hướng khác</button>` : ""}${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-xoa="${r.id}">Xoá</button>
+      ${r.loi?.length ? `<span class="demChu" data-ton="${r.id}">${tonRv(r, r.loi, r.canh)}</span>` : ""}</div>`;
   }
   if (r.trangThai === "dang-chay") {
     const viTri = TEN_BUOC.findIndex((x) => x[0] === r.buoc), xong = (b) => TEN_BUOC.findIndex((x) => x[0] === b) < viTri;
@@ -1079,11 +1083,11 @@ function veRv(r) {
       <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="review-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
       <button class="nut" data-rv-sua="${r.id}">Sửa lời nói</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
   }
-  return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
+  return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"} miền ${{ bac: "Bắc", trung: "Trung" }[r.mien] || "Nam"}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
 }
 function veDsRv() {
   $("#rvDs").innerHTML = rvDs.length ? rvDs.map(veRv).join("") : `<div class="rvTrong"><div class="rvTrongIc">🎬</div><b>Chưa có video review nào</b>
-    <span>Thêm ảnh người mẫu, ảnh sản phẩm, điền thông tin rồi bấm Viết lời nói</span></div>`;
+    <span>Thêm ảnh người mẫu, ảnh sản phẩm, tên sản phẩm rồi bấm Viết 3 kịch bản</span></div>`;
 }
 function capNhatRv(r) {
   const i = rvDs.findIndex((x) => x.id === r.id);
@@ -1094,10 +1098,10 @@ function capNhatRv(r) {
   if (cu) { cu.outerHTML = veRv(r); document.getElementById(`rv-${r.id}`).style.animation = "none"; } else veDsRv();
 }
 $("#rvDs").addEventListener("input", (e) => {
-  const id = e.target.dataset.loi; if (!id) return;
+  const id = e.target.dataset.loi || e.target.dataset.canh; if (!id) return;
   const loi = [...document.querySelectorAll(`[data-loi="${id}"]`)].map((t) => t.value), r = rvDs.find((x) => x.id === id);
   const d = document.querySelector(`[data-dem-chu="${id}"]`); if (d) d.innerHTML = demChuRv(loi);
-  const t = document.querySelector(`[data-ton="${id}"]`); if (t && r) t.textContent = tonRv(r, loi);
+  const t = document.querySelector(`[data-ton="${id}"]`); if (t && r) t.textContent = tonRv(r, loi, [...document.querySelectorAll(`[data-canh="${id}"]`)].map((x) => x.value));
 });
 $("#rvDs").addEventListener("click", async (e) => {
   const c = e.target.closest("[data-rv-chay]"), x = e.target.closest("[data-rv-xoa]"), l = e.target.closest("[data-rv-lai]");
@@ -1107,6 +1111,12 @@ $("#rvDs").addEventListener("click", async (e) => {
       await api(`/api/review/${id}/chay`, { loi: [...document.querySelectorAll(`[data-loi="${id}"]`)].map((t) => t.value),
         canh: [...document.querySelectorAll(`[data-canh="${id}"]`)].map((t) => t.value) });
     }
+    const kb = e.target.closest("[data-kb]"), v = e.target.closest("[data-rv-viet]");
+    if (kb) {
+      const id = kb.dataset.kbId, lay = (t) => [...document.querySelectorAll(`[data-${t}="${id}"]`)].map((x) => x.value);
+      capNhatRv(await api(`/api/review/${id}/chon`, { i: Number(kb.dataset.kb), loi: lay("loi"), canh: lay("canh") }));
+    }
+    if (v) { v.disabled = true; capNhatRv(await api(`/api/review/${v.dataset.rvViet}/viet-lai`, {})); }
     const s = e.target.closest("[data-rv-sua]");
     if (s) { s.disabled = true; capNhatRv(await api(`/api/review/${s.dataset.rvSua}/sua-loi`, {})); }
     if (l) { l.disabled = true; const r = await api(`/api/review/${l.dataset.rvLai}/lam-lai`, {}); capNhatRv(r); document.getElementById(`rv-${r.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); l.disabled = false; }
