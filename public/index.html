@@ -790,7 +790,7 @@
         <input type="file" id="rvTepNhac" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" hidden>
         <button class="nutLon" type="submit" id="rvGui"><span>Viết 3 kịch bản</span></button>
       </form>
-      <div class="rvDs"><div class="nhom" style="margin:4px 0 0">Video review</div><div id="rvDs" class="rvDs"></div></div>
+      <div class="rvDs"><div id="rvDs" class="rvDs"></div></div>
     </div>
   </div>
 </div></section>
@@ -1399,7 +1399,7 @@ const BUOC_REVIEW = [
   { hash: "#mini-app/review", o: [cha("#rvTen", ".truong")], ten: "Gõ tên sản phẩm", chu: "Gõ đúng tên muốn người mẫu đọc trong video." },
   { hash: "#mini-app/review", o: [cha("[data-giong]", ".doi")], ten: "Chọn giọng và khung hình", chu: "Chọn giọng Nữ hay Nam, miền Bắc, Trung hay Nam. Khung 9:16 là video dọc, 16:9 là video ngang." },
   { hash: "#mini-app/review", o: [cha("#rvNhacNut", ".truong")], ten: "Thêm nhạc nền nếu thích", chu: "Không cần nhạc thì bỏ qua bước này." },
-  { hash: "#mini-app/review", o: ["#rvGui"], ten: "Bấm Viết 3 kịch bản", chu: "Chờ khoảng nửa phút, 3 kịch bản sẽ hiện ra ở phần Video review." },
+  { hash: "#mini-app/review", o: ["#rvGui"], ten: "Bấm Viết 3 kịch bản", chu: "Chờ khoảng nửa phút, 3 kịch bản sẽ hiện ra ngay trên trang này." },
   { hash: "#mini-app/review", o: [".kbDs", "#rvDs .thRv", "#rvDs"], ten: "Chọn 1 kịch bản", chu: "Bấm vào kịch bản ưng nhất, rồi sửa lại lời nếu muốn. Chưa ưng thì bấm Viết 3 hướng khác." },
   { hash: "#mini-app/review", o: ["[data-rv-chay]", "#rvDs .thRv", "#rvDs"], ten: "Bấm Tạo video", chu: "Đọc lại lời lần cuối rồi bấm Tạo video, chờ khoảng 3 phút. Muse quá tải thì app tự gửi lại. Nếu app báo chờ đóng Chrome thì đóng Chrome ở tool Quản lý Chrome." },
   { hash: "#mini-app/review", o: ["#rvDs .khungDt", "#rvDs .thRv", "#rvDs"], ten: "Xem và tải video", chu: "Xong thì video hiện ở đây, bấm Tải video để lưu về máy. Sai chữ nào thì bấm Sửa lời nói. Video cũ nằm trong mục Lịch sử." },
