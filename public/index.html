@@ -629,6 +629,7 @@
 
   .rvDau { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; }
   .rvDau h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; } .rvDau p { margin: 4px 0 0; color: var(--mo); }
+  #rvMoi { margin-left: auto; flex: none; gap: 8px; height: 40px; } #rvMoi svg { width: 17px; height: 17px; transition: transform .6s var(--ios); } #rvMoi:hover svg { transform: rotate(180deg); }
   .rvBuoc { list-style: none; display: flex; margin: 0 0 24px; padding: 16px 22px; background: var(--mat); border: 1px solid var(--vien); border-radius: 16px; }
   .rvBuoc li { display: flex; align-items: center; gap: 12px; color: var(--mo); white-space: nowrap; }
   .rvBuoc li:not(:last-child) { flex: 1; }
@@ -658,6 +659,7 @@
   .thRv .muc2 { text-transform: none; letter-spacing: 0; font-size: 13px; margin: 18px 0 8px; }
   .kb { border-radius: 12px; border-color: var(--vien); } .kb.bat { background: rgba(47,129,247,.14); border-color: var(--nhan); }
   .khungDt { padding: 0; border-radius: 14px; box-shadow: 0 0 0 1px var(--vien); overflow: hidden; } .khungDt.ngang { border-radius: 14px; } .khungDt video, .khungDt.ngang video { border-radius: 0; aspect-ratio: 9/16; } .khungDt.ngang video { aspect-ratio: 16/9; }
+  .thRv .loi:not(.nhanTT), .thRv .canh { padding: 0 14px; border: solid transparent; border-width: 10px 0; }
   .thRv .nhanTT.loi { display: inline-flex; margin: 0 0 0 auto; padding: 5px 12px; border-radius: 999px; font-size: 12px; line-height: inherit; }
   .buocs div.dang { transform: none; }
   .thRv .oCanh video, .oTrong { border-radius: 10px; }
@@ -764,6 +766,7 @@
   <div id="appReview" hidden>
     <div class="rvDau">
       <div><h2>Review sản phẩm</h2><p>Ảnh người mẫu + ảnh sản phẩm → video 30 giây, người mẫu tự nói</p></div>
+      <button type="button" class="nut" id="rvMoi" title="Xoá ô nhập, cất video đang hiện vào Lịch sử"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8L20 8"/><path d="M20 3v5h-5"/></svg>Làm mới</button>
     </div>
     <ol class="rvBuoc" id="rvBuoc" aria-label="Các bước">
       <li><span class="bIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="bChu"><small>Bước 1</small><b>Nhập thông tin</b></span></li>
@@ -1310,9 +1313,20 @@ const maRv = () => /^#mini-app\/review\/([a-f0-9]+)$/.exec(location.hash)?.[1];
 const dangLam = (r) => ["viet-loi", "dang-chay"].includes(r.trangThai);
 function rvHien() {
   const id = maRv(), moc = localStorage.getItem("rvCat") || "";
-  return (id && rvDs.find((x) => x.id === id)) || rvDs.find(dangLam) || rvDs.find((x) => (x.luc || "") > moc) || null;
+  return (id && rvDs.find((x) => x.id === id)) || rvDs.find((x) => dangLam(x) && x.id !== localStorage.getItem("rvAnChay")) || rvDs.find((x) => (x.luc || "") > moc) || null;
 }
 function catRv(r) { if ((r.luc || "") > (localStorage.getItem("rvCat") || "")) localStorage.setItem("rvCat", r.luc); }
+// Làm mới: ô nhập trống, lựa chọn về mặc định, việc đang hiện nằm lại trong Lịch sử (đang chạy thì vẫn chạy tiếp ngầm)
+$("#rvMoi").onclick = () => {
+  rvNguoi = null; rvSp = []; rvNhac = null; veORv();
+  $("#rvTen").value = ""; $("#rvNhacTen").textContent = "";
+  ["[data-giong=nu]", "[data-mien=nam]", '[data-rvkhung="9:16"]'].forEach((x) => $(x).click());
+  const chay = rvDs.find(dangLam); if (chay) localStorage.setItem("rvAnChay", chay.id);
+  if (rvDs.length) catRv(rvDs.reduce((a, b) => ((a.luc || "") > (b.luc || "") ? a : b)));
+  if (maRv()) location.hash = "#mini-app/review";
+  veDsRv();
+  $("#appReview").closest(".appKhung").scrollTo({ top: 0 });
+};
 let rvDangVe;
 // Thanh 3 bước sáng theo việc đang hiện: chưa có gì = 1, có kịch bản = 2, đang làm video = 3, xong = cả ba
 const IC_XONG = '<path d="m5 12.5 4.5 4.5L19 7.5"/>';
@@ -1368,7 +1382,7 @@ $("#rvDs").addEventListener("click", async (e) => {
     if (l) { l.disabled = true; const r = await api(`/api/review/${l.dataset.rvLai}/lam-lai`, {}); capNhatRv(r); diToi(`#mini-app/review/${r.id}`, `rv-${r.id}`); l.disabled = false; }
     const cat = e.target.closest("[data-rv-cat]");
     if (cat) { catRv(rvDs.find((y) => y.id === cat.dataset.rvCat)); location.hash = "#mini-app/review"; veDsRv(); }
-    if (x && confirm("Xoá video review này khỏi lịch sử?")) { const cu = rvDs.find((y) => y.id === x.dataset.rvXoa); await api(`/api/review/${x.dataset.rvXoa}/xoa`, {}); if (cu) catRv(cu); if (maRv()) location.hash = "#mini-app/review"; }
+    if (x && confirm("Xoá video review này khỏi lịch sử?")) { const cu = rvDs.find((y) => y.id === x.dataset.rvXoa); await api(`/api/review/${x.dataset.rvXoa}/xoa`, {}); if (cu) catRv(cu); if (maRv()) location.hash = "#mini-app/review"; veDsRv(); }
   } catch (err) { alert(err.message); if (c) c.disabled = false; }
 });
 setInterval(() => { for (const r of rvDs) if (r.trangThai === "dang-chay") { const d = document.querySelector(`[data-rv-dem="${r.id}"]`); if (d) d.textContent = dinhDangGiay(giayTroiQua(r)); } }, 1000);
