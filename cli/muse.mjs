@@ -519,18 +519,18 @@ async function taiLai(page, url = page.url()) {
     }
   }
 }
-// Mở khung chat mới qua VPN. VeePN báo "đã nối" mà máy chủ chết thì trang không lên (20/12: chờ 4 phút vô ích) ⇒ 20 giây không lên là
+// Mở khung chat mới qua VPN. VeePN báo "đã nối" mà máy chủ chết thì trang không lên (20/12: chờ 4 phút vô ích) ⇒ 25 giây không lên là
 // nối lại VPN lấy máy chủ khác. Lúc này chưa gửi gì nên thử lại thoải mái.
 async function moQuaVpn(ctx, page, url, bao) {
   for (let lan = 1; ; lan++) {
     const tu = Date.now();
     try {
-      await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20_000 });
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: 25_000 });
       const t = await choTrang(page, 15);
       if (t !== "chua-ro") { ghiTai("-", `mở Muse qua VPN mất ${Math.round((Date.now() - tu) / 1000)} giây (lần ${lan})`); return t; }
     } catch (e) { if (/has been closed|Target closed/i.test(String(e.message))) throw e; }
     ghiTai("-", `VPN không mở được Muse sau ${Math.round((Date.now() - tu) / 1000)} giây (lần ${lan})`);
-    if (lan >= 5) throw new LoiMuse(MA.vpn, "vpn", "VPN nối được nhưng không mở được Muse", "Mở VeePN đổi vị trí khác ở United States rồi bấm Chạy tiếp, cảnh này chưa tốn lượt");
+    if (lan >= 8) throw new LoiMuse(MA.vpn, "vpn", "VPN nối được nhưng không mở được Muse", "Mở VeePN đổi vị trí khác ở United States rồi bấm Chạy tiếp, cảnh này chưa tốn lượt");
     bao?.(lan + 1);
     await batVpn(ctx, { noiLai: true }).catch(() => {});
   }
