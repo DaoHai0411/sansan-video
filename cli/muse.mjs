@@ -63,7 +63,7 @@ function docDoiSo(argv) {
     else if (a === "--do-duong") co.do_duong = true;
     else if (a === "--anh") co.anh.push(argv[++i]);
     else if (a === "--am") co.am = argv[++i];
-    else if (["--khung", "--giay", "--ra", "--het-gio", "--ho-so"].includes(a)) co[a.slice(2).replace("-", "_")] = argv[++i];
+    else if (["--khung", "--giay", "--ra", "--het-gio", "--ho-so", "--email"].includes(a)) co[a.slice(2).replace("-", "_")] = argv[++i];
     else if (a.startsWith("--")) throw new LoiMuse(MA.sai, "sai-lenh", `Không hiểu cờ ${a}`);
     else vitri.push(a);
   }
@@ -89,10 +89,13 @@ function giuKhoa() {
 
 // ─── Chrome ───────────────────────────────────────────────────────────────
 // Máy chủ web bấm Dừng: đóng Chrome gọn rồi thoát, nhả khoá và cờ báo cho tool Quản lý Chrome.
+let nhanOtp = null;
+const choOtp = (ms) => new Promise((ok) => { const hen = setTimeout(() => { nhanOtp = null; ok(""); }, ms); nhanOtp = (m) => { clearTimeout(hen); nhanOtp = null; ok(m); }; });
 let ctxDangMo = null, taiLaiCanh = () => {};      // app bấm Tải lại ở một cảnh đang lấy clip: gửi "tai <số cảnh>"
 if (process.env.MUSE_NGHE_DUNG) {
   process.stdin.on("data", async (d) => {
     for (const m of String(d).matchAll(/tai (\d)/g)) taiLaiCanh(Number(m[1]));
+    for (const m of String(d).matchAll(/otp (\w{4,10})/g)) nhanOtp?.(m[1]);
     if (!/dung/.test(String(d))) return;
     setTimeout(() => process.exit(20), 5000);
     await ctxDangMo?.close().catch(() => {});
@@ -174,6 +177,62 @@ async function lenhDangNhap({ cuaHang = false, giay = 290 } = {}) {
   const kq = await kiemTrangThai({});
   if (!kq.dang_nhap && !cuaHang) throw new LoiMuse(MA.hetGioDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Bấm Đăng nhập lại, đăng nhập xong thì tự đóng cửa sổ");
   return { status: "ok", dang_nhap: kq.dang_nhap };
+}
+
+// Đăng nhập bằng mail + mã OTP, chạy ẩn; app gửi mã qua stdin ("otp 123456"). Hồ sơ chưa có VPN thì mở cửa sổ cho anh cài trước
+// (Chrome 159 không cho tool tự cài tiện ích, đo 20/12), anh đóng cửa sổ là chạy tiếp. Phải nối VPN rồi mới đăng nhập (đo 18/12).
+const baoDn = (buoc, them = {}) => console.error(`@@${JSON.stringify({ dn: buoc, ...them })}`);
+const O_MA = "input[autocomplete='one-time-code'], input[inputmode='numeric'], input[name*='code' i], input[placeholder*='code' i], input[maxlength='1'], input[maxlength='6']";
+async function lenhDangNhapOtp(co) {
+  const email = String(co.email || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new LoiMuse(MA.sai, "sai-lenh", "Mail không hợp lệ");
+  if (!coTienIch(VEEPN) && !coTienIch(URBAN_VPN) && !ipLaMy(await nuocCuaMay())) {
+    baoDn("cai-vpn");
+    const c0 = await moChrome(true);
+    try {
+      let dong = false; c0.on("close", () => { dong = true; });
+      const p0 = c0.pages()[0] || await c0.newPage();
+      await p0.goto(`https://chromewebstore.google.com/detail/${VEEPN}`, { waitUntil: "domcontentloaded" }).catch(() => {});
+      const het = Date.now() + 15 * 60_000;
+      while (!dong && Date.now() < het && c0.pages().length) await new Promise((r) => setTimeout(r, 1000));
+    } finally { await c0.close().catch(() => {}); }
+    if (!coTienIch(VEEPN)) throw new LoiMuse(MA.vpn, "vpn", "Chưa cài VeePN", "Bấm Đăng nhập lại, bấm Thêm vào Chrome ở cửa sổ hiện ra, chọn United States rồi đóng cửa sổ");
+    for (let i = 0; i < 20 && chromeDangChay(HO_SO); i++) await new Promise((r) => setTimeout(r, 500));
+  }
+  baoDn("mo-muse");
+  const ctx = await moChrome(co.hien);
+  const dangHien = async (page) => {
+    await page.screenshot({ path: path.join(DATA, "dang-nhap-loi.png") }).catch(() => {});
+    return page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").trim().slice(0, 200)).catch(() => "");
+  };
+  try {
+    await batVpn(ctx);
+    const page = ctx.pages()[0] || await ctx.newPage();
+    let t = await moQuaVpn(ctx, page, MUSE_URL, (lan) => baoDn("mo-muse", { lan }));
+    if (t !== "roi") {
+      const oMail = page.locator("input[placeholder*='email' i]").first();
+      if (!await oMail.waitFor({ state: "visible", timeout: 20_000 }).then(() => true, () => false)) throw new LoiMuse(MA.giaoDien, "khong-thay-o-mail", "Không thấy ô nhập mail của Muse", `Muse đang hiện: ${await dangHien(page)}`);
+      await oMail.fill(email);
+      await oMail.press("Enter");
+      const oMa = page.locator(O_MA).first();
+      if (!await oMa.waitFor({ state: "visible", timeout: 40_000 }).then(() => true, () => false)) throw new LoiMuse(MA.giaoDien, "chua-hien-o-ma", "Muse chưa hiện ô nhập mã", `Bấm Mở Chrome để đăng nhập tay. Muse đang hiện: ${await dangHien(page)}`);
+      for (let lan = 1; ; lan++) {
+        baoDn(lan === 1 ? "cho-otp" : "sai-otp");
+        const ma = await choOtp(10 * 60_000);
+        if (!ma) throw new LoiMuse(MA.hetGioDangNhap, "het-gio", "Chờ mã quá 10 phút", "Bấm Đăng nhập lại để Muse gửi mã mới");
+        baoDn("kiem");
+        await oMa.click();
+        await page.keyboard.press("Control+A");
+        await page.keyboard.type(ma, { delay: 60 });
+        await page.keyboard.press("Enter");
+        const het = Date.now() + 40_000;
+        while (Date.now() < het && (t = await trangThaiDangNhap(page)) !== "roi") await page.waitForTimeout(1000);
+        if (t === "roi") break;
+        if (lan >= 3 || !await oMa.isVisible().catch(() => false)) throw new LoiMuse(MA.giaoDien, "chua-vao-duoc", "Nhập mã xong nhưng chưa vào được Muse", `Bấm Mở Chrome để làm nốt. Muse đang hiện: ${await dangHien(page)}`);
+      }
+    }
+    return { status: "ok", dang_nhap: true, han_muc: await docHanMuc(page) };
+  } finally { await ctx.close().catch(() => {}); }
 }
 
 async function lenhTrangThai(co, lan = 1) {
@@ -964,12 +1023,13 @@ async function main() {
       ACC = accTuId(co.ho_so);
       HO_SO = ACC ? THU_MUC_CHROME : thuMucHoSo(co.ho_so);
       if (ACC && !fs.existsSync(path.join(HO_SO, ACC))) throw new LoiMuse(MA.sai, "sai-lenh", `Không thấy ${ACC} trong tool Quản lý Chrome`);
-      if (ACC && ["dang-nhap", "mo"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Mở ${ACC} từ tool Quản lý Chrome`);
+      if (ACC && ["dang-nhap", "mo", "dang-nhap-otp"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Mở ${ACC} từ tool Quản lý Chrome`);
     }
     if (!lenh || lenh === "--help" || lenh === "help") { console.log(HUONG_DAN); return 0; }
-    if (!["dang-nhap", "mo", "trang-thai", "video", "nhieu-video", "hoi", "tai-video-cuoi"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Không có lệnh ${lenh}`, HUONG_DAN);
+    if (!["dang-nhap", "dang-nhap-otp", "mo", "trang-thai", "video", "nhieu-video", "hoi", "tai-video-cuoi"].includes(lenh)) throw new LoiMuse(MA.sai, "sai-lenh", `Không có lệnh ${lenh}`, HUONG_DAN);
     giuKhoa();
     const kq = lenh === "dang-nhap" ? await lenhDangNhap() : lenh === "mo" ? await lenhDangNhap({ cuaHang: true, giay: 1200 })
+      : lenh === "dang-nhap-otp" ? await lenhDangNhapOtp(co)
       : lenh === "nhieu-video" ? await lenhNhieuVideo(vitri, co)
       : lenh === "hoi" ? await lenhHoi(vitri, co)
       : lenh === "tai-video-cuoi" ? await lenhTaiVideoCuoi(co)

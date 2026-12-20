@@ -118,12 +118,13 @@ let hoSo;
 try { hoSo = JSON.parse(fs.readFileSync(TEP_HO_SO, "utf8")); } catch { hoSo = null; }
 if (!hoSo?.ds?.length) hoSo = { ds: [{ id: "mac-dinh", ten: "Muse 1" }], dangDung: "mac-dinh" };
 // Acc do tool Quản lý Chrome quản lý. Hồ sơ riêng cũ của Muse Chat chỉ dùng khi tool đó chưa giao acc nào.
-const tatCaHoSo = () => { const ngoai = dsAccNgoai(); return ngoai.length ? ngoai : hoSo.ds; };
+const tatCaHoSo = () => [...hoSo.ds, ...dsAccNgoai()];      // acc của SanSan (mỗi acc một thư mục Chrome riêng) rồi tới acc nối từ tool Quản lý Chrome
 if (!tatCaHoSo().some((h) => h.id === hoSo.dangDung)) hoSo.dangDung = tatCaHoSo()[0].id;
 const luuHoSo = () => fs.writeFileSync(TEP_HO_SO, JSON.stringify(hoSo, null, 1));
 luuHoSo();
 const thuMucHoSo = (id) => (id === "mac-dinh" ? path.join(DATA, "trinh-duyet") : path.join(DATA, "ho-so", id));
 const ttHoSo = {};                 // id → { dang_nhap, luc, loi }
+let dn = null;                     // lượt đăng nhập bằng mail + OTP đang chạy: { id, buoc, lan, p }
 let dangDangNhap = null;           // id hồ sơ đang mở cửa sổ đăng nhập
 const timHoSo = (id) => tatCaHoSo().find((h) => h.id === id);
 // Hạn mức tuần đọc từ Settings → Usage của muse.ai, lưu ra file để khởi động lại vẫn còn: id → { da_dung, hoi_lai, goi, luc }
@@ -141,7 +142,17 @@ let hetHan = {};
 try { hetHan = JSON.parse(fs.readFileSync(TEP_HET, "utf8")) || {}; } catch {}
 const luuHet = () => fs.writeFileSync(TEP_HET, JSON.stringify(hetHan, null, 1));
 function goiHoSo() {
-  return { ds: tatCaHoSo().map((h) => ({ ...h, tt: ttHoSo[h.id] || null, hanMuc: hanMuc[h.id] || null, hetDen: hetHan[h.id] > Date.now() ? hetHan[h.id] : null })), dangDung: hoSo.dangDung, dangDangNhap };
+  return { ds: tatCaHoSo().map((h) => ({ ...h, tt: ttHoSo[h.id] || null, hanMuc: hanMuc[h.id] || null, hetDen: hetHan[h.id] > Date.now() ? hetHan[h.id] : null })), dangDung: hoSo.dangDung, dangDangNhap, dn: dn && { id: dn.id, buoc: dn.buoc, lan: dn.lan } };
+}
+const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+async function dangNhapOtp(h) {
+  dn = { id: h.id, buoc: "mo-muse" }; dangDangNhap = h.id; phatHoSo();
+  const kq = await chayMuse(["dang-nhap-otp", "--ho-so", h.id, "--email", h.email], { hetGioMs: 40 * 60_000,
+    tienDo: (t) => { if (t.dn && dn) { dn.buoc = t.dn; dn.lan = t.lan; phatHoSo(); } }, nhanTienTrinh: (p) => { if (dn) { dn.p = p; if (dn.huy) p.stdin.write("dung\n"); } } });
+  ttHoSo[h.id] = { dang_nhap: kq.status === "ok", luc: Date.now(), loi: kq.status === "ok" || dn?.huy ? undefined : [kq.error?.detail, kq.error?.remediation].filter(Boolean).join(". ") };
+  ghiHanMuc(h.id, kq.han_muc);
+  if (kq.status === "ok" && hetHan[hoSo.dangDung] > Date.now() && !(hetHan[h.id] > Date.now())) hoSo.dangDung = h.id;      // acc đang dùng đã hết lượt thì chuyển sang acc vừa thêm
+  luuHoSo(); dn = null; dangDangNhap = null; phatHoSo();
 }
 const phatHoSo = () => phat("ho-so", goiHoSo());
 let dauNgoai = JSON.stringify(dsAccNgoai());
@@ -319,14 +330,19 @@ const may = http.createServer(async (req, res) => {
 
     // Hồ sơ Muse: thêm / chọn / đổi tên / xoá / đăng nhập
     if (req.method === "POST" && p === "/api/ho-so") {
-      const b = await docBody(req);
+      const b = await docBody(req), email = String(b.email || "").trim().toLowerCase();
+      if (email && !MAIL.test(email)) return guiJson(res, 400, { loi: "Mail chưa đúng" });
+      if (email && hoSo.ds.some((h) => h.email === email)) return guiJson(res, 409, { loi: "Mail này đã có trong danh sách" });
+      if (email && dangDangNhap) return guiJson(res, 409, { loi: "Đang đăng nhập một acc khác, xong rồi thêm tiếp" });
       let n = hoSo.ds.length + 1;
       while (hoSo.ds.some((h) => h.id === `muse-${n}`)) n++;
-      const h = { id: `muse-${n}`, ten: String(b.ten || "").trim().slice(0, 40) || `Muse ${n}` };
+      const h = { id: `muse-${n}`, ten: String(b.ten || "").trim().slice(0, 40) || `Muse ${n}`, ...(email ? { email } : {}) };
       hoSo.ds.push(h); luuHoSo(); phatHoSo();
-      return guiJson(res, 200, { ok: true, hoSo: h });
+      guiJson(res, 200, { ok: true, hoSo: h });
+      if (email) dangNhapOtp(h);
+      return;
     }
-    const mHs = /^\/api\/ho-so\/([a-z0-9-]+)\/(chon|doi-ten|xoa|dang-nhap|mo|han-muc)$/.exec(p);
+    const mHs = /^\/api\/ho-so\/([a-z0-9-]+)\/(chon|doi-ten|xoa|dang-nhap|mo|han-muc|dang-nhap-otp|otp|huy)$/.exec(p);
     if (req.method === "POST" && mHs) {
       const [, id, viec] = mHs;
       const h = timHoSo(id);
@@ -344,6 +360,22 @@ const may = http.createServer(async (req, res) => {
         return;
       }
       if (h.ngoai) return guiJson(res, 409, { loi: "Acc này quản lý ở tool Quản lý Chrome" });
+      if (viec === "otp") {
+        const ma = String((await docBody(req)).ma || "").replace(/\s+/g, "");
+        if (!/^\w{4,10}$/.test(ma)) return guiJson(res, 400, { loi: "Mã chưa đúng dạng" });
+        if (dn?.id !== id || !dn.p || !["cho-otp", "sai-otp"].includes(dn.buoc)) return guiJson(res, 409, { loi: "Acc này đang không chờ mã" });
+        dn.p.stdin.write(`otp ${ma}\n`); dn.buoc = "kiem"; phatHoSo();
+        return guiJson(res, 200, { ok: true });
+      }
+      if (viec === "huy") { if (dn?.id === id) { dn.huy = true; dn.p?.stdin.write("dung\n"); } return guiJson(res, 200, { ok: true }); }
+      if (viec === "dang-nhap-otp") {
+        const email = String((await docBody(req)).email || h.email || "").trim().toLowerCase();
+        if (!MAIL.test(email)) return guiJson(res, 400, { loi: "Nhập mail của acc này" });
+        if (dangDangNhap) return guiJson(res, 409, { loi: "Đang đăng nhập một acc khác, xong rồi làm tiếp" });
+        h.email = email; luuHoSo();
+        guiJson(res, 200, { ok: true });
+        dangNhapOtp(h); return;
+      }
       if (viec === "doi-ten") {
         const b = await docBody(req);
         const ten = String(b.ten || "").trim().slice(0, 40);

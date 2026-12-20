@@ -345,6 +345,16 @@
   .gat input:focus-visible + i { outline: 2px solid #fff; outline-offset: 2px; }
   .oTrong.coBia { background-size: cover; background-position: center; justify-content: flex-end; padding-bottom: 12px; } .oTrong.coBia > span:last-child { background: rgba(0,0,0,.72); color: #fff; border-radius: 10px; padding: 5px 10px; }
   .oTrong { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 12px; color: var(--mo); text-align: center; border: 1px solid var(--vien); }
+  /* Trang Tài khoản: mỗi acc Muse một thẻ */
+  .tkThem { display: flex; flex-wrap: wrap; gap: 10px; max-width: 560px; margin-bottom: 24px; } .tkThem .nut, .tkOtp .nut { height: 46px; padding: 0 20px; font-size: 14px; flex: none; }
+  .tkThem input, .tkOtp input { flex: 1 1 200px; min-width: 0; height: 46px; border-radius: 13px; background: var(--mat2); border: 1px solid var(--vien); padding: 0 16px; font-size: 15px; color: inherit; outline: 0; } .tkThem input:focus, .tkOtp input:focus { border-color: var(--xanhMuse); }
+  .tkDs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+  .tk { background: var(--mat); border: 1px solid var(--vien); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; } .tk.dung { border-color: var(--xanhMuse); }
+  .tkDau { display: flex; align-items: center; gap: 12px; min-width: 0; } .tkDau > div { min-width: 0; flex: 1; } .tkDau b, .tkDau small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tkDau b { font-size: 16px; } .tkDau small { font-size: 13px; color: var(--mo); margin-top: 2px; }
+  .tkSo { width: 42px; height: 42px; flex: none; border-radius: 13px; background: var(--mat2); display: grid; place-items: center; font-weight: 700; font-size: 15px; } .tk.dung .tkSo { background: var(--xanhMuse); color: #fff; }
+  .tkHm { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mo); } .tkHm .thanh { flex: 1; height: 6px; border-radius: 3px; background: var(--mat2); overflow: hidden; } .tkHm .thanh i { display: block; height: 100%; border-radius: 3px; background: var(--xanhMuse); } .tkHm.vang .thanh i { background: var(--vang); } .tkHm.do .thanh i { background: var(--do); } .tkHm b { color: var(--chu); }
+  .tkBuoc { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.45; } .tkOtp { display: flex; flex-wrap: wrap; gap: 8px; } .tkOtp input { letter-spacing: .2em; font-variant-numeric: tabular-nums; }
+  .tkLoi { font-size: 13px; line-height: 1.5; color: var(--do); overflow-wrap: anywhere; } .tkNut { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
   .oCanh figcaption { font-size: 12px; color: var(--mo); margin-top: 6px; text-align: center; }
   .nutCanhs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .nutCanh { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 88px; height: 34px; padding: 0 6px; font-size: 13px; white-space: nowrap; } .nutCanh svg { width: 15px; height: 15px; flex: none; } .nutCanh.dangTai svg { animation: nhapNhay 1s ease-in-out infinite alternate; }
@@ -760,6 +770,7 @@
     <a class="muc" href="#mini-app" data-trang="mini-app" title="App"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>App</span></a>
     <a class="muc" href="#mini-app/review" data-trang="mini-app" title="Review sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg><span>Review sản phẩm</span><span class="dem" id="demRv" hidden></span></a>
     <a class="muc" href="#lich-su" data-trang="lich-su" title="Lịch sử"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Lịch sử</span></a>
+    <a class="muc" href="#tai-khoan" data-trang="tai-khoan" title="Tài khoản"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span>Tài khoản</span></a>
     <a class="muc" href="#tao-app" data-trang="tao-app" title="Tạo app AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg><span>Tạo app AI</span></a>
   </nav>
   <div class="menuCuoi">
@@ -850,6 +861,10 @@
   <div class="ganDay" id="lsDs"><div></div></div>
   <div class="rvTrong" id="lsTrong" hidden><div class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div><b>Chưa có gì</b></div>
 </div></div></section>
+<section class="trang" data-trang="tai-khoan" hidden><div class="appKhung"><div>
+  <form class="tkThem" id="tkThem"><input id="tkMail" type="email" placeholder="Mail của acc Muse" autocomplete="off" spellcheck="false" required aria-label="Mail của acc Muse"><button class="nut chinh">Thêm tài khoản</button></form>
+  <div class="tkDs" id="tkDs"></div>
+</div></div></section>
 <section class="trang" data-trang="tao-app" hidden><div class="rong"><div><span class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></span><b>Tạo app AI</b>Sắp có</div></div></section>
 </div>
 
@@ -865,7 +880,7 @@
 const $ = (s) => document.querySelector(s);
 
 // ─── Menu trái: chuyển trang theo #hash, thu gọn nhớ trong máy ───────────────
-const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "lich-su": "Lịch sử", "tao-app": "Tạo app AI" };
+const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "lich-su": "Lịch sử", "tai-khoan": "Tài khoản", "tao-app": "Tạo app AI" };
 function doiTrang() {
   const [goc, con] = location.hash.slice(1).split("/");
   const t = TEN_TRANG[goc] ? goc : "studio";
@@ -897,7 +912,7 @@ function timKiem() {
   const q = khongDau($("#tim").value.trim()), kq = $("#timKq");
   kq.hidden = !q; $("#menuNav").hidden = !!q;
   if (!q) return;
-  const ds = [["Studio AI", "Trang", "#studio"], ["App", "Trang", "#mini-app"], ["Review sản phẩm", "App", "#mini-app/review"], ["Lịch sử", "Trang", "#lich-su"], ["Tạo app AI", "Trang", "#tao-app"],
+  const ds = [["Studio AI", "Trang", "#studio"], ["App", "Trang", "#mini-app"], ["Review sản phẩm", "App", "#mini-app/review"], ["Lịch sử", "Trang", "#lich-su"], ["Tài khoản", "Trang", "#tai-khoan"], ["Tạo app AI", "Trang", "#tao-app"],
     ...rvDs.map((x) => [x.ten, "Video review", `#mini-app/review/${x.id}`, `rv-${x.id}`]),
     ...tinNhan.filter((m) => m.vai === "nguoi").reverse().map((m) => [m.noiDung, "Studio AI", "#studio", `t-${m.id}`])]
     .filter((x) => khongDau(x[0]).includes(q)).slice(0, 12);
@@ -1179,8 +1194,49 @@ function veHs() {
   const pt = hm ? Math.max(0, Math.min(100, hm.da_dung)) : 0;
   nut.className = "hmNut " + (hm ? mucHm(pt) : "");
   nut.innerHTML = dangDocHm ? "Đang đọc…" : hm ? `Token<span class="thanh"><i style="width:${pt}%"></i></span><b>${pt}%</b>` : "Chưa đọc token";
+  veTk();
   nut.title = hm ? `Đã dùng ${pt}% token tuần này, hồi ${ngayHoi(hm.hoi_lai)}. Bấm để đọc lại` : "Bấm để đọc lượng token";
 }
+// ─── Trang Tài khoản: thêm acc bằng mail + mã OTP, xem token, chọn acc ──────────
+const BUOC_DN = { "cai-vpn": "Cài VeePN ở cửa sổ vừa mở, chọn United States rồi đóng cửa sổ", "mo-muse": "Đang mở Muse", kiem: "Đang đăng nhập" };
+const ngayVn = (ms) => new Date(ms).toLocaleDateString("vi-VN", { day: "numeric", month: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
+function veTk() {
+  const o = $("#tkDs");
+  if (o.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;      // đang gõ mã thì không vẽ lại
+  o.innerHTML = hs.ds.map((h, i) => {
+    const dn = hs.dn?.id === h.id ? hs.dn : null, hm = h.hanMuc, pt = hm ? Math.max(0, Math.min(100, hm.da_dung)) : 0, dung = h.id === hs.dangDung, choMa = dn && ["cho-otp", "sai-otp"].includes(dn.buoc);
+    const tt = dn ? ["chay", "Đang đăng nhập"] : h.tt?.dang_nhap === false ? ["loi", "Chưa đăng nhập"] : h.hetDen ? ["", `Hết lượt tới ${ngayVn(h.hetDen)}`] : h.tt?.dang_nhap ? ["xong", "Sẵn sàng"] : ["", "Chưa kiểm tra"];
+    const nut = (viec, chu, lop = "") => `<button type="button" class="nut ${lop}" data-tk="${viec}" data-id="${h.id}">${chu}</button>`;
+    return `<div class="tk ${dung ? "dung" : ""}"><div class="tkDau"><span class="tkSo">${i + 1}</span><div><b>${esc(h.ten)}</b><small>${esc(h.email || (h.ngoai ? "Nối từ tool Quản lý Chrome" : "Chưa có mail"))}</small></div><span class="nhanTT ${tt[0]}">${dung && !dn ? "Đang dùng" : tt[1]}</span></div>
+      <div class="tkHm ${hm ? mucHm(pt) : ""}">${hm ? `<span class="thanh"><i style="width:${pt}%"></i></span><span>Đã dùng <b>${pt}%</b> · hồi ${ngayHoi(hm.hoi_lai)}</span>` : "Chưa đọc token"}</div>
+      ${dung && !dn && tt[1] !== "Sẵn sàng" ? `<div class="tkHm">${tt[1]}</div>` : ""}
+      ${dn && !choMa ? `<div class="tkBuoc"><span class="xoay"></span>${BUOC_DN[dn.buoc] || "Đang làm"}${dn.lan > 1 ? ` · nối VPN lần ${dn.lan}` : ""}</div>` : ""}
+      ${choMa ? `${dn.buoc === "sai-otp" ? `<div class="tkLoi">Mã chưa đúng</div>` : ""}<form class="tkOtp" data-tk-otp="${h.id}"><input inputmode="numeric" autocomplete="one-time-code" placeholder="Mã OTP" aria-label="Mã OTP gửi về ${esc(h.email)}" required><button class="nut chinh">Xác nhận</button></form>` : ""}
+      ${!dn && h.tt?.loi ? `<div class="tkLoi">${esc(h.tt.loi)}</div>` : ""}
+      <div class="tkNut">${dn ? nut("huy", "Huỷ") : `${dung ? "" : nut("chon", "Dùng acc này")}${h.ngoai ? "" : nut("dang-nhap-otp", h.tt?.dang_nhap ? "Đăng nhập lại" : "Đăng nhập", !h.tt?.dang_nhap && dung ? "chinh" : "") + nut("mo", "Mở Chrome") + nut("xoa", "Xoá")}`}</div></div>`;
+  }).join("");
+}
+$("#tkThem").onsubmit = async (e) => {
+  e.preventDefault();
+  const o = $("#tkMail"), nut = e.target.querySelector("button"); nut.disabled = true;
+  try { await api("/api/ho-so", { email: o.value.trim() }); o.value = ""; } catch (err) { alert(err.message); }
+  nut.disabled = false;
+};
+$("#tkDs").addEventListener("submit", async (e) => {
+  const f = e.target.closest("[data-tk-otp]"); if (!f) return;
+  e.preventDefault();
+  const o = f.querySelector("input"), ma = o.value; o.blur();
+  try { await api(`/api/ho-so/${f.dataset.tkOtp}/otp`, { ma }); } catch (err) { alert(err.message); }
+});
+$("#tkDs").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-tk]"); if (!b) return;
+  const viec = b.dataset.tk, h = hs.ds.find((x) => x.id === b.dataset.id), du = {};
+  if (viec === "xoa" && !confirm(`Xoá ${h.ten} khỏi SanSan?`)) return;
+  if (viec === "dang-nhap-otp" && !h.email) { du.email = prompt("Mail của acc này"); if (!du.email) return; }
+  b.disabled = true;
+  try { await api(`/api/ho-so/${h.id}/${viec}`, du); } catch (err) { alert(err.message); }
+  b.disabled = false;
+});
 $("#hmNut").onclick = async () => {
   if (dangDocHm) return;
   dangDocHm = true; veHs();
