@@ -158,7 +158,7 @@ async function xepDn(h) {
   phatHoSo();
   if (dangChayDn) return;
   dangChayDn = true;
-  try { while (hangDn.length) { const x = hoSo.ds.find((y) => y.id === hangDn.shift()); if (x?.email) await dangNhapOtp(x).catch((e) => console.error(`Đăng nhập ${x.id} lỗi: ${e.message}`)); } }
+  try { while (hangDn.length) { const id = hangDn.shift(), x = hoSo.ds.find((y) => y.id === id); if (x?.email) await dangNhapOtp(x).catch((e) => console.error(`Đăng nhập ${x.id} lỗi: ${e.message}`)); } }
   finally { dangChayDn = false; dn = null; dangDangNhap = null; phatHoSo(); }
 }
 async function dangNhapOtp(h) {
