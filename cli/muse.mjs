@@ -208,8 +208,17 @@ async function lenhDangNhapOtp(co) {
     if (t !== "roi") {
       const oMail = page.locator("input[placeholder*='email' i]").first();
       if (!await oMail.waitFor({ state: "visible", timeout: 20_000 }).then(() => true, () => false)) throw new LoiMuse(MA.giaoDien, "khong-thay-o-mail", "Không thấy ô nhập mail của Muse", `Muse đang hiện: ${await dangHien(page)}`);
-      await oMail.fill(email);
-      await oMail.press("Enter");
+      // Trang Muse nạp xong mới gắn ô này: điền sớm là bị xoá sau ~1 giây (đo 20/12). Chờ, gõ bằng phím, thấy chữ còn nguyên mới gửi.
+      await page.waitForTimeout(3000);
+      for (let lan = 1; ; lan++) {
+        await oMail.click();
+        await page.keyboard.press("Control+A");
+        await page.keyboard.type(email, { delay: 40 });
+        await page.waitForTimeout(1500);
+        if ((await oMail.inputValue().catch(() => "")) === email) break;
+        if (lan >= 4) throw new LoiMuse(MA.giaoDien, "khong-dien-duoc-mail", "Không điền được mail vào Muse", "Bấm Đăng nhập lại; vẫn lỗi thì bấm Mở Chrome để đăng nhập tay");
+      }
+      await oMail.locator("xpath=ancestor::form").locator("button[type=submit]").first().click({ timeout: 5000 }).catch(() => oMail.press("Enter"));
       const oMa = page.locator(O_MA).first();
       if (!await oMa.waitFor({ state: "visible", timeout: 40_000 }).then(() => true, () => false)) throw new LoiMuse(MA.giaoDien, "chua-hien-o-ma", "Muse chưa hiện ô nhập mã", `Bấm Mở Chrome để đăng nhập tay. Muse đang hiện: ${await dangHien(page)}`);
       for (let lan = 1; ; lan++) {
