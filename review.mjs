@@ -108,6 +108,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
   let ds = [];
   try { ds = JSON.parse(fs.readFileSync(TEP, "utf8")); } catch { ds = []; }
   for (const r of ds) {
+    if (r.accUrl) { r.canhAcc ||= (r.canhUrl || []).map((u) => (u ? r.accUrl : null)); delete r.accUrl; }      // từ 20/12 nhớ acc theo từng cảnh
     if (r.trangThai === "viet-loi") { r.kichBan = kichBanMacDinh(r); r.trangThai = "cho-duyet"; r.canhBao = "Máy chủ tắt khi đang viết, bấm Viết 3 hướng khác"; }
     if (r.trangThai === "dang-chay") {
       r.trangThai = "loi";
@@ -140,20 +141,38 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
   }
 
   const dangChay = new Map();                       // mã việc → { dung, p } của lượt đang chạy, để bấm Dừng
-  // chi = số thứ tự cảnh: chỉ tải lại clip cảnh đó từ Muse (không tạo mới), hỏng thì trả lại như cũ
-  async function chayViec(r, chi = null) {
-    const taiLai = chi !== null, cu = { tt: r.trangThai, clip: r.clip?.[chi], loiChu: r.loiChu, acc: accDangDung() };
+  // Lưu lời và mô tả cảnh anh vừa sửa trên màn hình; trả về câu báo lỗi nếu không được
+  function luuChu(r, b) {
+    if (Array.isArray(b.loi) && b.loi.some((c) => String(c).trim())) {
+      const moi = b.loi.map((c) => String(c).trim().slice(0, 400));
+      const dai = nhomCanh(moi).findIndex((x) => soChu(x) > CHU_TOI_DA || !x);
+      if (dai >= 0) return nhomCanh(moi)[dai] ? `Lời cảnh ${dai + 1} dài quá ${CHU_TOI_DA} chữ, 10 giây nói không hết. Anh cắt bớt rồi bấm lại` : `Cảnh ${dai + 1} chưa có lời`;
+      r.loi = moi;
+    }
+    if (Array.isArray(b.canh) && b.canh.length === 3) {
+      const moi = b.canh.map((c) => String(c).trim().slice(0, 800));
+      moi.forEach((c, i) => { if (c === r.canh[i]) return; if (r.clip?.[i]) r.clip[i] = null; if (r.canhUrl?.[i]) r.canhUrl[i] = null; });   // đổi mô tả cảnh ⇒ làm lại clip đó
+      r.canh = moi;
+    }
+  }
+
+  // chi = số thứ tự cảnh: chỉ làm cảnh đó. Mặc định tải lại clip từ Muse (không tạo mới); taoMoi: gửi Muse tạo clip khác. Hỏng thì trả lại như cũ
+  async function chayViec(r, chi = null, taoMoi = false) {
+    const mot = chi !== null;
+    const taiLai = mot && !taoMoi, TEN_O = ["clip", "canhUrl", "canhAcc", "canhBia", "loiGui", "canhGui"];
+    const cu = { tt: r.trangThai, loiChu: r.loiChu, acc: accDangDung(), o: Object.fromEntries(TEN_O.map((k) => [k, r[k]?.[chi] ?? null])) };
     const luot = { dung: false, p: null }; dangChay.set(r.id, luot);
-    const doDuong = !taiLai && r.trangThai === "loi";            // lượt trước hỏng: gửi 1 cảnh thử, ra clip mới gửi các cảnh còn lại
+    const doDuong = !mot && r.trangThai === "loi";            // lượt trước hỏng: gửi 1 cảnh thử, ra clip mới gửi các cảnh còn lại
     r.trangThai = "dang-chay"; delete r.loiChu; delete r.canhTu; delete r.canhLai; r.batDau = Date.now(); bao(r);
     try {
       const anh = [r.anhNguoi, ...r.anhSp].map((a) => path.join(THU_MUC_ANH, a));
       r.clip ||= [];
-      if (taiLai) r.clip[chi] = null;
+      if (mot) r.clip[chi] = null;
+      if (taoMoi) for (const k of ["canhUrl", "canhAcc", "canhBia"]) if (r[k]) r[k][chi] = null;
       const thuMuc = path.join(THU_MUC, r.id);
       fs.mkdirSync(thuMuc, { recursive: true });
       const noi = nhomCanh(r.loi);
-      const thieu = () => [0, 1, 2].filter((i) => (!taiLai || i === chi) && !(r.clip[i] && fs.existsSync(path.join(THU_MUC_VIDEO, r.clip[i]))));
+      const thieu = () => [0, 1, 2].filter((i) => (!mot || i === chi) && !(r.clip[i] && fs.existsSync(path.join(THU_MUC_VIDEO, r.clip[i]))));
       const moTaCanh = (i, canh = r.canh[i], loi = noi[i]) => [
         `Ảnh đính kèm thứ nhất là người mẫu: giữ đúng khuôn mặt, kiểu tóc. ${r.anhSp.length > 1 ? `${r.anhSp.length} ảnh sau` : "Ảnh thứ hai"} là sản phẩm "${r.ten}": giữ đúng bao bì, nhãn chữ, màu sắc, hình dáng.`,
         i === 1 ? "Cảnh này chỉ cần sản phẩm và bàn tay, không cần thấy mặt người mẫu." : "",
@@ -168,24 +187,27 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         "Âm thanh chỉ có giọng nói này và tiếng phòng rất nhẹ, không nhạc nền, không có giọng người khác. Nhãn sản phẩm luôn rõ nét, không xoay nhanh. Không có chữ, phụ đề hay logo chèn lên hình.",
       ].filter(Boolean).join("\n");
       // Gửi mọi cảnh còn thiếu cùng lúc. Chỉ gọi lại khi Muse báo hết lượt giữa chừng (cảnh đó chưa tạo gì) để sang acc khác.
-      r.buoc = "clip"; r.canhTt = [0, 1, 2].map((i) => (thieu().includes(i) ? "cho" : "xong")); bao(r);
+      r.buoc = "clip"; r.canhTt = [0, 1, 2].map((i) => (thieu().includes(i) ? "cho" : r.clip[i] ? "xong" : "chua")); bao(r);
       for (let con = thieu(); con.length; con = thieu()) {
         // Đoạn chat chỉ mở được bằng đúng acc đã tạo nó; đổi acc mà vẫn dùng địa chỉ cũ thì Muse mở khung chat khác, lấy nhầm clip (19/12)
-        if (r.accUrl && r.accUrl !== accDangDung() && con.some((i) => r.canhUrl?.[i])) {
-          const cu = chonAcc(r.accUrl);
-          if (!cu) throw new Error(`Clip đang nằm ở ${r.accUrl.replace("acc-", "Acc ")} mà acc này chưa nối. Bấm Nối acc đó ở tool Quản lý Chrome rồi Chạy tiếp, hoặc Làm lại từ đầu để tạo mới`);
-        }
-        if (r.accUrl !== accDangDung()) { delete r.canhUrl; r.accUrl = accDangDung(); bao(r); }
+        const daCo = con.find((i) => r.canhUrl?.[i] && r.canhAcc?.[i]), acc = r.canhAcc?.[daCo];
+        if (acc) {
+          if (acc !== accDangDung() && !chonAcc(acc)) throw new Error(`Clip đang nằm ở ${acc.replace("acc-", "Acc ")} mà acc này chưa nối. Bấm Nối acc đó ở tool Quản lý Chrome rồi Chạy tiếp, hoặc Làm lại từ đầu để tạo mới`);
+          con = con.filter((i) => r.canhUrl?.[i] && r.canhAcc?.[i] === acc);      // lấy clip có sẵn của acc này trước, cảnh còn lại để vòng sau
+        } else for (const i of con) if (r.canhUrl) r.canhUrl[i] = null;             // không rõ của acc nào thì không dùng được
+        const chiLay = !!acc;
+        if (taiLai && !chiLay) throw new Error("Cảnh này chưa có clip trên Muse để tải");
         const tepCanh = path.join(thuMuc, "canh.json");
-        fs.writeFileSync(tepCanh, JSON.stringify(con.map((i) => ({ so: i + 1, moTa: taiLai ? moTaCanh(i, r.canhGui?.[i], r.loiGui?.[i]) : moTaCanh(i), anh: anh.slice(0, 4), url: r.canhUrl?.[i] || undefined })), null, 1));
+        const ghiCanh = () => fs.writeFileSync(tepCanh, JSON.stringify(con.map((i) => ({ so: i + 1, moTa: chiLay ? moTaCanh(i, r.canhGui?.[i], r.loiGui?.[i]) : moTaCanh(i), anh: anh.slice(0, 4), url: r.canhUrl?.[i] || undefined })), null, 1));
+        ghiCanh();
         const phu = (v) => { if (v) r.buocPhu = v; else delete r.buocPhu; r.batDau = Date.now(); bao(r); };
         const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO, ...(doDuong ? ["--do-duong"] : []), ...(taiLai ? ["--chi-tai"] : [])], {
-          motAcc: taiLai,
+          motAcc: chiLay,
           choDong: (c) => phu(c && "cho-dong"),
           huy: () => luot.dung,
           nhanTienTrinh: (p) => { luot.p = p; if (luot.dung) p.stdin.write("dung\n"); },
-          doiAcc: (id, ten) => { r.accDang = ten; r.accUrl = id; delete r.canhUrl; for (const i of con) r.canhTt[i] = "cho"; phu(); },
-          tienDo: ({ so, buoc, tep, url, lan, den, bo, bia }) => { if (bia) (r.canhBia ||= [])[so - 1] = bia; else if (buoc === "dang-tao" && !url && r.canhBia) r.canhBia[so - 1] = null; if (r.canhTt[so - 1] !== buoc) (r.canhTu ||= [])[so - 1] = Date.now(); r.canhTt[so - 1] = buoc; if (lan) (r.canhLai ||= [])[so - 1] = { lan, den }; if ((buoc === "cho-lai" || bo) && r.canhUrl) r.canhUrl[so - 1] = null; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
+          doiAcc: (id, ten) => { r.accDang = ten; for (const i of con) { r.canhTt[i] = "cho"; if (r.canhUrl) r.canhUrl[i] = null; } ghiCanh(); phu(); },
+          tienDo: ({ so, buoc, tep, url, lan, den, bo, bia }) => { if (bia) (r.canhBia ||= [])[so - 1] = bia; else if (buoc === "dang-tao" && !url && r.canhBia) r.canhBia[so - 1] = null; if (r.canhTt[so - 1] !== buoc) (r.canhTu ||= [])[so - 1] = Date.now(); r.canhTt[so - 1] = buoc; if (lan) (r.canhLai ||= [])[so - 1] = { lan, den }; if ((buoc === "cho-lai" || bo) && r.canhUrl) r.canhUrl[so - 1] = null; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.canhAcc ||= [])[so - 1] = accDangDung(); (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
           lamLai: async (k, goi) => {                 // Muse từ chối thẳng vì khu vực (chưa tạo gì) → đổi IP VPN, thử lại 1 lần
             if (k.status === "ok" || k.error?.type !== "khu-vuc" || k.canh?.some((c) => c.error?.type !== "khu-vuc")) return k;
             for (const i of con) r.canhTt[i] = "cho";
@@ -201,16 +223,17 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         const hong = (kq.canh || []).filter((c) => c.error);
         // Muse đã trả lời là không làm cảnh này ⇒ lần sau gửi mới; còn lại (hết giờ, tải hỏng) thì lần sau chỉ tải về
         for (const c of hong) if (["het-han-muc", "khu-vuc", "tu-choi", "qua-tai"].includes(c.error.type) && r.canhUrl) r.canhUrl[c.so - 1] = null;
-        if (kq.status === "ok" && hong.every((c) => c.error.type === "het-han-muc")) continue;
+        if ((kq.status === "ok" || (chiLay && !taiLai && hong.length)) && hong.every((c) => c.error.type === "het-han-muc")) continue;
         const e = hong.find((c) => c.error.type !== "het-han-muc")?.error || kq.error || {};
         throw new Error(`${hong.length ? `Cảnh ${hong.map((c) => c.so).join(", ")}: ` : ""}${e.detail || "Muse lỗi"}${e.remediation ? `. ${e.remediation}` : ""}`);
       }
 
-      if (taiLai) {                              // đang sửa lời, hoặc còn cảnh chưa có: để nguyên, chưa ghép
+      if (mot) {                                 // đang sửa lời, còn cảnh chưa có, hoặc cảnh khác đã sửa lời: để nguyên, chưa ghép
         const con = [0, 1, 2].filter((i) => !r.clip[i]);
-        if (cu.tt === "cho-duyet" || con.length) {
+        const lech = [0, 1, 2].filter((i) => r.clip[i] && ((r.loiGui?.[i] && r.loiGui[i] !== noi[i]) || (r.canhGui?.[i] && r.canhGui[i] !== r.canh[i])));
+        if (cu.tt === "cho-duyet" || con.length || (cu.tt === "loi" && lech.length)) {
           r.trangThai = cu.tt; delete r.buoc;
-          if (con.length && cu.tt === "loi") r.loiChu = `Cảnh ${con.map((i) => i + 1).join(", ")} chưa có clip`;
+          if (cu.tt === "loi") r.loiChu = con.length ? `Cảnh ${con.map((i) => i + 1).join(", ")} chưa có clip` : `Cảnh ${lech.map((i) => i + 1).join(", ")} đã sửa lời, chưa tạo lại`;
           bao(r); return;
         }
       }
@@ -255,10 +278,17 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       r.trangThai = "xong"; delete r.buoc; r.xongLuc = gioVN(); bao(r);
     } catch (e) {
       r.trangThai = "loi"; r.loiChu = e.message;
-      if (taiLai) {
-        if (!r.clip[chi] && cu.clip) { r.clip[chi] = cu.clip; r.canhTt[chi] = "xong"; }
+      if (mot) {
+        const noi = nhomCanh(r.loi), urlMoi = taoMoi && r.canhUrl?.[chi];
+        // Đã sửa lời thì clip cũ không dùng lại được; còn lại thì trả về đúng như trước khi bấm
+        if (taiLai || cu.tt === "xong" || (cu.o.loiGui === noi[chi] && (!cu.o.canhGui || cu.o.canhGui === r.canh[chi]))) {
+          if (!r.clip[chi]) r.clip[chi] = cu.o.clip;
+          if (!r.canhUrl?.[chi]) for (const k of TEN_O.slice(1)) if (r[k] || cu.o[k]) (r[k] ||= [])[chi] = cu.o[k];
+        }
+        if (r.canhTt) r.canhTt[chi] = r.clip[chi] ? "xong" : "chua";
         r.trangThai = cu.tt; delete r.buoc; delete r.buocPhu;
-        r.loiChu = luot.dung ? cu.loiChu : `Tải lại ${e.message.charAt(0).toLowerCase()}${e.message.slice(1)}`;
+        r.loiChu = luot.dung ? (urlMoi ? `Đã dừng. Muse đã nhận cảnh ${chi + 1}, chờ vài phút rồi bấm Tải lại để lấy clip mới` : cu.loiChu)
+          : `${taoMoi ? "Tạo lại" : "Tải lại"} ${e.message.charAt(0).toLowerCase()}${e.message.slice(1)}${urlMoi ? `. Muse đã nhận cảnh này, bấm Tải lại để lấy clip mới` : ""}`;
         if (!r.loiChu) delete r.loiChu;
       }
       bao(r);
@@ -292,7 +322,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       return true;
     }
 
-    const m = /^\/api\/review\/([a-f0-9]+)\/(chay|xoa|lam-lai|sua-loi|chon|viet-lai|dung|tai-lai)$/.exec(p);
+    const m = /^\/api\/review\/([a-f0-9]+)\/(chay|xoa|lam-lai|sua-loi|chon|viet-lai|dung|tai-lai|tao-lai)$/.exec(p);
     if (req.method === "POST" && m) {
       const r = ds.find((x) => x.id === m[1]);
       if (!r) { guiJson(res, 404, { loi: "Không thấy video review này" }); return true; }
@@ -306,7 +336,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       }
       if (m[2] === "tai-lai") {                  // tải lại clip một cảnh; đang chạy thì bỏ lượt tải đang kẹt, mở lại ngay
         const i = Number((await docBody(req)).i);
-        if (![0, 1, 2].includes(i) || !r.canhUrl?.[i] || !r.accUrl) { guiJson(res, 409, { loi: "Cảnh này chưa có clip trên Muse để tải" }); return true; }
+        if (![0, 1, 2].includes(i) || !r.canhUrl?.[i] || !r.canhAcc?.[i]) { guiJson(res, 409, { loi: "Cảnh này chưa có clip trên Muse để tải" }); return true; }
         if (r.trangThai === "dang-chay") {
           const p = dangChay.get(r.id)?.p;
           if (!p || r.canhTt?.[i] !== "cho-tai") { guiJson(res, 409, { loi: "Cảnh này chưa tới lúc tải" }); return true; }
@@ -315,6 +345,15 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         if (ds.some((x) => x.trangThai === "dang-chay")) { guiJson(res, 409, { loi: "Đang làm một video review khác, chờ xong rồi bấm" }); return true; }
         guiJson(res, 200, { ok: true });
         chayViec(r, i); return true;
+      }
+      if (m[2] === "tao-lai") {                  // Muse tạo clip khác cho một cảnh, tốn lượt; xong thì tự ghép lại
+        const b = await docBody(req), i = Number(b.i);
+        if (![0, 1, 2].includes(i) || !r.loi?.length || !["xong", "loi", "cho-duyet"].includes(r.trangThai)) { guiJson(res, 409, { loi: "Cảnh này chưa tạo lại được lúc này" }); return true; }
+        if (ds.some((x) => x.trangThai === "dang-chay")) { guiJson(res, 409, { loi: "Đang làm một video review khác, chờ xong rồi bấm" }); return true; }
+        const saiChu = r.trangThai === "xong" ? "" : luuChu(r, b);
+        if (saiChu) { guiJson(res, 400, { loi: saiChu }); return true; }
+        guiJson(res, 200, { ok: true });
+        chayViec(r, i, true); return true;
       }
       if (m[2] === "xoa") {
         if (r.trangThai === "dang-chay") { guiJson(res, 409, { loi: "Đang chạy, chờ xong rồi xoá" }); return true; }
@@ -351,17 +390,8 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       if (ds.some((x) => x.trangThai === "dang-chay")) { guiJson(res, 409, { loi: "Đang làm một video review khác, chờ xong rồi bấm" }); return true; }
       const b = await docBody(req);
       if (!r.loi?.length) { guiJson(res, 400, { loi: "Chọn 1 trong 3 kịch bản trước" }); return true; }
-      if (Array.isArray(b.loi) && b.loi.some((c) => String(c).trim())) {
-        const moi = b.loi.map((c) => String(c).trim().slice(0, 400));
-        const dai = nhomCanh(moi).findIndex((x) => soChu(x) > CHU_TOI_DA || !x);
-        if (dai >= 0) { guiJson(res, 400, { loi: nhomCanh(moi)[dai] ? `Lời cảnh ${dai + 1} dài quá ${CHU_TOI_DA} chữ, 10 giây nói không hết. Anh cắt bớt rồi bấm lại` : `Cảnh ${dai + 1} chưa có lời` }); return true; }
-        r.loi = moi;
-      }
-      if (Array.isArray(b.canh) && b.canh.length === 3) {
-        const moi = b.canh.map((c) => String(c).trim().slice(0, 800));
-        moi.forEach((c, i) => { if (c === r.canh[i]) return; if (r.clip?.[i]) r.clip[i] = null; if (r.canhUrl?.[i]) r.canhUrl[i] = null; });   // đổi mô tả cảnh ⇒ làm lại clip đó
-        r.canh = moi;
-      }
+      const saiChu = luuChu(r, b);
+      if (saiChu) { guiJson(res, 400, { loi: saiChu }); return true; }
       // Clip đang có nói lời khác (hoặc clip kiểu cũ không có tiếng nói) ⇒ tạo lại cảnh đó
       nhomCanh(r.loi).forEach((x, i) => { if (r.loiGui?.[i] === x && (!r.canhGui?.[i] || r.canhGui[i] === r.canh[i])) return; if (r.clip?.[i]) r.clip[i] = null; if (r.canhUrl?.[i]) r.canhUrl[i] = null; });
       delete r.canhBao;
