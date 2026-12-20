@@ -1198,7 +1198,7 @@ function veHs() {
   nut.title = hm ? `Đã dùng ${pt}% token tuần này, hồi ${ngayHoi(hm.hoi_lai)}. Bấm để đọc lại` : "Bấm để đọc lượng token";
 }
 // ─── Trang Tài khoản: thêm acc bằng mail + mã OTP, xem token, chọn acc ──────────
-const BUOC_DN = { "cai-vpn": "Cài VeePN ở cửa sổ vừa mở, chọn United States rồi đóng cửa sổ", "mo-muse": "Đang mở Muse", kiem: "Đang đăng nhập" };
+const BUOC_DN = { "cai-vpn": "Đang cài VPN", "mo-muse": "Đang mở Muse", kiem: "Đang đăng nhập" };
 const ngayVn = (ms) => new Date(ms).toLocaleDateString("vi-VN", { day: "numeric", month: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
 function veTk() {
   const o = $("#tkDs");

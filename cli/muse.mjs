@@ -103,7 +103,7 @@ if (process.env.MUSE_NGHE_DUNG) {
   });
   process.stdin.unref?.();
 }
-async function moChrome(hien) {
+async function moChrome(hien, { choCai = false } = {}) {      // choCai: để Chrome tự tải tiện ích theo chính sách máy (mặc định Playwright chặn tải nền)
   fs.mkdirSync(HO_SO, { recursive: true });
   if (ACC) {
     if (chromeDangChay(HO_SO)) throw new LoiMuse(MA.chrome, "chrome-ban", "Chrome của tool Quản lý Chrome đang mở", "Đóng các cửa sổ đó rồi chạy lại");
@@ -117,7 +117,7 @@ async function moChrome(hien) {
       viewport: { width: 1280, height: 900 },
       acceptDownloads: true,
       chromiumSandbox: true,                                   // bỏ cảnh báo --no-sandbox
-      ignoreDefaultArgs: ["--disable-extensions", "--enable-automation"],  // cho cài tiện ích (VPN) vào hồ sơ
+      ignoreDefaultArgs: ["--disable-extensions", "--enable-automation", ...(choCai ? ["--disable-background-networking", "--disable-component-update"] : [])],  // cho cài tiện ích (VPN) vào hồ sơ
       args: ["--disable-blink-features=AutomationControlled", ...(ACC ? [`--profile-directory=${ACC}`] : [])],
     });
   } catch (e) {
@@ -187,17 +187,13 @@ async function lenhDangNhapOtp(co) {
   const email = String(co.email || "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new LoiMuse(MA.sai, "sai-lenh", "Mail không hợp lệ");
   if (!coTienIch(VEEPN) && !coTienIch(URBAN_VPN) && !ipLaMy(await nuocCuaMay())) {
+    // Máy đã bật chính sách Chrome tự cài VeePN cho mọi hồ sơ (20/12): mở ẩn, chờ Chrome tải xong là có.
     baoDn("cai-vpn");
-    const c0 = await moChrome(true);
-    try {
-      let dong = false; c0.on("close", () => { dong = true; });
-      const p0 = c0.pages()[0] || await c0.newPage();
-      await p0.goto(`https://chromewebstore.google.com/detail/${VEEPN}`, { waitUntil: "domcontentloaded" }).catch(() => {});
-      const het = Date.now() + 15 * 60_000;
-      while (!dong && Date.now() < het && c0.pages().length) await new Promise((r) => setTimeout(r, 1000));
-    } finally { await c0.close().catch(() => {}); }
-    if (!coTienIch(VEEPN)) throw new LoiMuse(MA.vpn, "vpn", "Chưa cài VeePN", "Bấm Đăng nhập lại, bấm Thêm vào Chrome ở cửa sổ hiện ra, chọn United States rồi đóng cửa sổ");
+    const c0 = await moChrome(co.hien, { choCai: true });
+    try { for (let i = 0; i < 90 && !coTienIch(VEEPN); i++) await new Promise((r) => setTimeout(r, 1000)); await new Promise((r) => setTimeout(r, 3000)); }
+    finally { await c0.close().catch(() => {}); }
     for (let i = 0; i < 20 && chromeDangChay(HO_SO); i++) await new Promise((r) => setTimeout(r, 500));
+    if (!coTienIch(VEEPN)) throw new LoiMuse(MA.vpn, "vpn", "Chrome chưa tự cài được VeePN", "Kiểm tra mạng rồi bấm Đăng nhập lại; hoặc bấm Mở Chrome để cài VeePN bằng tay");
   }
   baoDn("mo-muse");
   const ctx = await moChrome(co.hien);
@@ -483,6 +479,30 @@ async function batVpn(ctx, { noiLai = false } = {}) {
   return { vpn: "khong-co" };
 }
 
+// VeePN mới cài (đo 20/12): 2 màn giới thiệu (Continue, Start), màn chọn gói (Continue without a plan), bảng mời dùng thử (nút đóng).
+// Không bao giờ bấm Start free trial.
+async function quaManChao(p) {
+  await p.waitForTimeout(2500);
+  for (let i = 0; i < 8; i++) {
+    const n = p.locator("button.free-step__btn, button.premium-step__btn, button.trial-modal__close").or(p.getByRole("button", { name: "Continue without a plan" })).first();
+    if (!await n.count()) { if (await p.locator("button.connect-button").count()) return; await p.waitForTimeout(1000); continue; }
+    await n.evaluate((e) => e.click());
+    await p.waitForTimeout(1800);
+  }
+}
+// Mặc định VeePN chọn Netherlands. Mở danh sách, mở mục United States (.multi-region-location, xổ ra các thành phố), bấm thành phố đầu (đo 20/12).
+async function chonMy(p) {
+  await p.locator("button.connect-region__location").first().evaluate((e) => e.click());
+  const my = p.locator(".multi-region-location").filter({ has: p.locator(".multi-region-location__country-name", { hasText: /^\s*United States\s*$/ }) }).first();
+  await my.waitFor({ state: "attached", timeout: 8000 });
+  await my.locator(".multi-region-location__country").first().evaluate((e) => e.click());
+  await p.waitForTimeout(1200);
+  await my.locator(".location-region-item").first().evaluate((e) => e.click());
+  await p.waitForTimeout(2500);
+  const ve = p.locator("button.scroll-panel__back-btn").first();
+  if (await ve.count()) { await ve.evaluate((e) => e.click()).catch(() => {}); await p.waitForTimeout(1000); }
+  return (await p.locator(".connect-region__country").first().innerText({ timeout: 4000 }).catch(() => "")).trim();
+}
 // VeePN 6.0.2 (đo 19/12): src/popup/popup.html có button.connect-button, thêm lớp connect-button--connected khi đã nối.
 async function batVeepn(ctx, noiLai) {
   const p = await ctx.newPage();
@@ -491,12 +511,16 @@ async function batVeepn(ctx, noiLai) {
     const nut = p.locator("button.connect-button").first();
     const bam = () => nut.evaluate((n) => n.click());   // nút có hiệu ứng động, nut.click() chờ mãi không "đứng yên"
     const daNoi = () => p.locator("button.connect-button--connected").count().then((n) => n > 0, () => false);
+    await quaManChao(p);
     await nut.waitFor({ state: "visible", timeout: 15_000 }).catch(() => {
       throw new LoiMuse(MA.vpn, "vpn", "Không thấy nút kết nối của VeePN", "Mở Chrome của acc này, mở VeePN xem có bật được không");
     });
     await p.waitForTimeout(2500);              // chờ cửa sổ nạp trạng thái, kẻo bấm nhầm thành tắt
     const nuoc = (await p.locator(".connect-region__country").first().innerText({ timeout: 2000 }).catch(() => "")).trim();
-    if (nuoc && !/united states/i.test(nuoc)) throw new LoiMuse(MA.vpn, "vpn", `VeePN đang chọn ${nuoc}`, "Mở VeePN đổi sang United States rồi thử lại");
+    if (nuoc && !/united states/i.test(nuoc)) {
+      const moi = await chonMy(p).catch(() => "");
+      if (!/united states/i.test(moi)) throw new LoiMuse(MA.vpn, "vpn", `VeePN đang chọn ${moi || nuoc}`, "Bấm Mở Chrome, mở VeePN đổi sang United States rồi thử lại");
+    }
     if (await daNoi()) {
       if (!noiLai) return { vpn: "da-bat" };
       await bam();                       // ngắt rồi nối lại để đổi máy chủ VPN
