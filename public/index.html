@@ -1322,11 +1322,12 @@ $("#rvForm").onsubmit = async (e) => {
 };
 const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["ghep", "Ghép video"]];
 const TEN_CANH = ["Người mẫu giới thiệu", "Cận cảnh sản phẩm", "Người mẫu khuyên dùng"];
-const CHU_CANH = { cho: "Chờ gửi", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>ra clip rồi gửi", "gui-hut": "Mạng chập chờn, đang gửi lại", loi: "Lỗi", chua: "Chưa có" };
+const CHU_CANH = { cho: "Chờ gửi", "noi-vpn": "Đang nối VPN", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>ra clip rồi gửi", "gui-hut": "Mạng chập chờn, đang gửi lại", loi: "Lỗi", chua: "Chưa có" };
 // Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
 function chuCanhRv(r, i) {
   const tt = r.canhTt?.[i], l = r.canhLai?.[i], tu = r.canhTu?.[i];
   if (tt === "cho-lai" && l) { const con = Math.ceil((l.den - Date.now()) / 1000); return `Muse quá tải<br>${con > 0 ? `Gửi lại lần ${l.lan} sau ${dinhDangGiay(con)}` : `Đang gửi lại lần ${l.lan}`}`; }
+  if (tt === "noi-vpn" && tu) return `Đang nối VPN${l?.lan > 1 && !l.den ? ` lần ${l.lan}` : ""}<br>${dinhDangGiay(Math.max(0, Math.floor((Date.now() - tu) / 1000)))}`;
   if (tt === "dang-tao" && tu) return `Muse đang tạo${l?.lan && l.den ? ` lần ${l.lan + 1}` : ""}<br>${dinhDangGiay(Math.max(0, Math.floor((Date.now() - tu) / 1000)))}`;
   return CHU_CANH[tt] || "Chờ gửi";
 }
@@ -1351,7 +1352,7 @@ function nutCanhRv(r, i, tt) {
 function veCanhRv(r) {
   if (r.trangThai !== "dang-chay" && !r.clip?.some(Boolean) && !r.canhUrl?.some(Boolean)) return "";
   return `<div class="oCanh ${r.khung === "16:9" ? "ngang" : ""}">${TEN_CANH.map((ten, i) => {
-    const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["dang-tao", "cho-tai", "cho-lai", "cho-luot", "gui-hut"].includes(tt);
+    const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["noi-vpn", "dang-tao", "cho-tai", "cho-lai", "cho-luot", "gui-hut"].includes(tt);
     const trong = r.clip?.[i] ? `<video src="/video/${esc(r.clip[i])}#t=0.1" controls muted playsinline preload="metadata"></video>`
       : `<div class="oTrong ${r.canhBia?.[i] ? "coBia" : ""}"${r.canhBia?.[i] ? ` style="background-image:url(/bia/${esc(r.canhBia[i])})"` : ""}>${quay ? `<span class="xoay"></span>` : ""}<span data-chu-canh="${i}">${r.trangThai === "dang-chay" ? chuCanhRv(r, i) : "Chưa có"}</span></div>`;
     return `<figure>${trong}<figcaption>${i + 1}. ${ten}</figcaption>${nutCanhRv(r, i, tt)}</figure>`;

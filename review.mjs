@@ -109,6 +109,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
   try { ds = JSON.parse(fs.readFileSync(TEP, "utf8")); } catch { ds = []; }
   for (const r of ds) {
     if (r.accUrl) { r.canhAcc ||= (r.canhUrl || []).map((u) => (u ? r.accUrl : null)); delete r.accUrl; }      // từ 20/12 nhớ acc theo từng cảnh
+    r.chatCu ||= (r.canhUrl || []).filter(Boolean);
     if (r.trangThai === "viet-loi") { r.kichBan = kichBanMacDinh(r); r.trangThai = "cho-duyet"; r.canhBao = "Máy chủ tắt khi đang viết, bấm Viết 3 hướng khác"; }
     if (r.trangThai === "dang-chay") {
       r.trangThai = "loi";
@@ -198,7 +199,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         const chiLay = !!acc;
         if (taiLai && !chiLay) throw new Error("Cảnh này chưa có clip trên Muse để tải");
         const tepCanh = path.join(thuMuc, "canh.json");
-        const ghiCanh = () => fs.writeFileSync(tepCanh, JSON.stringify(con.map((i) => ({ so: i + 1, moTa: chiLay ? moTaCanh(i, r.canhGui?.[i], r.loiGui?.[i]) : moTaCanh(i), anh: anh.slice(0, 4), url: r.canhUrl?.[i] || undefined })), null, 1));
+        const ghiCanh = () => fs.writeFileSync(tepCanh, JSON.stringify(con.map((i) => ({ so: i + 1, moTa: chiLay ? moTaCanh(i, r.canhGui?.[i], r.loiGui?.[i]) : moTaCanh(i), anh: anh.slice(0, 4), url: r.canhUrl?.[i] || undefined, boQua: r.canhUrl?.[i] ? undefined : r.chatCu })), null, 1));      // boQua: tạo mới thì không nhận nhầm đoạn chat cũ cùng lời (20/12)
         ghiCanh();
         const phu = (v) => { if (v) r.buocPhu = v; else delete r.buocPhu; r.batDau = Date.now(); bao(r); };
         const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO, ...(doDuong ? ["--do-duong"] : []), ...(taiLai ? ["--chi-tai"] : [])], {
@@ -207,7 +208,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
           huy: () => luot.dung,
           nhanTienTrinh: (p) => { luot.p = p; if (luot.dung) p.stdin.write("dung\n"); },
           doiAcc: (id, ten) => { r.accDang = ten; for (const i of con) { r.canhTt[i] = "cho"; if (r.canhUrl) r.canhUrl[i] = null; } ghiCanh(); phu(); },
-          tienDo: ({ so, buoc, tep, url, lan, den, bo, bia }) => { if (bia) (r.canhBia ||= [])[so - 1] = bia; else if (buoc === "dang-tao" && !url && r.canhBia) r.canhBia[so - 1] = null; if (r.canhTt[so - 1] !== buoc) (r.canhTu ||= [])[so - 1] = Date.now(); r.canhTt[so - 1] = buoc; if (lan) (r.canhLai ||= [])[so - 1] = { lan, den }; if ((buoc === "cho-lai" || bo) && r.canhUrl) r.canhUrl[so - 1] = null; if (url) { (r.canhUrl ||= [])[so - 1] = url; (r.canhAcc ||= [])[so - 1] = accDangDung(); (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
+          tienDo: ({ so, buoc, tep, url, lan, den, bo, bia }) => { if (bia) (r.canhBia ||= [])[so - 1] = bia; else if (buoc === "dang-tao" && !url && r.canhBia) r.canhBia[so - 1] = null; if (r.canhTt[so - 1] !== buoc) (r.canhTu ||= [])[so - 1] = Date.now(); r.canhTt[so - 1] = buoc; if (lan) (r.canhLai ||= [])[so - 1] = { lan, den }; if ((buoc === "cho-lai" || bo) && r.canhUrl) r.canhUrl[so - 1] = null; if (url) { (r.canhUrl ||= [])[so - 1] = url; if (!(r.chatCu ||= []).includes(url)) r.chatCu.push(url); (r.canhAcc ||= [])[so - 1] = accDangDung(); (r.loiGui ||= [])[so - 1] = noi[so - 1]; (r.canhGui ||= [])[so - 1] = r.canh[so - 1]; } if (tep) r.clip[so - 1] = tep; bao(r); },
           lamLai: async (k, goi) => {                 // Muse từ chối thẳng vì khu vực (chưa tạo gì) → đổi IP VPN, thử lại 1 lần
             if (k.status === "ok" || k.error?.type !== "khu-vuc" || k.canh?.some((c) => c.error?.type !== "khu-vuc")) return k;
             for (const i of con) r.canhTt[i] = "cho";

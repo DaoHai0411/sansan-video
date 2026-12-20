@@ -519,6 +519,22 @@ async function taiLai(page, url = page.url()) {
     }
   }
 }
+// Mở khung chat mới qua VPN. VeePN báo "đã nối" mà máy chủ chết thì trang không lên (20/12: chờ 4 phút vô ích) ⇒ 20 giây không lên là
+// nối lại VPN lấy máy chủ khác. Lúc này chưa gửi gì nên thử lại thoải mái.
+async function moQuaVpn(ctx, page, url, bao) {
+  for (let lan = 1; ; lan++) {
+    const tu = Date.now();
+    try {
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20_000 });
+      const t = await choTrang(page, 15);
+      if (t !== "chua-ro") { ghiTai("-", `mở Muse qua VPN mất ${Math.round((Date.now() - tu) / 1000)} giây (lần ${lan})`); return t; }
+    } catch (e) { if (/has been closed|Target closed/i.test(String(e.message))) throw e; }
+    ghiTai("-", `VPN không mở được Muse sau ${Math.round((Date.now() - tu) / 1000)} giây (lần ${lan})`);
+    if (lan >= 5) throw new LoiMuse(MA.vpn, "vpn", "VPN nối được nhưng không mở được Muse", "Mở VeePN đổi vị trí khác ở United States rồi bấm Chạy tiếp, cảnh này chưa tốn lượt");
+    bao?.(lan + 1);
+    await batVpn(ctx, { noiLai: true }).catch(() => {});
+  }
+}
 // Mở muse.ai chỉ để xem (đăng nhập, token, tải video): không cần VPN. Không vào được mới bật VPN.
 async function moMuseXem(ctx, page) {
   try {
@@ -723,7 +739,7 @@ async function lenhNhieuVideo([tep], co) {
   let ctx = await moChrome(co.hien);
   try {
     let coVpn = ds.some((c) => !c.url) || !!process.env.MUSE_THU_VPN, nghen = !!co.do_duong;      // nghen: Muse đang quá tải ⇒ chỉ gửi từng cảnh, qua được một cảnh mới gửi tiếp các cảnh khác
-    if (coVpn) await batVpn(ctx, { noiLai: !!co.doi_vpn }); else await tatVpn(ctx);
+    if (coVpn) { for (const c of ds) if (!c.url) baoBuoc(c.so, "noi-vpn"); await batVpn(ctx, { noiLai: !!co.doi_vpn }); } else await tatVpn(ctx);
     const viec = [];
     const catClip = async (v, x) => {
       const buf = await taiVideo(v.page, x.src), bam = crypto.createHash("sha1").update(buf).digest("hex");
@@ -762,20 +778,21 @@ async function lenhNhieuVideo([tep], co) {
     const daDong = (e) => /has been closed|Target closed/i.test(String(e.message));
     // Tin có thể chưa tới Muse: lát nữa xem danh sách chat, không có mới gửi lại ⇒ không bao giờ tạo trùng.
     const guiHut = (v, e) => {
-      if (co.chi_tai || daDong(e) || ["chua-dang-nhap", "khong-thay-o-anh"].includes(e.loai)) throw e;      // --chi-tai: không bao giờ gửi tin mới
+      if (co.chi_tai || daDong(e) || ["chua-dang-nhap", "khong-thay-o-anh", "vpn"].includes(e.loai)) throw e;      // --chi-tai: không bao giờ gửi tin mới
       if (++v.hut > GUI_HUT) { v.loi = goiLoi(new LoiMuse(MA.giaoDien, "khong-gui-duoc", "Mạng VPN chập chờn, Muse không nhận được tin nhắn", "Bấm Chạy tiếp để gửi lại, cảnh này chưa tốn lượt")); baoBuoc(v.so, "loi"); return; }
       v.hen = Date.now() + 10_000; v.kiem = true; v.chuaCoChat = false;
       baoBuoc(v.so, "gui-hut", { lan: v.hut });
     };
     for (const c of ds) {
       const chu = c.moTa.replace(/\s+/g, " ").trim();
-      const v = { c, so: c.so, lan: 0, hut: 0, cu: new Set(), moc: mocRieng(chu), dau: dauRieng(chu), chuCu: "", doiLuc: Date.now() };
+      const v = { c, so: c.so, lan: 0, hut: 0, cu: new Set(c.boQua || []), moc: mocRieng(chu), dau: dauRieng(chu), chuCu: "", doiLuc: Date.now() };
       viec.push(v);
       try {
         v.page = await ctx.newPage();
         if (nghen && !c.url && viec.length > 1) { v.hen = Date.now(); v.choLuot = true; baoBuoc(v.so, "cho-luot"); continue; }   // dò đường: chờ cảnh đầu ra clip đã
-        await taiLai(v.page, c.url || `${MUSE_URL}thread/new`);
-        const t = await choTrang(v.page);
+        let t;
+        if (c.url) { await taiLai(v.page, c.url); t = await choTrang(v.page); }
+        else { baoBuoc(v.so, "noi-vpn"); t = await moQuaVpn(ctx, v.page, `${MUSE_URL}thread/new`, (lan) => baoBuoc(v.so, "noi-vpn", { lan })); }
         if (t === "chua") throw new LoiMuse(MA.chuaDangNhap, "chua-dang-nhap", "Chưa đăng nhập muse.ai", "Đăng nhập lại acc này ở tool Quản lý Chrome");
         if (c.url) { v.guiLuc = v.doiLuc = v.taiLuc = Date.now(); baoBuoc(v.so, "dang-tao"); continue; }
         await guiCanh(v);
@@ -800,8 +817,8 @@ async function lenhNhieuVideo([tep], co) {
                 if (u) { v.guiLuc = v.doiLuc = v.taiLuc = Date.now(); v.chuCu = ""; baoBuoc(v.so, "dang-tao", { url: u }); continue; }
               }
               if (!coVpn) { await batVpn(ctx); coVpn = true; }      // lượt này mở lên chỉ để lấy video về, chưa bật VPN
-              await taiLai(v.page, `${MUSE_URL}thread/new`);
-              await choTrang(v.page);
+              baoBuoc(v.so, "noi-vpn");
+              await moQuaVpn(ctx, v.page, `${MUSE_URL}thread/new`, (lan) => baoBuoc(v.so, "noi-vpn", { lan }));
               await guiCanh(v);
             } catch (e) { guiHut(v, e); }
             continue;
