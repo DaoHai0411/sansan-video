@@ -142,13 +142,44 @@ let hetHan = {};
 try { hetHan = JSON.parse(fs.readFileSync(TEP_HET, "utf8")) || {}; } catch {}
 const luuHet = () => fs.writeFileSync(TEP_HET, JSON.stringify(hetHan, null, 1));
 function goiHoSo() {
-  return { ds: tatCaHoSo().map((h) => ({ ...h, tt: ttHoSo[h.id] || null, hanMuc: hanMuc[h.id] || null, hetDen: hetHan[h.id] > Date.now() ? hetHan[h.id] : null })), dangDung: hoSo.dangDung, dangDangNhap, dn: dn && { id: dn.id, buoc: dn.buoc, lan: dn.lan } };
+  return { ds: tatCaHoSo().map((h) => ({ ...h, tt: ttHoSo[h.id] || null, hanMuc: hanMuc[h.id] || null, hetDen: hetHan[h.id] > Date.now() ? hetHan[h.id] : null })), dangDung: hoSo.dangDung, dangDangNhap, dn: dn && { id: dn.id, buoc: dn.buoc, lan: dn.lan, tuDong: !!dn.tuDong }, choDn: hangDn };
 }
 const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Hộp thư tạm kiểu tuan89.site: <gốc>/api/temp-mail/inbox?email=… trả { messages: [{ id, from_email, otp_code, … }] } (đo 20/12)
+async function docHopThu(h) {
+  const r = await fetch(`${new URL(h.hopThu).origin}/api/temp-mail/inbox?email=${encodeURIComponent(h.email)}`, { signal: AbortSignal.timeout(10_000), headers: { "user-agent": "Mozilla/5.0" } });
+  return ((await r.json()).messages || []).filter((m) => /^\w{4,10}$/.test(m.otp_code || "") && /meta/i.test(`${m.from_email} ${m.sender_name}`));
+}
+// Đăng nhập lần lượt từng acc: mỗi lúc chỉ một Chrome chạy
+const hangDn = [];
+let dangChayDn = false;
+async function xepDn(h) {
+  if (!hangDn.includes(h.id) && dn?.id !== h.id) hangDn.push(h.id);
+  phatHoSo();
+  if (dangChayDn) return;
+  dangChayDn = true;
+  try { while (hangDn.length) { const x = hoSo.ds.find((y) => y.id === hangDn.shift()); if (x?.email) await dangNhapOtp(x).catch((e) => console.error(`Đăng nhập ${x.id} lỗi: ${e.message}`)); } }
+  finally { dangChayDn = false; dn = null; dangDangNhap = null; phatHoSo(); }
+}
 async function dangNhapOtp(h) {
   dn = { id: h.id, buoc: "mo-muse" }; dangDangNhap = h.id; phatHoSo();
+  // Có link hộp thư: nhớ các thư đang có, lát nữa thư nào mới tới là mã của lượt này. 3 phút không thấy thì hiện ô cho anh tự dán.
+  const thuCu = new Set(), luot = dn;
+  if (h.hopThu) try { for (const m of await docHopThu(h)) thuCu.add(m.id); } catch { /* hộp thư lỗi: vẫn đăng nhập, anh tự dán mã */ }
+  let dangDo = false;
+  const doMa = async () => {
+    if (dangDo) return;
+    dangDo = true; luot.tuDong = true; phatHoSo();
+    const het = Date.now() + 180_000;
+    while (dn === luot && ["cho-otp", "sai-otp"].includes(luot.buoc) && Date.now() < het) {
+      const m = (await docHopThu(h).catch(() => [])).find((x) => !thuCu.has(x.id));
+      if (m && dn === luot && luot.p) { thuCu.add(m.id); luot.p.stdin.write(`otp ${m.otp_code}\n`); luot.buoc = "kiem"; dangDo = false; phatHoSo(); return; }
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+    dangDo = false; luot.tuDong = false; if (dn === luot) phatHoSo();
+  };
   const kq = await chayMuse(["dang-nhap-otp", "--ho-so", h.id, "--email", h.email], { hetGioMs: 40 * 60_000,
-    tienDo: (t) => { if (t.dn && dn) { dn.buoc = t.dn; dn.lan = t.lan; phatHoSo(); } }, nhanTienTrinh: (p) => { if (dn) { dn.p = p; if (dn.huy) p.stdin.write("dung\n"); } } });
+    tienDo: (t) => { if (t.dn && dn) { dn.buoc = t.dn; dn.lan = t.lan; phatHoSo(); if (h.hopThu && ["cho-otp", "sai-otp"].includes(t.dn)) doMa(); } }, nhanTienTrinh: (p) => { if (dn) { dn.p = p; if (dn.huy) p.stdin.write("dung\n"); } } });
   ttHoSo[h.id] = { dang_nhap: kq.status === "ok", luc: Date.now(), loi: kq.status === "ok" || dn?.huy ? undefined : [kq.error?.detail, kq.error?.remediation].filter(Boolean).join(". ") };
   ghiHanMuc(h.id, kq.han_muc);
   if (kq.status === "ok" && hetHan[hoSo.dangDung] > Date.now() && !(hetHan[h.id] > Date.now())) hoSo.dangDung = h.id;      // acc đang dùng đã hết lượt thì chuyển sang acc vừa thêm
@@ -333,13 +364,36 @@ const may = http.createServer(async (req, res) => {
       const b = await docBody(req), email = String(b.email || "").trim().toLowerCase();
       if (email && !MAIL.test(email)) return guiJson(res, 400, { loi: "Mail chưa đúng" });
       if (email && hoSo.ds.some((h) => h.email === email)) return guiJson(res, 409, { loi: "Mail này đã có trong danh sách" });
-      if (email && dangDangNhap) return guiJson(res, 409, { loi: "Đang đăng nhập một acc khác, xong rồi thêm tiếp" });
       let n = hoSo.ds.length + 1;
       while (hoSo.ds.some((h) => h.id === `muse-${n}`)) n++;
       const h = { id: `muse-${n}`, ten: String(b.ten || "").trim().slice(0, 40) || `Muse ${n}`, ...(email ? { email } : {}) };
       hoSo.ds.push(h); luuHoSo(); phatHoSo();
       guiJson(res, 200, { ok: true, hoSo: h });
-      if (email) dangNhapOtp(h);
+      if (email) xepDn(h);
+      return;
+    }
+    // Dán cả danh sách: mỗi dòng "mail" hoặc "mail|link hộp thư". Acc đã đăng nhập thì chỉ ghi thêm link hộp thư, không đăng nhập lại.
+    if (req.method === "POST" && p === "/api/ho-so/nhieu") {
+      const dong = String((await docBody(req)).ds || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 100);
+      const kq = { them: 0, coSan: 0, sai: [] }, xep = [];
+      for (const d of dong) {
+        const [mail, link = ""] = d.split("|").map((x) => x.trim()), email = mail.toLowerCase();
+        let hop = "";
+        try { if (link) { const u = new URL(link); if (u.protocol !== "https:") throw 0; hop = u.href; } } catch { kq.sai.push(d.slice(0, 60)); continue; }
+        if (!MAIL.test(email)) { kq.sai.push(d.slice(0, 60)); continue; }
+        let h = hoSo.ds.find((x) => x.email === email);
+        if (h) { kq.coSan++; if (hop) h.hopThu = hop; if (ttHoSo[h.id]?.dang_nhap) continue; }
+        else {
+          let n = hoSo.ds.length + 1;
+          while (hoSo.ds.some((x) => x.id === `muse-${n}`)) n++;
+          h = { id: `muse-${n}`, ten: `Muse ${n}`, email, ...(hop ? { hopThu: hop } : {}) };
+          hoSo.ds.push(h); kq.them++;
+        }
+        xep.push(h);
+      }
+      luuHoSo();
+      guiJson(res, 200, kq);
+      for (const h of xep) xepDn(h);
       return;
     }
     const mHs = /^\/api\/ho-so\/([a-z0-9-]+)\/(chon|doi-ten|xoa|dang-nhap|mo|han-muc|dang-nhap-otp|otp|huy)$/.exec(p);
@@ -367,14 +421,13 @@ const may = http.createServer(async (req, res) => {
         dn.p.stdin.write(`otp ${ma}\n`); dn.buoc = "kiem"; phatHoSo();
         return guiJson(res, 200, { ok: true });
       }
-      if (viec === "huy") { if (dn?.id === id) { dn.huy = true; dn.p?.stdin.write("dung\n"); } return guiJson(res, 200, { ok: true }); }
+      if (viec === "huy") { const i = hangDn.indexOf(id); if (i >= 0) hangDn.splice(i, 1); if (dn?.id === id) { dn.huy = true; dn.p?.stdin.write("dung\n"); } phatHoSo(); return guiJson(res, 200, { ok: true }); }
       if (viec === "dang-nhap-otp") {
         const email = String((await docBody(req)).email || h.email || "").trim().toLowerCase();
         if (!MAIL.test(email)) return guiJson(res, 400, { loi: "Nhập mail của acc này" });
-        if (dangDangNhap) return guiJson(res, 409, { loi: "Đang đăng nhập một acc khác, xong rồi làm tiếp" });
         h.email = email; luuHoSo();
         guiJson(res, 200, { ok: true });
-        dangNhapOtp(h); return;
+        xepDn(h); return;
       }
       if (viec === "doi-ten") {
         const b = await docBody(req);
