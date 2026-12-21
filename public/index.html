@@ -752,7 +752,7 @@
   @media (max-width: 1080px) { .taLuoi { gap: 14px; } .taChu { padding: 140px 16px 16px; } .theApp .taChu b { font-size: 20px; } .theApp .bieu, .taMui { top: 12px; width: 36px; height: 36px; } .theApp .bieu { left: 12px; border-radius: 11px; } .taMui { right: 12px; } }
   @media (max-width: 760px) {
     .taLuoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .theApp, .theApp:hover { border-radius: 20px; }
-    .theApp:first-child { grid-column: 1 / -1; } .theApp:first-child .taChu { padding: 170px 18px 18px; } .theApp:first-child .taChu b { font-size: 27px; }
+    .theApp:first-child { grid-column: 1 / -1; } .theApp:last-child:nth-child(even) { grid-column: 1 / -1; aspect-ratio: 16/10; } .theApp:first-child .taChu { padding: 170px 18px 18px; } .theApp:first-child .taChu b { font-size: 27px; }
     .theApp:not(:first-child) .taChu { padding: 105px 14px 14px; } .theApp:not(:first-child) .taChu b { font-size: 17px; } .theApp:not(:first-child) .taMui { display: none; } .taNen > svg { width: 56px; height: 56px; margin-bottom: 24px; }
   }
   @media (hover: none) { .theApp:first-child .taHe { grid-template-rows: 1fr; opacity: 1; } .theApp:not(:first-child) .taHe { display: none; } }
@@ -772,7 +772,6 @@
     <a class="muc" href="#mini-app/review" data-trang="mini-app" title="Review sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg><span>Review sản phẩm</span><span class="dem" id="demRv" hidden></span></a>
     <a class="muc" href="#lich-su" data-trang="lich-su" title="Lịch sử"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Lịch sử</span></a>
     <a class="muc" href="#tai-khoan" data-trang="tai-khoan" title="Tài khoản"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span>Tài khoản</span></a>
-    <a class="muc" href="#tao-app" data-trang="tao-app" title="Tạo app AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg><span>Tạo app AI</span></a>
   </nav>
   <div class="menuCuoi">
     <button type="button" class="muc" id="menuHd" title="Hướng dẫn từng bước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/></svg><span>Hướng dẫn từng bước</span></button>
@@ -818,7 +817,6 @@
     <div class="taLuoi">
       <a class="theApp" href="#mini-app/review"><div class="taNen" data-mau="Review sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Review sản phẩm</b><div class="taHe"><div><span class="taNut">Tạo video</span></div></div></div></a>
       <a class="theApp" href="#studio"><div class="taNen" data-mau="Studio AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Studio AI</b><div class="taHe"><div><span class="taNut">Mở Studio</span></div></div></div></a>
-      <a class="theApp" href="#tao-app"><div class="taNen" data-mau=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Tạo app AI</b><div class="taHe"><div><span class="taNut">Tạo app</span></div></div></div></a>
     </div>
     <div class="ganDay" id="ganDay" hidden><h3>Video gần đây<a href="#lich-su">Xem tất cả</a></h3><div></div></div>
   </div>
@@ -866,7 +864,6 @@
   <form class="tkThem" id="tkThem"><textarea id="tkMail" rows="1" placeholder="Dán mail hoặc mail|link hộp thư, mỗi dòng một acc" autocomplete="off" spellcheck="false" required aria-label="Danh sách mail của acc Muse"></textarea><button class="nut chinh">Thêm tài khoản</button></form>
   <div class="tkDs" id="tkDs"></div>
 </div></div></section>
-<section class="trang" data-trang="tao-app" hidden><div class="rong"><div><span class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20 14 10"/><path d="m17.5 12.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L15.5 14.5l1.5-.5z"/></svg></span><b>Tạo app AI</b>Sắp có</div></div></section>
 </div>
 
 <button type="button" class="hdNut" id="hdNut" title="Hướng dẫn từng bước" aria-label="Hướng dẫn từng bước"></button>
@@ -881,7 +878,7 @@
 const $ = (s) => document.querySelector(s);
 
 // ─── Menu trái: chuyển trang theo #hash, thu gọn nhớ trong máy ───────────────
-const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "lich-su": "Lịch sử", "tao-app": "Tạo app AI" };
+const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "lich-su": "Lịch sử" };
 function doiTrang() {
   const [goc, con] = location.hash.slice(1).split("/");
   const t = TEN_TRANG[goc] ? goc : "studio";
@@ -913,7 +910,7 @@ function timKiem() {
   const q = khongDau($("#tim").value.trim()), kq = $("#timKq");
   kq.hidden = !q; $("#menuNav").hidden = !!q;
   if (!q) return;
-  const ds = [["Studio AI", "Trang", "#studio"], ["App", "Trang", "#mini-app"], ["Review sản phẩm", "App", "#mini-app/review"], ["Lịch sử", "Trang", "#lich-su"], ["Tạo app AI", "Trang", "#tao-app"],
+  const ds = [["Studio AI", "Trang", "#studio"], ["App", "Trang", "#mini-app"], ["Review sản phẩm", "App", "#mini-app/review"], ["Lịch sử", "Trang", "#lich-su"],
     ...rvDs.map((x) => [x.ten, "Video review", `#mini-app/review/${x.id}`, `rv-${x.id}`]),
     ...tinNhan.filter((m) => m.vai === "nguoi").reverse().map((m) => [m.noiDung, "Studio AI", "#studio", `t-${m.id}`])]
     .filter((x) => khongDau(x[0]).includes(q)).slice(0, 12);
@@ -1628,7 +1625,7 @@ function hdToi(i) {
 }
 function hdMo() {
   const h = location.hash;
-  hdBuoc = h.startsWith("#mini-app/review") ? BUOC_REVIEW : h.startsWith("#mini-app") || h === "#tao-app" ? BUOC_APP : BUOC_STUDIO;
+  hdBuoc = h.startsWith("#mini-app/review") ? BUOC_REVIEW : h.startsWith("#mini-app") ? BUOC_APP : BUOC_STUDIO;
   document.body.classList.remove("moMenuDt"); document.body.classList.add("dangHd");
   chao.hidden = true;
   $("#hdLo").hidden = $("#hdHop").hidden = false;
