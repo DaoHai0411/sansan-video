@@ -6,7 +6,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { MIEN, taGiong } from "./giong.mjs";
 import { APP, chiaLoi, loiDanApp, docKichBanApp, canhMacDinhApp, moTaApp, laTay } from "./kich-ban-app.mjs";
-import { timDiem, canhGio, ngheLoi, mocTuNghe, veLenVideo } from "./hieu-ung.mjs";
+import { timDiem, canhGio, datCho, ngheLoi, mocTuNghe, veLenVideo } from "./hieu-ung.mjs";
 import { chuHoaNam } from "./tuoi.mjs";
 
 // Đồng bộ 3 cảnh: ba clip tạo riêng nên mỗi clip phải nhận y nguyên một đoạn tả người, đồ mặc, nơi quay, giọng (19/12: không có đoạn này thì cảnh 1 vest đen, cảnh 3 đồ kem).
@@ -314,7 +314,8 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         { hetGioMs: 600_000 });
       if (coHu) {
         r.buoc = "hieu-ung"; r.batDau = Date.now(); bao(r);
-        const diem = canhGio(r.app, timDiem(r.app, noi, { chuDe: r.ten, hien: r.hien }), dem.map((x, i) => ({ ...x, batDau: batDau[i] })), dVideo, mocTuNghe(noi, await ngheLoi(path.join(thuMuc, "nen.mp4"))));
+        const xem = await ngheLoi(path.join(thuMuc, "nen.mp4"));
+        const diem = datCho(canhGio(r.app, timDiem(r.app, noi, { chuDe: r.ten, hien: r.hien }), dem.map((x, i) => ({ ...x, batDau: batDau[i] })), dVideo, mocTuNghe(noi, xem.chu)), xem.mat, W, H);
         await veLenVideo({ app: r.app, diem, vao: path.join(thuMuc, "nen.mp4"), ra, W, H, dai: dVideo });
         fs.rmSync(path.join(thuMuc, "nen.mp4"), { force: true });
       }

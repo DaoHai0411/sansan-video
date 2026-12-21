@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { CAN, CHI, canChi, cachDocNam, chuHoaNam, timNam } from "./tuoi.mjs";
+import { CAN, CHI, canChi, cachDocNam, chuHoaNam, menh, timNam } from "./tuoi.mjs";
 
 const GOC = path.dirname(fileURLToPath(import.meta.url));
 const tach = (loi) => String(loi || "").trim().split(/\s+/).filter(Boolean);
@@ -39,7 +39,9 @@ function diemPhongThuy(cacLoi, chuDe) {
     // năm đi liền con giáp: gộp thành một huy hiệu "Tuổi Quý Mùi · 2003"
     for (const e of namThat.filter((x) => x.loai === "nam")) { const g = namThat.find((o) => o.loai === "con-giap" && !o.phu && Math.abs(o.i - e.i) <= e.dai + 5 && canChi(e.nam).endsWith(o.chi) && (!o.can || canChi(e.nam).startsWith(o.can))); if (g) { g.phu = `Sinh năm ${e.nam}`; e.bo = true; if (!g.can) g.chu = `Tuổi ${canChi(e.nam)}`; g.i = Math.min(g.i, e.i); } }
     for (const [loai, cum, chu] of CHU_KY) for (const c of cum) { const i = timCum(tu, c); if (i < 0) continue; const khoa = ["hop", "ky"].includes(loai) ? "" : loai; if (khoa && daCo.has(khoa)) break; if (khoa) daCo.add(khoa); them(i, tach(c).length, { loai, chu: ["hop", "ky"].includes(loai) && /hợp$|xung$|khắc$|sinh$|kỵ$/.test(c) && tach(c).length > 1 && !/^rất/.test(c) ? c[0].toUpperCase() + c.slice(1) : chu }); namThat.push(ra.at(-1)); break; }
-    return namThat.filter((e) => !e.bo).sort((a, b) => a.i - b.i);
+    // goc: đúng tuổi / mệnh đang được hỏi, luôn đứng bên trái; tuổi đem so đứng bên phải
+    const cuaMinh = timNam(chuDe), laGoc = (e) => cuaMinh.some((n) => (e.loai === "nam" ? e.nam === n : e.loai === "con-giap" ? canChi(n).endsWith(e.chi) && (!e.can || canChi(n).startsWith(e.can)) : e.loai === "menh" && menh(n) === e.hanh));
+    return namThat.filter((e) => !e.bo).sort((a, b) => a.i - b.i).map((e) => (laGoc(e) ? { ...e, goc: true } : e));
   });
 }
 // hien: [{ khi: cụm nguyên văn trong lời, chu, loai }] do người viết kịch bản đưa; cụm không còn trong lời (đã sửa) thì bỏ
@@ -50,12 +52,12 @@ export function timDiem(app, cacLoi, { chuDe = "", hien } = {}) {
   if (app === "dao-ly") return d.map((ds, k) => { if (ds.length) return ds.slice(0, 1); const v = cacLoi[k].split(/[.,;:!?…]+/).map((x) => x.trim()).filter((x) => { const n = tach(x).length; return n >= 5 && n <= 14; }).at(-1); return v ? [{ i: timCum(tach(cacLoi[k]).map(gon), v), dai: tach(v).length, chu: v[0].toUpperCase() + v.slice(1) }] : []; });
   let so = 0; return d.map((ds) => { let hang = 0; return ds.slice(0, 6).map((e) => (e.loai === "buoc" ? { ...e, so: ++so } : { ...e, loai: "nguyen-lieu", hang: hang++ % 4 })); });
 }
-// Nghe lại video để biết chữ nào nói ở giây nào thật (Muse có lúc nói lặp cả câu, đo 21/12 lệch hơn 1 giây). Không nghe được thì trả null, canh theo số tiếng.
+// Nghe lại video để biết chữ nào nói ở giây nào thật (Muse có lúc nói lặp cả câu, đo 21/12 lệch hơn 1 giây). Kèm chỗ có mặt người để hiệu ứng tránh ra. Không nghe được thì chu = null, canh theo số tiếng.
 export function ngheLoi(tep, giay = 90) {
   return new Promise((ok) => {
     const p = spawn("python", [path.join(GOC, "nghe-loi.py"), tep], { windowsHide: true, env: { ...process.env, PYTHONIOENCODING: "utf8" } }); let ra = "";
     p.stdout.on("data", (d) => { ra += d; }); const hen = setTimeout(() => p.kill(), giay * 1000);
-    p.on("error", () => { clearTimeout(hen); ok(null); }); p.on("close", (m) => { clearTimeout(hen); try { ok(m === 0 ? JSON.parse(ra) : null); } catch { ok(null); } });
+    p.on("error", () => { clearTimeout(hen); ok({ chu: null, mat: [] }); }); p.on("close", (m) => { clearTimeout(hen); try { ok(m === 0 ? JSON.parse(ra) : { chu: null, mat: [] }); } catch { ok({ chu: null, mat: [] }); } });
   });
 }
 const khongDau = (x) => gon(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
@@ -85,11 +87,32 @@ export function canhGio(app, diem, canh, dVideo, moc = null) {
   ds.sort((a, b) => a.tu - b.tu);
   if (app === "phong-thuy") {
     if (!ds.length || ds[0].tu > 2.6) ds.unshift({ loai: "la-ban", chu: "", tu: .15, keo: 0 });
-    const ra = [];
-    for (const e of ds) { if (e.loai === "tien") { e.den = e.tu + 2.6; ra.push(e); continue; } const c = ra.findLast((x) => x.loai !== "tien"); if (c) { if (c.chu && c.chu === e.chu && e.tu - c.tu < 4) continue; if (e.tu < c.tu + 1.05) e.tu = c.tu + 1.05; c.den = Math.min(c.den, e.tu); } e.den = e.tu + Math.max(2.3, e.keo + 1.1); ra.push(e); }
+    // Hai chỗ đứng: trái và phải người nói. Bên nào trống thì vào bên đó, cả hai trống thì đổi bên so với lần trước.
+    const ra = [], dang = { trai: null, phai: null }, kia = { trai: "phai", phai: "trai" }, coGoc = ds.some((e) => e.goc); let truoc = "trai";
+    for (const e of ds) {
+      if (e.loai === "tien") { e.den = e.tu + 2.6; ra.push(e); continue; }
+      if (["trai", "phai"].some((b) => dang[b]?.chu && dang[b].chu === e.chu && e.tu - dang[b].tu < 4)) continue;
+      const trong = (b) => !dang[b] || dang[b].den <= e.tu, vuaVao = (b) => dang[b] && e.tu < dang[b].tu + 1.05;
+      let b = e.goc ? "trai" : coGoc && e.loai === "con-giap" ? "phai" : coGoc && ["hop", "ky", "hy"].includes(e.loai) ? "trai" : trong(kia[truoc]) ? kia[truoc] : trong(truoc) ? truoc : dang.trai.goc && !vuaVao("phai") ? "phai" : dang.trai.tu < dang.phai.tu ? "trai" : "phai";
+      if (vuaVao(b) && !vuaVao(kia[b])) b = kia[b];
+      if (vuaVao(b)) e.tu = dang[b].tu + 1.05;
+      if (dang[b]) dang[b].den = Math.min(dang[b].den, e.tu);
+      e.ben = b; e.den = e.tu + Math.max(3.2, e.keo + 1.6); dang[b] = e; truoc = b; ra.push(e);
+    }
     return ra.filter((e) => e.tu < dVideo - .5).map((e) => ({ ...e, den: Math.min(e.den, dVideo - .05) }));
   }
   return ds.map((e, i) => { const sau = ds.slice(i + 1).find((x) => x.loai === "buoc"); const den = app === "dao-ly" ? Math.min(dVideo - .05, e.tu + Math.max(3, e.keo + 1.6)) : e.loai === "buoc" ? Math.min(e.het - .2, e.tu + 4.2, sau && e.het === sau.het ? sau.tu : 1e9) : Math.min(e.het - .2, dVideo); return { ...e, den }; }).filter((e) => e.den - e.tu > .6);
+}
+// Chỗ đặt từng hiệu ứng: khoảng trống giữa mép khung và mặt người, ngang tầm mặt. mat: [[giây, x, y, rộng, cao]] theo tỉ lệ khung
+export function datCho(ds, mat, W, H) {
+  const doc = H > W, giua = (v) => v.sort((a, b) => a - b)[v.length >> 1];
+  return ds.map((e) => {
+    if (!e.ben) return e;
+    let m = (mat || []).filter(([t]) => t >= e.tu - .4 && t <= e.den + .2); if (!m.length) m = [[0, doc ? .29 : .4, doc ? .23 : .2, doc ? .36 : .2, doc ? .2 : .36]];
+    const trai = Math.min(...m.map((q) => q[1])) * W, phai = Math.max(...m.map((q) => q[1] + q[3])) * W, y0 = giua(m.map((q) => q[2])) * H, cao = giua(m.map((q) => q[4])) * H;
+    const rong = e.ben === "trai" ? trai : W - phai, lon = Math.min(W, H), R = Math.max(lon * .125, Math.min(lon * .145, rong * .46)), le = Math.max(R + lon * .02, Math.min(rong / 2, lon * .24));
+    return { ...e, x: Math.round(e.ben === "trai" ? le : W - le), y: Math.round(Math.max(R * 1.3, Math.min(H * .62, y0 + cao * .42))), R: Math.round(R) };
+  });
 }
 export async function veLenVideo({ app, diem, vao, ra, W, H, dai, fps = 24 }) {
   const { chromium } = await import("playwright-core");

@@ -43,11 +43,11 @@ function boi(x, y, R, t, mau, kieu, so = 26) {      // hạt bay quanh: lên (l�
     c.restore();
   }
 }
-// ── Phong thủy: huy hiệu ở phần dưới khung, chữ ngay bên dưới ──
+// ── Phong thủy: huy hiệu đứng bên trái hoặc phải người nói (e.x, e.y, e.R do datCho tính), chữ ngay bên dưới ──
 function phongThuy(e, t, d) {
-  const doc = H > W, x = doc ? W / 2 : W * .84, y = doc ? H * .715 : H * .5, R = doc ? W * .205 : H * .2, vao = nay(t / .45), mo = kep(t / .25) * kep((d - t) / .3), yc = y + R + (doc ? 62 : 48);
+  const R = e.R || Math.min(W, H) * .15, x = e.x || (e.ben === "trai" ? R * 1.3 : W - R * 1.3), y = e.y || H * .32, vao = nay(t / .45), mo = kep(t / .25) * kep((d - t) / .3), lech = (e.ben === "trai" ? -1 : 1) * (1 - ra3(t / .5)) * R * 1.2;
   c.save(); c.globalAlpha = mo;
-  if (e.loai !== "tien") nenToi(x, y + R * .35, R * 2.5);
+  if (e.loai !== "tien") { c.translate(lech, 0); nenToi(x, y + R * .5, R * 2.3, .58); }
   c.translate(x, y); c.scale(.6 + .4 * vao, .6 + .4 * vao); c.translate(-x, -y);
   if (e.loai === "la-ban") laBan(x, y, R * 1.12, t * .55);
   else if (e.loai === "con-giap") {
@@ -77,7 +77,13 @@ function phongThuy(e, t, d) {
     for (let i = 0; i < 34; i++) { const s = W * (.03 + ng(i) * .032), py = -s * 2 + (t - ng(i + 4) * .9) * H * (.55 + ng(i + 8) * .35), px = ng(i + 2) * W, q = Math.cos(t * 7 + i); if (py < -s * 2 || py > H + s) continue; c.save(); c.translate(px, py); c.scale(Math.max(.12, Math.abs(q)), 1); const g = c.createLinearGradient(0, -s, 0, s); g.addColorStop(0, "#fff0b0"); g.addColorStop(1, "#c98a17"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, s, 0, 7); c.fill(); c.strokeStyle = "#8a5a0a"; c.lineWidth = s * .12; c.stroke(); c.fillStyle = "rgba(90,50,0,.85)"; c.fillRect(-s * .28, -s * .28, s * .56, s * .56); c.restore(); }
   }
   c.setTransform(1, 0, 0, 1, 0, 0);
-  if (e.chu && e.loai !== "nam" && e.loai !== "tien") { const rong = doc ? W * .86 : W * .3, co = vuaChu(e.chu, doc ? 66 : 46, rong); c.globalAlpha = mo * kep((t - .18) / .25); const yy = yc + (1 - ra3((t - .18) / .4)) * 26; chu(e.chu, x, yy, co); if (e.phu) chu(e.phu, x, yy + co * .95, vuaChu(e.phu, co * .56, rong, SANS, 600), { font: SANS, dam: 600, mau: "#fff8e6" }); }
+  if (e.chu && e.loai !== "nam" && e.loai !== "tien") {
+    // "Tuổi Nhâm Ngọ" xếp hai dòng cho vừa bề ngang một bên; chữ dài khác thì ngắt đôi
+    const rong = 2 * Math.min(x, W - x) - 14, m = /^(Tuổi|Mệnh|Hướng) (.+)$/.exec(e.chu), tu = e.chu.split(" "), dong = m ? [[m[1], .62], [m[2], 1]] : tu.length > 2 ? [[tu.slice(0, Math.ceil(tu.length / 2)).join(" "), 1], [tu.slice(Math.ceil(tu.length / 2)).join(" "), 1]] : [[e.chu, 1]];
+    if (e.phu) dong.push([e.phu, .5, 1]);
+    c.translate(lech, 0); let yy = y + R + 12; const co = Math.min(...dong.map(([s, k, phu]) => vuaChu(s, Math.round(R * .58 * k), rong, phu ? SANS : FONT, phu ? 600 : 700) / k));
+    dong.forEach(([s, k, phu], i) => { const z = co * k, v = ra3((t - .18 - i * .08) / .4); yy += z * .62; c.globalAlpha = mo * kep((t - .18 - i * .08) / .25); chu(s, x, yy + (1 - v) * 18, z, phu ? { font: SANS, dam: 600, mau: "#fff8e6" } : {}); yy += z * .58; });
+  }
   c.restore();
 }
 // ── Đạo lý: câu đắt nhất hiện từng chữ ──
