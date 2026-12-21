@@ -868,6 +868,7 @@
         <div class="truong" data-app="phong-thuy dao-ly nau-an"><label>Thời lượng</label><div class="doan"><button type="button" class="chip" data-giay="1">10 giây</button><button type="button" class="chip" data-giay="2">20 giây</button><button type="button" class="chip bat" data-giay="3">30 giây</button></div></div>
         <div class="truong" data-app="mv"><label for="mvLoi">Lời bài hát <small>nên có</small></label><textarea id="mvLoi" rows="6" maxlength="6000" placeholder="Dán cả bài vào đây"></textarea></div>
         <div class="truong" data-app="mv"><label>Độ dài</label><div class="doan"><button type="button" class="chip bat" data-mvdai="30">30 giây</button><button type="button" class="chip" data-mvdai="60">1 phút</button><button type="button" class="chip" data-mvdai="90">1 phút 30</button><button type="button" class="chip" data-mvdai="0">Cả bài</button></div><span class="demChu" id="mvTon"></span></div>
+        <div class="truong" data-app="mv"><label>Cảnh phụ</label><div class="doan"><button type="button" class="chip" data-mvphu="khong">Không</button><button type="button" class="chip bat" data-mvphu="vua">Vừa</button><button type="button" class="chip" data-mvphu="nhieu">Nhiều</button></div></div>
         <div class="truong" data-app="mv"><label>Màu phim</label><div class="doan"><button type="button" class="chip bat" data-mvmau="">Tự chọn</button><button type="button" class="chip" data-mvmau="am">Ấm</button><button type="button" class="chip" data-mvmau="lanh">Lạnh</button><button type="button" class="chip" data-mvmau="sang">Trong sáng</button><button type="button" class="chip" data-mvmau="hoai-co">Hoài cổ</button></div></div>
         <div class="truong" data-app="phong-thuy dao-ly nau-an"><label>Kịch bản</label><div class="doan"><button type="button" class="chip bat" data-kieu="goi-y">Gợi ý 3 kịch bản</button><button type="button" class="chip" data-kieu="tu-viet">Tự viết</button></div>
           <div id="rvTuViet" hidden><textarea id="rvLoi" rows="6" maxlength="2000" placeholder="Dán hoặc gõ lời muốn người mẫu nói" aria-label="Lời tự viết"></textarea><span class="demChu" id="rvLoiDem"></span></div></div>
@@ -1342,7 +1343,7 @@ cot.addEventListener("click", async (e) => {
 
 
 // ─── App: Review sản phẩm ────────────────────────────────────────────────────
-let rvDs = [], rvNhac = null, rvGiong = "nu", rvMien = "nam", rvKhung = "9:16", rvChon = "nguoi", rvGiay = 3, rvTu = false, rvDaDat = false, appDang = "review", mvDai = 30, mvMau = "";
+let rvDs = [], rvNhac = null, rvGiong = "nu", rvMien = "nam", rvKhung = "9:16", rvChon = "nguoi", rvGiay = 3, rvTu = false, rvDaDat = false, appDang = "review", mvDai = 30, mvMau = "", mvPhu = "vua";
 const rvAnh = { nguoi: [], sp: [], do: [], canh: [], mon: [] }, RV_TOI_DA = { nguoi: 1, sp: 3, do: 2, canh: 1, mon: 1 };
 const toiDaAnh = (l) => (l === "do" && appDang === "nau-an" ? 1 : RV_TOI_DA[l]);
 const docTep = (f) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
@@ -1397,12 +1398,12 @@ const giayTu = (x) => { const m = String(x).trim().split(":").map(Number); retur
 function veMv() {
   const au = $("#mvAu"), co = appDang === "mv" && rvNhac; $("#mvNghe").hidden = !co; $("#mvTen").textContent = co ? rvNhac.ten : "";
   if (co && au.dataset.ten !== rvNhac.ten + rvNhac.dataUrl.length) { au.dataset.ten = rvNhac.ten + rvNhac.dataUrl.length; au.src = rvNhac.url; $("#mvTu").value = "0:00"; } if (!co) { au.pause(); }
-  const dai = Number.isFinite(au.duration) && co ? Math.max(0, au.duration - giayTu($("#mvTu").value)) : 0, T = Math.min(mvDai || dai, dai || mvDai, 240), n = T ? Math.max(1, Math.ceil(T / 10.2 - .02)) : 0;
+  const dai = Number.isFinite(au.duration) && co ? Math.max(0, au.duration - giayTu($("#mvTu").value)) : 0, T = Math.min(mvDai || dai, dai || mvDai, 240), n0 = T ? Math.max(1, Math.ceil(T / 10.2 - .02)) : 0, n = n0 + (mvPhu === "khong" ? 0 : mvPhu === "nhieu" ? n0 : Math.ceil(n0 / 2));
   $("#mvTon").textContent = n ? `${n} cảnh · khoảng ${n * 5}% token tuần` : "";
 }
 $("#mvAu").onloadedmetadata = veMv; $("#mvTu").oninput = veMv; $("#mvTu").onchange = () => { $("#mvTu").value = chuGiay(giayTu($("#mvTu").value)); $("#mvAu").currentTime = giayTu($("#mvTu").value); veMv(); };
 $("#mvLay").onclick = () => { $("#mvTu").value = chuGiay($("#mvAu").currentTime); veMv(); }; $("#mvNut").onclick = () => $("#rvTepNhac").click();
-$("#rvForm").addEventListener("click", (e) => { for (const [x, dat] of [["data-mvdai", (v) => { mvDai = Number(v); }], ["data-mvmau", (v) => { mvMau = v; }]]) { const o = e.target.closest(`[${x}]`); if (!o) continue; dat(o.getAttribute(x)); document.querySelectorAll(`[${x}]`).forEach((y) => y.classList.toggle("bat", y === o)); veMv(); } });
+$("#rvForm").addEventListener("click", (e) => { for (const [x, dat] of [["data-mvdai", (v) => { mvDai = Number(v); }], ["data-mvmau", (v) => { mvMau = v; }], ["data-mvphu", (v) => { mvPhu = v; }]]) { const o = e.target.closest(`[${x}]`); if (!o) continue; dat(o.getAttribute(x)); document.querySelectorAll(`[${x}]`).forEach((y) => y.classList.toggle("bat", y === o)); veMv(); } });
 $("#rvLoi").oninput = veLoiTu; $("#rvCanhChu").oninput = veCanhMau;
 $("#rvTep").onchange = async (e) => { const ds = [...e.target.files]; e.target.value = ""; await themAnhRv(rvChon, ds); };
 document.querySelectorAll("[data-tha]").forEach((o) => {
@@ -1449,14 +1450,14 @@ $("#rvForm").onsubmit = async (e) => {
   const nut = $("#rvGui"), goi = (l) => rvAnh[l].map((d) => ({ dataUrl: d })), a = appDang; nut.disabled = true; nut.firstElementChild.textContent = "Đang gửi…";
   try {
     const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: goi("nguoi")[0], nhac: rvNhac && { ten: rvNhac.ten, dataUrl: rvNhac.dataUrl }, dongBo: $("#rvDongBo").checked,
-      ...(a === "review" ? { anhSp: goi("sp") } : { app: a, anhCanh: goi("canh"), khungCanh: $("#rvCanhChu").value, soCanh: rvGiay, anhDo: goi("do"), anhMon: a === "nau-an" ? goi("mon") : [], hieuUng: $("#rvHieuUng").checked, loiGoc: rvTu ? $("#rvLoi").value : "", ...(a === "mv" ? { daiMv: mvDai, tuGiay: giayTu($("#mvTu").value), loiBai: $("#mvLoi").value, mau: mvMau } : {}) }) });
+      ...(a === "review" ? { anhSp: goi("sp") } : { app: a, anhCanh: goi("canh"), khungCanh: $("#rvCanhChu").value, soCanh: rvGiay, anhDo: goi("do"), anhMon: a === "nau-an" ? goi("mon") : [], hieuUng: $("#rvHieuUng").checked, loiGoc: rvTu ? $("#rvLoi").value : "", ...(a === "mv" ? { daiMv: mvDai, tuGiay: giayTu($("#mvTu").value), loiBai: $("#mvLoi").value, mau: mvMau, canhPhu: mvPhu } : {}) }) });
     if (maRv()) location.hash = `#mini-app/${a}`;
     capNhatRv(r);
   } catch (err) { alert(err.message); }
   nut.disabled = false; veLoiTu();
 };
-const soCanhRv = (r) => (r.app ? r.soCanh : 3), tenCanhRv = (r) => (r.mv ? r.mv.doan.map(([a, b]) => `${chuGiay(a)} – ${chuGiay(b)}`) : APP_UI[appCua(r)].canh[soCanhRv(r)]);
-const buocRv = (r) => r.app === "mv" ? [...(r.buoc === "cho-hang" ? [["cho-hang", "Chờ tới lượt"]] : []), ["clip", `Muse quay ${soCanhRv(r)} cảnh`], ["ghep", `Dựng MV theo nhạc${r.buoc === "ghep" && r.ghepTt >= 0 ? ` · cảnh ${r.ghepTt + 1}/${soCanhRv(r)}` : ""}`]] : [...(r.buoc === "cho-hang" ? [["cho-hang", "Chờ tới lượt"]] : []), ["clip", soCanhRv(r) > 1 ? r.app && r.dongBo ? `Muse tạo ${soCanhRv(r)} cảnh, cảnh sau theo cảnh đầu` : `Muse tạo ${soCanhRv(r)} cảnh cùng lúc` : "Muse tạo video"], ["ghep", "Ghép video"], ...(r.app && r.hieuUng !== false ? [["hieu-ung", "Vẽ hiệu ứng"]] : [])];
+const soCanhRv = (r) => (r.app ? r.soCanh : 3), tenCanhRv = (r) => (r.mv ? r.mv.doan.map(([a, b]) => `${chuGiay(a)} – ${chuGiay(b)}`).concat(Array.from({ length: r.mv.phu || 0 }, (_, k) => `Cảnh phụ ${k + 1}`)) : APP_UI[appCua(r)].canh[soCanhRv(r)]);
+const buocRv = (r) => r.app === "mv" ? [...(r.buoc === "cho-hang" ? [["cho-hang", "Chờ tới lượt"]] : []), ["clip", `Muse quay ${soCanhRv(r)} cảnh`], ["ghep", `Dựng MV theo nhạc${r.buoc === "ghep" && r.ghepTt >= 0 ? ` · ${r.ghepTt < r.mv.doan.length ? `cảnh ${r.ghepTt + 1}/${r.mv.doan.length}` : "ghép cảnh phụ, chuyển cảnh"}` : ""}`]] : [...(r.buoc === "cho-hang" ? [["cho-hang", "Chờ tới lượt"]] : []), ["clip", soCanhRv(r) > 1 ? r.app && r.dongBo ? `Muse tạo ${soCanhRv(r)} cảnh, cảnh sau theo cảnh đầu` : `Muse tạo ${soCanhRv(r)} cảnh cùng lúc` : "Muse tạo video"], ["ghep", "Ghép video"], ...(r.app && r.hieuUng !== false ? [["hieu-ung", "Vẽ hiệu ứng"]] : [])];
 const CHU_CANH = { cho: "Chờ gửi", "noi-vpn": "Đang chuẩn bị", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>xong rồi làm", "gui-hut": "Đang gửi lại", loi: "Lỗi", chua: "Chưa có" };
 // Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
 function chuCanhRv(r, i) {
@@ -1468,7 +1469,7 @@ function chuCanhRv(r, i) {
 }
 function ptRv(r) {
   if (r.buoc === "cho-hang") return 2;
-  if (r.buoc === "ghep") return r.app === "mv" ? Math.round(85 + 14 * (r.ghepTt || 0) / soCanhRv(r)) : 90;
+  if (r.buoc === "ghep") return r.app === "mv" ? Math.round(85 + 14 * (r.ghepTt || 0) / (r.mv.doan.length + 1)) : 90;
   if (r.buoc === "hieu-ung") return 95;
   const diem = (i) => { const tt = r.canhTt?.[i]; return tt === "xong" ? 1 : tt === "cho-tai" ? .9 : tt === "dang-tao" ? .1 + .7 * (1 - Math.exp(-Math.max(0, Date.now() - (r.canhTu?.[i] || Date.now())) / 150000)) : 0; };
   const n = soCanhRv(r); return Math.round(5 + 80 * Array.from({ length: n }, (_, i) => diem(i)).reduce((a, b) => a + b, 0) / n);
@@ -1505,7 +1506,7 @@ function veRv(r) {
   if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>${r.app === "mv" ? (r.buocPhu === "nghe-nhac" ? "Đang nghe bài hát…" : "Đang nghĩ bối cảnh theo lời…") : r.loiGoc ? "Đang chuẩn bị cảnh quay…" : "Muse đang viết 3 kịch bản…"}${r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}</div>`;
   if (r.trangThai === "cho-duyet" || r.trangThai === "loi") {
     than = `${r.loiChu ? `<div class="loi">${esc(loiGon(r.loiChu))}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}${veKichBan(r)}
-      ${!r.loi?.length ? "" : r.mv ? `${r.mv.yTuong ? `<div class="khungChu">${esc(r.mv.yTuong)}</div>` : ""}${r.mv.doan.map(([a, b], i) => `<div class="mvDoan"><b>Cảnh ${i + 1}<span>${chuGiay(a)} – ${chuGiay(b)}</span></b><textarea data-canh="${r.id}" rows="3" aria-label="Bối cảnh cảnh ${i + 1}">${esc(r.canh[i])}</textarea><textarea data-loi="${r.id}" rows="2" placeholder="Không hát, chỉ diễn" aria-label="Lời hát cảnh ${i + 1}">${esc(r.loi[i])}</textarea></div>`).join("")}` : `<div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r, r.loi)}</span></div>
+      ${!r.loi?.length ? "" : r.mv ? `${r.mv.yTuong ? `<div class="khungChu">${esc(r.mv.yTuong)}</div>` : ""}${r.mv.doan.map(([a, b], i) => `<div class="mvDoan"><b>Cảnh ${i + 1}<span>${chuGiay(a)} – ${chuGiay(b)}</span></b><textarea data-canh="${r.id}" rows="3" aria-label="Bối cảnh cảnh ${i + 1}">${esc(r.canh[i])}</textarea><textarea data-loi="${r.id}" rows="2" placeholder="Không hát, chỉ diễn" aria-label="Lời hát cảnh ${i + 1}">${esc(r.loi[i])}</textarea></div>`).join("")}${r.canh.slice(r.mv.doan.length).map((x, k) => `<div class="mvDoan"><b>Cảnh phụ ${k + 1}</b><textarea data-canh="${r.id}" rows="6" aria-label="Các góc của cảnh phụ ${k + 1}">${esc(x)}</textarea><textarea data-loi="${r.id}" hidden></textarea></div>`).join("")}` : `<div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r, r.loi)}</span></div>
       ${(r.loi || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-loi="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
       ${r.app && !r.khungCanh && r.boiCanh?.[0] ? `<div class="muc2">Khung cảnh</div><div class="khungChu">${esc(r.boiCanh[0])}</div>` : ""}
       <div class="muc2">${soCanhRv(r)} cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
@@ -1541,7 +1542,7 @@ function catRv(r) { const k = khoaCat(appCua(r)); if ((r.luc || "") > (localStor
 $("#rvMoi").onclick = () => {
   for (const l in rvAnh) rvAnh[l] = []; rvNhac = null; veORv();
   $("#rvTen").value = ""; $("#rvLoi").value = ""; $("#rvHieuUng").checked = true; if (APP_UI[appDang].canhMau) { $("#rvCanhChu").value = APP_UI[appDang].canhMau[0][1]; veCanhMau(); } $("#rvNhacTen").textContent = "";
-  $("#rvDongBo").checked = true; $("#mvLoi").value = ""; veMv(); $("[data-mvdai='30']").click(); $("[data-mvmau='']").click();
+  $("#rvDongBo").checked = true; $("#mvLoi").value = ""; veMv(); $("[data-mvdai='30']").click(); $("[data-mvmau='']").click(); $("[data-mvphu='vua']").click();
   ["[data-giong=nu]", "[data-mien=nam]", `[data-rvkhung="${appDang === "mv" ? "16:9" : "9:16"}"]`, "[data-giay='3']", "[data-kieu=goi-y]"].forEach((x) => $(x).click());
   const cua = rvCuaApp(), chay = cua.find(dangLam); if (chay) localStorage.setItem("rvAnChay", chay.id);
   if (cua.length) catRv(cua.reduce((a, b) => ((a.luc || "") > (b.luc || "") ? a : b)));

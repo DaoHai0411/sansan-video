@@ -316,7 +316,8 @@ async function videoMoi(page) {
 const THE_VIDEO = "[data-testid='hatch-chat-attachment-presentation-video']";
 async function theVideoMoi(page, moc) {
   return page.evaluate(({ moc, THE_VIDEO }) => {
-    const la = [...document.querySelectorAll("main *, body *")].filter((e) => e.childElementCount === 0 && (e.textContent || "").includes(moc));
+    // So bỏ khoảng trắng và dấu câu (lời hát có xuống dòng). Lấy phần tử sâu nhất, nằm sau cùng, có chứa câu đó
+    const gon = (x) => String(x || "").replace(/[\s,.;:!?]+/g, ""), can = gon(moc), la = [...document.querySelectorAll("body *")].filter((e) => !/^(SCRIPT|STYLE)$/.test(e.tagName) && gon(e.textContent).includes(can));
     const moc0 = la[la.length - 1];
     if (!moc0) return [];
     return [...document.querySelectorAll(THE_VIDEO)]

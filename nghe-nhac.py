@@ -29,14 +29,15 @@ def nhac(tep, toi, tu=0):
             chu += [[w.word.strip(), round(w.start + tu, 2), round(w.end + tu, 2)] for w in d.words]; dong.append([round(d.words[0].start + tu, 2), round(d.words[-1].end + tu, 2)])
     except Exception as e: print("nghe", e, file=sys.stderr)
     return dict(dai=round(dai, 2), bpm=bpm, nhip=nhip, to=to, chu=chu, dong=dong)
-def cat(tep):
+def cat(tep):      # khung hình đổi gấp nhiều lần các khung kề bên = chuyển cảnh (đo 21/12: chỗ cắt gấp 7–33 lần, chỗ khác dưới 3,5)
     import cv2
-    v = cv2.VideoCapture(tep); fps = v.get(5) or 24; cu = None; ra = []; i = 0
+    v = cv2.VideoCapture(tep); fps = v.get(5) or 24; cu = None; d = []; ra = []
     while True:
         ok, a = v.read()
         if not ok: break
-        h = cv2.calcHist([cv2.cvtColor(cv2.resize(a, (160, 90)), cv2.COLOR_BGR2HSV)], [0, 1, 2], None, [12, 6, 6], [0, 180, 0, 256, 0, 256]); cv2.normalize(h, h, 1, 0, cv2.NORM_L1)
-        if cu is not None and cv2.compareHist(cu, h, cv2.HISTCMP_BHATTACHARYYA) > .42 and (not ra or i / fps - ra[-1] > .4): ra.append(round(i / fps, 3))
-        cu = h; i += 1
+        g = cv2.GaussianBlur(cv2.resize(cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), (64, 36)), (5, 5), 0).astype(float); d.append(0 if cu is None else float(np.abs(g - cu).mean())); cu = g
+    for i, x in enumerate(d):
+        q = d[max(0, i - 8):i] + d[i + 1:i + 9]
+        if x > 12 and x / (float(np.median(q)) + .6) > 5: ra.append(round(i / fps, 3))
     return dict(cat=ra)
 print(json.dumps(nhac(sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 1e9, float(sys.argv[4]) if len(sys.argv) > 4 else 0) if sys.argv[1] == "nhac" else cat(sys.argv[2])))

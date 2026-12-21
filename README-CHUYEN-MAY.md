@@ -20,3 +20,5 @@ git clone https://github.com/DaoHai0411/sansan-video.git C:\muse-chat
 4. Người dùng → Chuyển máy → **Chạy web ở máy này**. Máy cũ tự ngừng chạy web.
 
 Không mang theo được: phiên đăng nhập Chrome của từng acc (Chrome khoá theo máy).
+
+**Máy đã cài rồi, chỉ lấy bản mới:** tắt SanSan, chạy `git -C C:\muse-chat pull`, rồi mở lại SanSan.
