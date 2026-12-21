@@ -8,7 +8,7 @@ import os from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { taoAppReview } from "./review.mjs";
-import { dsAccNgoai, chromeDangChay, mocHoi, chayDoiAcc, accTuId } from "./acc-ngoai.mjs";
+import { dsAccNgoai, chromeDangChay, mocHoi, chayDoiAcc, accTuId, THU_MUC_CHROME } from "./acc-ngoai.mjs";
 
 const GOC = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.MUSE_DATA_DIR || path.join(GOC, "data");
@@ -123,7 +123,31 @@ if (!tatCaHoSo().some((h) => h.id === hoSo.dangDung)) hoSo.dangDung = tatCaHoSo(
 const luuHoSo = () => fs.writeFileSync(TEP_HO_SO, JSON.stringify(hoSo, null, 1));
 luuHoSo();
 const thuMucHoSo = (id) => (id === "mac-dinh" ? path.join(DATA, "trinh-duyet") : path.join(DATA, "ho-so", id));
-const ttHoSo = {};                 // id → { dang_nhap, luc, loi }
+const TEP_TT = path.join(DATA, "tt-ho-so.json");       // lưu lại để tắt bật không mất trạng thái đăng nhập
+let ttHoSo = {};
+try { ttHoSo = JSON.parse(fs.readFileSync(TEP_TT, "utf8")) || {}; } catch {}
+// Nhật ký cho tool Quản lý Muse: ai làm gì lúc nào. Giữ 300 dòng gần nhất trong bộ nhớ, ghi đủ ra data/nhat-ky.log
+const TEP_NK = path.join(DATA, "nhat-ky.log"), nhatKy = [];
+try { nhatKy.push(...fs.readFileSync(TEP_NK, "utf8").trim().split("\n").slice(-200).map((x) => JSON.parse(x))); } catch {}
+function ghiNk(acc, chu) {
+  const d = { luc: Date.now(), acc, chu: String(chu).slice(0, 400) };
+  nhatKy.push(d); if (nhatKy.length > 300) nhatKy.shift();
+  fs.appendFile(TEP_NK, JSON.stringify(d) + "\n", () => {});
+  phatQl();
+}
+const dangLam = {};                // id acc → { ten, tu, canh: { số cảnh: bước }, lan: {} } của việc đang chạy
+const VEEPN_ID = "majdfhpaihoncoakbjgbdhglocklcgno";
+const TEN_BUOC = { "noi-vpn": "nối VPN", "dang-tao": "Muse đang tạo", "cho-tai": "tạo xong, đang tải về", xong: "đã có clip", loi: "lỗi", "cho-lai": "Muse quá tải, chờ gửi lại", "cho-luot": "chờ lượt", "gui-hut": "mạng chập chờn, gửi lại" };
+const TEN_DN = { "cai-vpn": "cài VPN", "mo-muse": "mở Muse", "cho-otp": "chờ mã OTP", "sai-otp": "mã chưa đúng, chờ mã khác", kiem: "đã nhập mã, đang vào Muse" };
+let henQl = null;
+function phatQl() { henQl ||= setTimeout(() => { henQl = null; phat("quan-ly", goiQl()); }, 250); }
+function goiQl() {
+  const g = goiHoSo();
+  return { ...g, nhatKy: nhatKy.slice(-150), ds: g.ds.map((h) => {
+    const a = accTuId(h.id), thuMuc = a ? path.join(THU_MUC_CHROME, a) : path.join(thuMucHoSo(h.id), "Default");
+    return { ...h, vpnCai: fs.existsSync(path.join(thuMuc, "Extensions", VEEPN_ID)), lam: dangLam[h.id] || null };
+  }) };
+}                 // id → { dang_nhap, luc, loi }
 let dn = null;                     // lượt đăng nhập bằng mail + OTP đang chạy: { id, buoc, lan, p }
 let dangDangNhap = null;           // id hồ sơ đang mở cửa sổ đăng nhập
 const timHoSo = (id) => tatCaHoSo().find((h) => h.id === id);
@@ -173,19 +197,20 @@ async function dangNhapOtp(h) {
     const het = Date.now() + 180_000;
     while (dn === luot && ["cho-otp", "sai-otp"].includes(luot.buoc) && Date.now() < het) {
       const m = (await docHopThu(h).catch(() => [])).find((x) => !thuCu.has(x.id));
-      if (m && dn === luot && luot.p) { thuCu.add(m.id); luot.p.stdin.write(`otp ${m.otp_code}\n`); luot.buoc = "kiem"; dangDo = false; phatHoSo(); return; }
+      if (m && dn === luot && luot.p) { ghiNk(h.id, "Đăng nhập: đã lấy mã trong hộp thư"); thuCu.add(m.id); luot.p.stdin.write(`otp ${m.otp_code}\n`); luot.buoc = "kiem"; dangDo = false; phatHoSo(); return; }
       await new Promise((r) => setTimeout(r, 3000));
     }
     dangDo = false; luot.tuDong = false; if (dn === luot) phatHoSo();
   };
   const kq = await chayMuse(["dang-nhap-otp", "--ho-so", h.id, "--email", h.email], { hetGioMs: 40 * 60_000,
-    tienDo: (t) => { if (t.dn && dn) { dn.buoc = t.dn; dn.lan = t.lan; phatHoSo(); if (h.hopThu && ["cho-otp", "sai-otp"].includes(t.dn)) doMa(); } }, nhanTienTrinh: (p) => { if (dn) { dn.p = p; if (dn.huy) p.stdin.write("dung\n"); } } });
+    tienDo: (t) => { if (t.dn && dn) { if (dn.buoc !== t.dn || dn.lan !== t.lan) ghiNk(h.id, `Đăng nhập: ${TEN_DN[t.dn] || t.dn}${t.lan > 1 ? ` (nối VPN lần ${t.lan})` : ""}`); dn.buoc = t.dn; dn.lan = t.lan; phatHoSo(); if (h.hopThu && ["cho-otp", "sai-otp"].includes(t.dn)) doMa(); } }, nhanTienTrinh: (p) => { if (dn) { dn.p = p; if (dn.huy) p.stdin.write("dung\n"); } } });
   ttHoSo[h.id] = { dang_nhap: kq.status === "ok", luc: Date.now(), loi: kq.status === "ok" || dn?.huy ? undefined : [kq.error?.detail, kq.error?.remediation].filter(Boolean).join(". ") };
   ghiHanMuc(h.id, kq.han_muc);
+  ghiNk(h.id, kq.status === "ok" ? "Đăng nhập: xong" : `Đăng nhập: ${dn?.huy ? "đã huỷ" : `lỗi — ${ttHoSo[h.id].loi || "không rõ"}`}`);
   if (kq.status === "ok" && hetHan[hoSo.dangDung] > Date.now() && !(hetHan[h.id] > Date.now())) hoSo.dangDung = h.id;      // acc đang dùng đã hết lượt thì chuyển sang acc vừa thêm
   luuHoSo(); dn = null; dangDangNhap = null; phatHoSo();
 }
-const phatHoSo = () => phat("ho-so", goiHoSo());
+const phatHoSo = () => { fs.writeFile(TEP_TT, JSON.stringify(ttHoSo, null, 1), () => {}); phat("ho-so", goiHoSo()); phatQl(); };
 let dauNgoai = JSON.stringify(dsAccNgoai());
 setInterval(() => {                 // tool Quản lý Chrome vừa thêm / bỏ / đổi tên acc
   const moi = JSON.stringify(dsAccNgoai());
@@ -196,12 +221,24 @@ setInterval(() => {                 // tool Quản lý Chrome vừa thêm / bỏ
 }, 2000).unref();
 
 // Tạo video; acc hết lượt thì tự sang acc kế tiếp. choDong(true/false): đang chờ anh đóng Chrome của tool hay không.
-function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq, tienDo, nhanTienTrinh, huy = () => false, motAcc = false } = {}) {
+function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq, tienDo, nhanTienTrinh, huy = () => false, motAcc = false, ten = "" } = {}) {
+  const viec = doiSo[0] === "hoi" ? `Viết kịch bản${ten ? ` ${ten}` : ""}` : `Video ${ten || "Studio"}`;
   return chayDoiAcc({
     tu, ds: motAcc ? () => tatCaHoSo().filter((h) => h.id === tu) : tatCaHoSo, hetHan: motAcc ? {} : hetHan, tt: ttHoSo,      // motAcc: chỉ tải clip về, acc hết lượt vẫn tải được
     chay: async (id) => {
-      const goi = async (them = []) => { const k = await chayMuse([...doiSo, "--ho-so", id, ...them], { hetGioMs: (doiSo[0] === "nhieu-video" ? 65 : 15) * 60_000, tienDo, nhanTienTrinh }); ghiHanMuc(id, k.han_muc); return k; };
-      const kq = await lamLai(await goi(), goi);
+      const d = dangLam[id] = { ten: viec, tu: Date.now(), canh: {}, lan: {} };
+      ghiNk(id, `${viec}: bắt đầu`);
+      const theo = (t) => {
+        if (t.so) {
+          if (d.canh[t.so] !== t.buoc || d.lan[t.so] !== t.lan) ghiNk(id, `${viec} · cảnh ${t.so}: ${TEN_BUOC[t.buoc] || t.buoc}${t.lan > 1 ? ` lần ${t.lan}` : ""}`);
+          d.canh[t.so] = t.buoc; d.lan[t.so] = t.lan;
+        }
+        tienDo?.(t);
+      };
+      const goi = async (them = []) => { const k = await chayMuse([...doiSo, "--ho-so", id, ...them], { hetGioMs: (doiSo[0] === "nhieu-video" ? 65 : 15) * 60_000, tienDo: theo, nhanTienTrinh }); ghiHanMuc(id, k.han_muc); return k; };
+      let kq;
+      try { kq = await lamLai(await goi(), goi); } finally { delete dangLam[id]; }
+      ghiNk(id, kq.status === "ok" ? `${viec}: xong${kq.canh?.some((c) => c.error) ? `, còn cảnh ${kq.canh.filter((c) => c.error).map((c) => c.so).join(", ")} lỗi (${kq.canh.find((c) => c.error).error.detail})` : ""}` : `${viec}: lỗi — ${[kq.error?.detail, kq.error?.remediation].filter(Boolean).join(". ") || "không rõ"}`);
       if (kq.status === "ok") { ttHoSo[id] = { dang_nhap: true, luc: Date.now() }; if (hetHan[id]) { delete hetHan[id]; luuHet(); } }
       else if (kq.exit_code === 3) ttHoSo[id] = { dang_nhap: false, luc: Date.now() };
       phatHoSo();
@@ -209,7 +246,7 @@ function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = a
     },
     danhDauHet: (id, kq) => { hetHan[id] = mocHoi(kq.han_muc?.hoi_lai || hanMuc[id]?.hoi_lai); luuHet(); phatHoSo(); },
     danhDauTt: () => {},
-    doiAcc: (id) => { hoSo.dangDung = id; luuHoSo(); phatHoSo(); doiAcc(id, timHoSo(id)?.ten || id); },
+    doiAcc: (id) => { ghiNk(id, "Acc trước hết lượt, chuyển sang acc này"); hoSo.dangDung = id; luuHoSo(); phatHoSo(); doiAcc(id, timHoSo(id)?.ten || id); },
     choChrome: async () => {
       const het = Date.now() + 2 * 3600_000;
       let bao = false;
@@ -270,6 +307,7 @@ async function chayHang() {
 
 // ─── Trạng thái đăng nhập của hồ sơ (đệm 2 phút; không kiểm khi CLI đang bận vì có khoá) ──
 const dangKiem = {};
+let dangKiemHet = false;
 async function layTrangThai(id = hoSo.dangDung, ep = false) {
   if (dangChay || dangDangNhap || hang.length || !timHoSo(id) || (accTuId(id) && chromeDangChay())) return ttHoSo[id];
   if (!ep && ttHoSo[id] && Date.now() - ttHoSo[id].luc < 120_000) return ttHoSo[id];
@@ -348,6 +386,21 @@ const may = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/api/lich-su") return guiJson(res, 200, { chat, hoSo: goiHoSo() });
     if (req.method === "GET" && p === "/api/trang-thai") { await layTrangThai(hoSo.dangDung, u.searchParams.has("moi")); return guiJson(res, 200, goiHoSo()); }
 
+    if (req.method === "GET" && p === "/quan-ly") return guiTep(req, res, path.join(GOC, "public", "quan-ly.html"), "text/html; charset=utf-8");
+    if (req.method === "GET" && p === "/api/quan-ly") return guiJson(res, 200, goiQl());
+    if (req.method === "POST" && p === "/api/ho-so/kiem-tat-ca") {      // mở từng acc của SanSan xem còn đăng nhập không + đọc token
+      if (dangKiemHet) return guiJson(res, 409, { loi: "Đang kiểm tra rồi" });
+      dangKiemHet = true; guiJson(res, 200, { ok: true });
+      try {
+        for (const h of hoSo.ds.slice()) {
+          const cu = ttHoSo[h.id]?.luc;
+          await layTrangThai(h.id, true);
+          const t = ttHoSo[h.id];
+          ghiNk(h.id, !t || t.luc === cu ? "Kiểm tra: bỏ qua vì tool đang bận" : t.dang_nhap ? `Kiểm tra: đã đăng nhập${hanMuc[h.id] ? `, token đã dùng ${hanMuc[h.id].da_dung}%` : ""}` : `Kiểm tra: chưa đăng nhập${t.loi ? ` — ${t.loi}` : ""}`);
+        }
+      } finally { dangKiemHet = false; phatQl(); }
+      return;
+    }
     if (req.method === "GET" && p === "/api/su-kien") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
       res.write(": chao\n\n");

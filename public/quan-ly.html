@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý Muse</title>
+<style>
+  :root { --nen: #0c0d10; --mat: #15171b; --mat2: #1e2126; --vien: #2a2e35; --chu: #f2f3f5; --mo: #9299a5; --xanh: #2f7bf6; --luc: #3ecf8e; --vang: #f2b84b; --do: #ff6b6b; color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--nen); color: var(--chu); font: 14px/1.5 "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; } button:disabled { opacity: .5; cursor: default; }
+  .khung { max-width: 1500px; margin: 0 auto; padding: 20px 24px 40px; display: grid; gap: 18px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  header h1 { font-size: 21px; font-weight: 700; letter-spacing: -.01em; margin-right: auto; }
+  .tong { display: flex; flex-wrap: wrap; gap: 8px; } .tong span { padding: 6px 13px; border-radius: 999px; background: var(--mat2); font-size: 13px; color: var(--mo); white-space: nowrap; } .tong b { color: var(--chu); margin-right: 5px; font-variant-numeric: tabular-nums; }
+  .nut { height: 36px; padding: 0 15px; border-radius: 10px; background: var(--mat2); font-size: 13px; font-weight: 600; white-space: nowrap; transition: background .15s; } .nut:hover:not(:disabled) { background: #2b2f37; } .nut.chinh { background: var(--xanh); color: #fff; } .nut.chinh:hover:not(:disabled) { background: #4489f8; } .nut.nho { height: 30px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+  a.nut { display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
+  .o { background: var(--mat); border: 1px solid var(--vien); border-radius: 16px; }
+  .them { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; padding: 14px; }
+  .them textarea, .otp input { flex: 1 1 280px; min-width: 0; min-height: 36px; max-height: 220px; resize: none; border-radius: 10px; background: var(--nen); border: 1px solid var(--vien); padding: 7px 13px; font: inherit; color: inherit; outline: 0; white-space: pre; overflow: auto; } .them textarea:focus, .otp input:focus { border-color: var(--xanh); }
+  .hai { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+  .tieuDe { padding: 13px 16px; font-size: 13px; font-weight: 600; color: var(--mo); border-bottom: 1px solid var(--vien); display: flex; align-items: center; gap: 10px; } .tieuDe span { margin-left: auto; font-weight: 400; }
+  .hang { display: grid; grid-template-columns: 34px minmax(0, 1.25fr) 156px minmax(0, .85fr) 92px minmax(0, 1.4fr) 306px; gap: 14px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--vien); min-width: 0; } .hang:last-child { border-bottom: 0; }
+  .hang.dau { font-size: 12px; color: var(--mo); padding: 9px 16px; } .hang.dung { background: rgba(47,123,246,.08); box-shadow: inset 3px 0 0 var(--xanh); }
+  .so { width: 30px; height: 30px; border-radius: 9px; background: var(--mat2); display: grid; place-items: center; font-weight: 700; font-size: 13px; } .dung .so { background: var(--xanh); }
+  .ten { min-width: 0; } .ten b, .ten small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ten small { color: var(--mo); font-size: 12px; } .ten i { font-style: normal; font-size: 11px; color: var(--xanh); margin-left: 6px; font-weight: 600; }
+  .tt { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: var(--mat2); color: var(--mo); white-space: nowrap; } .tt::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .tt.tot { color: var(--luc); background: rgba(62,207,142,.13); } .tt.xau { color: var(--do); background: rgba(255,107,107,.13); } .tt.chay { color: #7db0ff; background: rgba(47,123,246,.16); } .tt.vang { color: var(--vang); background: rgba(242,184,75,.13); }
+  .tk { display: grid; gap: 5px; font-size: 12px; color: var(--mo); min-width: 0; } .tk b { color: var(--chu); } .thanh { height: 5px; border-radius: 3px; background: var(--mat2); overflow: hidden; } .thanh i { display: block; height: 100%; border-radius: 3px; background: var(--xanh); } .vang .thanh i { background: var(--vang); } .do .thanh i { background: var(--do); }
+  .lam { min-width: 0; font-size: 13px; } .lam b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .lam small { color: var(--mo); font-size: 12px; } .canh { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; } .canh span { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--mat2); color: var(--mo); white-space: nowrap; } .canh span.xong { color: var(--luc); } .canh span.loi { color: var(--do); } .canh span.chay { color: #7db0ff; }
+  .loi { color: var(--do); font-size: 12px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; } .loi.mo { display: block; }
+  .nuts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; } .otp { display: flex; gap: 6px; margin-top: 6px; } .otp input { flex: 1 1 90px; height: 30px; min-height: 0; padding: 0 10px; letter-spacing: .15em; }
+  .nk { max-height: calc(100vh - 150px); overflow-y: auto; } .nk div { display: grid; grid-template-columns: 62px 70px minmax(0, 1fr); gap: 8px; padding: 7px 16px; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,.04); } .nk time { color: var(--mo); font-variant-numeric: tabular-nums; } .nk b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nk span { overflow-wrap: anywhere; color: #c9ced6; } .nk .xau span { color: var(--do); } .nk .tot span { color: var(--luc); } .nk p { padding: 20px 16px; color: var(--mo); font-size: 13px; }
+  .xoay { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--vien); border-top-color: var(--xanh); animation: xoay .8s linear infinite; display: inline-block; vertical-align: -2px; margin-right: 6px; } @keyframes xoay { to { transform: rotate(360deg); } }
+  .mat { color: var(--do); padding: 10px 14px; font-size: 13px; }
+  @media (max-width: 1180px) { .hai { grid-template-columns: 1fr; } .nk { max-height: 420px; } }
+  @media (max-width: 860px) {
+    .khung { padding: 14px 12px 30px; } .hang.dau { display: none; }
+    .hang { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px 12px; padding: 14px; } .hang > .tk, .hang > .vpn, .hang > .lam, .hang > .nuts { grid-column: 1 / -1; } .nuts { justify-content: flex-start; } .vpn::before { content: "VPN: "; color: var(--mo); font-size: 12px; }
+    .nut { height: 40px; } .nut.nho { height: 36px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .xoay { animation: none; } }
+</style>
+</head>
+<body>
+<div class="khung">
+  <header><h1>Quản lý Muse</h1><div class="tong" id="tong"></div><button class="nut" id="kiem">Kiểm tra tất cả</button><a class="nut" href="/" target="_blank" rel="noopener">Mở website</a></header>
+  <form class="o them" id="them"><textarea id="ds" rows="1" placeholder="Dán mail hoặc mail|link hộp thư, mỗi dòng một acc" spellcheck="false" autocomplete="off" required aria-label="Danh sách mail của acc Muse"></textarea><button class="nut chinh">Thêm tài khoản</button></form>
+  <div class="mat" id="mat" hidden>Mất kết nối với SanSan, đang nối lại</div>
+  <div class="hai">
+    <section class="o" aria-label="Tài khoản"><div class="hang dau"><span></span><span>Tài khoản</span><span>Trạng thái</span><span>Token tuần</span><span>VPN</span><span>Đang làm</span><span></span></div><div id="acc"></div></section>
+    <section class="o" aria-label="Nhật ký"><div class="tieuDe">Nhật ký<span id="nkSo"></span></div><div class="nk" id="nk"></div></section>
+  </div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function api(duong, du) {
+  const r = await fetch(duong, du ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(du) } : {});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.loi || "Lỗi máy chủ");
+  return d;
+}
+const VN = { timeZone: "Asia/Ho_Chi_Minh" };
+const gio = (ms) => new Date(ms).toLocaleTimeString("vi-VN", { ...VN, hour12: false });
+const ngay = (ms) => new Date(ms).toLocaleDateString("vi-VN", { ...VN, day: "numeric", month: "numeric" });
+const THANG = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const ngayHoi = (t) => { const m = /^([A-Za-z]{3})[a-z]*\s+(\d{1,2})$/.exec(t || ""); return m && THANG[m[1].toLowerCase()] ? `${m[2]}/${THANG[m[1].toLowerCase()]}` : (t || ""); };
+const phut = (ms) => { const s = Math.max(0, Math.floor((Date.now() - ms) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const CANH = { cho: ["", "chờ gửi"], "noi-vpn": ["chay", "nối VPN"], "dang-tao": ["chay", "đang tạo"], "cho-tai": ["chay", "đang tải về"], xong: ["xong", "xong"], loi: ["loi", "lỗi"], "cho-lai": ["", "Muse quá tải"], "cho-luot": ["", "chờ lượt"], "gui-hut": ["chay", "gửi lại"] };
+const BUOC_DN = { "cai-vpn": "Đang cài VPN", "mo-muse": "Đang mở Muse", "cho-otp": "Chờ mã OTP", "sai-otp": "Mã chưa đúng", kiem: "Đang vào Muse" };
+let d = { ds: [], nhatKy: [] };
+function ve() {
+  const o = $("#acc");
+  const dem = { tot: 0, het: 0, chua: 0 };
+  const dong = d.ds.map((h, i) => {
+    const dn = d.dn?.id === h.id ? d.dn : null, cho = d.choDn?.includes(h.id), hm = h.hanMuc, pt = hm ? Math.max(0, Math.min(100, hm.da_dung)) : 0, dung = h.id === d.dangDung, lam = h.lam;
+    const tuLay = dn?.tuDong && ["cho-otp", "sai-otp"].includes(dn.buoc), choMa = dn && !tuLay && ["cho-otp", "sai-otp"].includes(dn.buoc);
+    const tt = dn ? ["chay", "Đang đăng nhập"] : cho ? ["", "Chờ tới lượt"] : lam ? ["chay", "Đang làm việc"] : h.tt?.dang_nhap === false ? ["xau", "Chưa đăng nhập"] : h.hetDen ? ["vang", `Hết lượt tới ${ngay(h.hetDen)}`] : h.tt?.dang_nhap ? ["tot", "Sẵn sàng"] : ["", "Chưa kiểm tra"];
+    if (tt[0] === "tot" || lam) dem.tot++; else if (tt[0] === "vang") dem.het++; else if (tt[0] === "xau" || tt[1] === "Chưa kiểm tra") dem.chua++;
+    const buocCanh = lam ? Object.values(lam.canh) : [];
+    const vpn = !h.vpnCai ? "Chưa cài" : buocCanh.includes("noi-vpn") || dn?.buoc === "mo-muse" ? `<span class="xoay"></span>Đang nối` : buocCanh.some((b) => ["dang-tao", "gui-hut", "cho-lai", "cho-luot"].includes(b)) || (dn && dn.buoc !== "cai-vpn") ? `<b style="color:var(--luc)">Đang bật</b>` : "Tắt";
+    const viec = dn ? `<b>${tuLay ? "Đang lấy mã trong hộp thư" : BUOC_DN[dn.buoc] || "Đang đăng nhập"}${dn.lan > 1 ? ` · nối VPN lần ${dn.lan}` : ""}</b>${choMa ? `<form class="otp" data-otp="${h.id}"><input inputmode="numeric" autocomplete="one-time-code" placeholder="Mã OTP" aria-label="Mã OTP của ${esc(h.email)}" required><button class="nut nho chinh">Xác nhận</button></form>` : ""}`
+      : lam ? `<b title="${esc(lam.ten)}">${esc(lam.ten)}</b><small data-tu="${lam.tu}">${phut(lam.tu)}</small><div class="canh">${Object.entries(lam.canh).map(([so, b]) => `<span class="${(CANH[b] || [""])[0]}">Cảnh ${so}: ${(CANH[b] || ["", b])[1]}${lam.lan?.[so] > 1 ? ` lần ${lam.lan[so]}` : ""}</span>`).join("")}</div>`
+      : h.tt?.loi ? `<div class="loi" title="Bấm để xem đủ">${esc(h.tt.loi)}</div>` : `<small>Rảnh</small>`;
+    const nut = (v, chu, lop = "") => `<button type="button" class="nut nho ${lop}" data-viec="${v}" data-id="${h.id}">${chu}</button>`;
+    return `<div class="hang ${dung ? "dung" : ""}"><span class="so">${i + 1}</span><div class="ten"><b>${esc(h.ten)}${dung ? "<i>Đang dùng</i>" : ""}</b><small>${esc(h.email || (h.ngoai ? "Nối từ tool Quản lý Chrome" : "Chưa có mail"))}</small></div>
+      <div><span class="tt ${tt[0]}">${tt[1]}</span></div>
+      <div class="tk ${hm ? (pt >= 90 ? "do" : pt >= 70 ? "vang" : "") : ""}">${hm ? `<span>Đã dùng <b>${pt}%</b> · hồi ${ngayHoi(hm.hoi_lai)}</span><span class="thanh"><i style="width:${pt}%"></i></span>` : "Chưa đọc"}</div>
+      <div class="vpn">${vpn}</div><div class="lam">${viec}</div>
+      <div class="nuts">${dn || cho ? nut("huy", "Huỷ") : `${dung ? "" : nut("chon", "Dùng")}${h.ngoai ? "" : nut("dang-nhap-otp", h.tt?.dang_nhap ? "Đăng nhập lại" : "Đăng nhập", h.tt?.dang_nhap === false ? "chinh" : "") + nut("mo", "Mở Chrome") + nut("xoa", "Xoá")}`}</div></div>`;
+  });
+  if (!(o.contains(document.activeElement) && document.activeElement.tagName === "INPUT")) o.innerHTML = dong.join("");
+  $("#tong").innerHTML = `<span><b>${d.ds.length}</b>acc</span><span><b>${dem.tot}</b>sẵn sàng</span><span><b>${dem.het}</b>hết lượt</span><span><b>${dem.chua}</b>chưa đăng nhập</span>`;
+  const ten = Object.fromEntries(d.ds.map((h) => [h.id, h.ten])), nk = (d.nhatKy || []).slice().reverse();
+  $("#nkSo").textContent = nk.length ? `${nk.length} dòng gần nhất` : "";
+  $("#nk").innerHTML = nk.length ? nk.map((x) => `<div class="${/lỗi|chưa đăng nhập/i.test(x.chu) ? "xau" : /: xong|đã đăng nhập/i.test(x.chu) ? "tot" : ""}"><time title="${ngay(x.luc)}">${gio(x.luc)}</time><b>${esc(ten[x.acc] || x.acc)}</b><span>${esc(x.chu)}</span></div>`).join("") : "<p>Chưa có hoạt động nào</p>";
+}
+setInterval(() => document.querySelectorAll("[data-tu]").forEach((x) => { x.textContent = phut(Number(x.dataset.tu)); }), 1000);
+$("#ds").oninput = (e) => { e.target.style.height = ""; e.target.style.height = `${Math.min(220, e.target.scrollHeight + 2)}px`; };
+$("#them").onsubmit = async (e) => {
+  e.preventDefault();
+  const o = $("#ds"), nut = e.target.querySelector("button"); nut.disabled = true;
+  try { const k = await api("/api/ho-so/nhieu", { ds: o.value }); o.value = ""; o.style.height = ""; if (k.sai?.length) alert(`Dòng chưa đúng, đã bỏ qua:\n${k.sai.join("\n")}`); } catch (err) { alert(err.message); }
+  nut.disabled = false;
+};
+$("#kiem").onclick = async (e) => { e.target.disabled = true; try { await api("/api/ho-so/kiem-tat-ca", {}); } catch (err) { alert(err.message); } setTimeout(() => { e.target.disabled = false; }, 3000); };
+$("#acc").addEventListener("submit", async (e) => {
+  const f = e.target.closest("[data-otp]"); if (!f) return;
+  e.preventDefault();
+  const o = f.querySelector("input"), ma = o.value; o.blur();
+  try { await api(`/api/ho-so/${f.dataset.otp}/otp`, { ma }); } catch (err) { alert(err.message); }
+});
+$("#acc").addEventListener("click", async (e) => {
+  const l = e.target.closest(".loi"); if (l) { l.classList.toggle("mo"); return; }
+  const b = e.target.closest("[data-viec]"); if (!b) return;
+  const viec = b.dataset.viec, h = d.ds.find((x) => x.id === b.dataset.id), du = {};
+  if (viec === "xoa" && !confirm(`Xoá ${h.ten} khỏi danh sách?`)) return;
+  if (viec === "dang-nhap-otp" && !h.email) { du.email = prompt("Mail của acc này"); if (!du.email) return; }
+  b.disabled = true;
+  try { await api(`/api/ho-so/${h.id}/${viec}`, du); } catch (err) { alert(err.message); }
+  b.disabled = false;
+});
+async function tai() { try { d = await api("/api/quan-ly"); ve(); } catch { /* chờ nối lại */ } }
+function noi() {
+  const es = new EventSource("/api/su-kien");
+  es.addEventListener("quan-ly", (e) => { d = JSON.parse(e.data); ve(); });
+  es.onopen = () => { $("#mat").hidden = true; tai(); };
+  es.onerror = () => { $("#mat").hidden = false; };
+}
+tai(); noi();
+</script>
+</body>
+</html>

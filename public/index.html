@@ -355,6 +355,7 @@
   .tkHm { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mo); } .tkHm .thanh { flex: 1; height: 6px; border-radius: 3px; background: var(--mat2); overflow: hidden; } .tkHm .thanh i { display: block; height: 100%; border-radius: 3px; background: var(--xanhMuse); } .tkHm.vang .thanh i { background: var(--vang); } .tkHm.do .thanh i { background: var(--do); } .tkHm b { color: var(--chu); }
   .tkBuoc { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.45; } .tkOtp { display: flex; flex-wrap: wrap; gap: 8px; } .tkOtp input { letter-spacing: .2em; font-variant-numeric: tabular-nums; }
   .tkLoi { font-size: 13px; line-height: 1.5; color: var(--do); overflow-wrap: anywhere; } .tkNut { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  #hmNut, .muc[href="#tai-khoan"] { display: none !important; }      /* token và tài khoản xem ở tool Quản lý Muse (/quan-ly) */
   .oCanh figcaption { font-size: 12px; color: var(--mo); margin-top: 6px; text-align: center; }
   .nutCanhs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .nutCanh { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 88px; height: 34px; padding: 0 6px; font-size: 13px; white-space: nowrap; } .nutCanh svg { width: 15px; height: 15px; flex: none; } .nutCanh.dangTai svg { animation: nhapNhay 1s ease-in-out infinite alternate; }
@@ -880,7 +881,7 @@
 const $ = (s) => document.querySelector(s);
 
 // ─── Menu trái: chuyển trang theo #hash, thu gọn nhớ trong máy ───────────────
-const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "lich-su": "Lịch sử", "tai-khoan": "Tài khoản", "tao-app": "Tạo app AI" };
+const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "lich-su": "Lịch sử", "tao-app": "Tạo app AI" };
 function doiTrang() {
   const [goc, con] = location.hash.slice(1).split("/");
   const t = TEN_TRANG[goc] ? goc : "studio";
@@ -912,7 +913,7 @@ function timKiem() {
   const q = khongDau($("#tim").value.trim()), kq = $("#timKq");
   kq.hidden = !q; $("#menuNav").hidden = !!q;
   if (!q) return;
-  const ds = [["Studio AI", "Trang", "#studio"], ["App", "Trang", "#mini-app"], ["Review sản phẩm", "App", "#mini-app/review"], ["Lịch sử", "Trang", "#lich-su"], ["Tài khoản", "Trang", "#tai-khoan"], ["Tạo app AI", "Trang", "#tao-app"],
+  const ds = [["Studio AI", "Trang", "#studio"], ["App", "Trang", "#mini-app"], ["Review sản phẩm", "App", "#mini-app/review"], ["Lịch sử", "Trang", "#lich-su"], ["Tạo app AI", "Trang", "#tao-app"],
     ...rvDs.map((x) => [x.ten, "Video review", `#mini-app/review/${x.id}`, `rv-${x.id}`]),
     ...tinNhan.filter((m) => m.vai === "nguoi").reverse().map((m) => [m.noiDung, "Studio AI", "#studio", `t-${m.id}`])]
     .filter((x) => khongDau(x[0]).includes(q)).slice(0, 12);
@@ -1379,12 +1380,12 @@ $("#rvForm").onsubmit = async (e) => {
 };
 const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["ghep", "Ghép video"]];
 const TEN_CANH = ["Người mẫu giới thiệu", "Cận cảnh sản phẩm", "Người mẫu khuyên dùng"];
-const CHU_CANH = { cho: "Chờ gửi", "noi-vpn": "Đang nối VPN", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>ra clip rồi gửi", "gui-hut": "Mạng chập chờn, đang gửi lại", loi: "Lỗi", chua: "Chưa có" };
+const CHU_CANH = { cho: "Chờ gửi", "noi-vpn": "Đang chuẩn bị", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>ra clip rồi gửi", "gui-hut": "Đang gửi lại", loi: "Lỗi", chua: "Chưa có" };
 // Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
 function chuCanhRv(r, i) {
   const tt = r.canhTt?.[i], l = r.canhLai?.[i], tu = r.canhTu?.[i];
   if (tt === "cho-lai" && l) { const con = Math.ceil((l.den - Date.now()) / 1000); return `Muse quá tải<br>${con > 0 ? `Gửi lại lần ${l.lan} sau ${dinhDangGiay(con)}` : `Đang gửi lại lần ${l.lan}`}`; }
-  if (tt === "noi-vpn" && tu) return `Đang nối VPN${l?.lan > 1 && !l.den ? ` lần ${l.lan}` : ""}<br>${dinhDangGiay(Math.max(0, Math.floor((Date.now() - tu) / 1000)))}`;
+  if (tt === "noi-vpn" && tu) return `Đang chuẩn bị<br>${dinhDangGiay(Math.max(0, Math.floor((Date.now() - tu) / 1000)))}`;
   if (tt === "dang-tao" && tu) return `Muse đang tạo${l?.lan && l.den ? ` lần ${l.lan + 1}` : ""}<br>${dinhDangGiay(Math.max(0, Math.floor((Date.now() - tu) / 1000)))}`;
   return CHU_CANH[tt] || "Chờ gửi";
 }
@@ -1415,13 +1416,15 @@ function veCanhRv(r) {
     return `<figure>${trong}<figcaption>${i + 1}. ${ten}</figcaption>${nutCanhRv(r, i, tt)}</figure>`;
   }).join("")}</div>`;
 }
+// Lỗi kỹ thuật (VPN, acc, Chrome…) chỉ ghi gọn ở đây; chi tiết nằm ở nhật ký của tool Quản lý Muse
+const loiGon = (c) => (/^Đã dừng/.test(c) ? "Đã dừng. Bấm Chạy tiếp để làm nốt" : /không có tiếng|chưa có clip|đã sửa lời/i.test(c) ? c : "Chưa tạo xong video. Bấm Chạy tiếp để làm nốt");
 function veRv(r) {
   const tt = { "viet-loi": ["chay", "Đang viết lời"], "cho-duyet": ["", r.loi?.length ? "Chờ duyệt" : "Chọn kịch bản"], "dang-chay": ["chay", "Đang làm video"], xong: ["xong", "Xong"], loi: ["loi", "Lỗi"] }[r.trangThai] || ["", r.trangThai];
   const anh = [r.anhNguoi, ...(r.anhSp || [])].map((a) => `<img src="/anh/${esc(a)}" alt="">`).join("");
   let than = "";
   if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>Muse đang viết 3 kịch bản…${r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}</div>`;
   if (r.trangThai === "cho-duyet" || r.trangThai === "loi") {
-    than = `${r.loiChu ? `<div class="loi" title="Bấm để xem đủ" onclick="this.classList.toggle('mo')">${esc(r.loiChu)}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}${veKichBan(r)}
+    than = `${r.loiChu ? `<div class="loi">${esc(loiGon(r.loiChu))}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}${veKichBan(r)}
       ${!r.loi?.length ? "" : `<div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r.loi)}</span></div>
       ${(r.loi || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-loi="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
       <div class="muc2">3 cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
@@ -1434,11 +1437,11 @@ function veRv(r) {
     const pt = ptRv(r);
     than = `<div class="tienDo"><div class="tdThanh"><i data-rv-thanh style="width:${pt}%"></i></div><b data-rv-pt>${pt}%</b>${r.buoc === "clip" ? `<button type="button" class="nut" data-rv-dung="${r.id}" ${r.buocPhu === "dang-dung" ? "disabled" : ""}>${r.buocPhu === "dang-dung" ? "Đang dừng…" : "Dừng"}</button>` : ""}</div><div class="buocs">${TEN_BUOC.map(([b, ten]) => {
       const lop = b === r.buoc ? "dang" : xong(b) ? "xong" : "";
-      return `<div class="${lop}">${lop === "dang" ? `<span class="xoay"></span>` : `<span class="dot"></span>`}${ten}${lop === "dang" ? ` · <span data-rv-dem="${r.id}">${dinhDangGiay(giayTroiQua(r))}</span>${r.buocPhu === "doi-vpn" ? " · Muse chặn IP, đang đổi VPN thử lại" : r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}` : ""}</div>`;
+      return `<div class="${lop}">${lop === "dang" ? `<span class="xoay"></span>` : `<span class="dot"></span>`}${ten}${lop === "dang" ? ` · <span data-rv-dem="${r.id}">${dinhDangGiay(giayTroiQua(r))}</span>${r.buocPhu === "doi-vpn" ? " · Đang thử lại" : r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}` : ""}</div>`;
     }).join("")}</div>`;
   }
   if (r.trangThai === "xong") {
-    than = `${r.loiChu ? `<div class="loi">${esc(r.loiChu)}</div>` : ""}<div class="khungDt ${r.khung === "16:9" ? "ngang" : ""}"><video src="/video/${esc(r.video)}" controls playsinline preload="metadata"></video></div>
+    than = `${r.loiChu ? `<div class="loi">${esc(loiGon(r.loiChu))}</div>` : ""}<div class="khungDt ${r.khung === "16:9" ? "ngang" : ""}"><video src="/video/${esc(r.video)}" controls playsinline preload="metadata"></video></div>
       <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="review-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
       <button class="nut" data-rv-sua="${r.id}">Sửa lời nói</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
   }

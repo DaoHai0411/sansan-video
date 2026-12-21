@@ -126,7 +126,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       const thuMuc = path.join(THU_MUC, r.id), tep = path.join(thuMuc, "hoi.json");
       fs.mkdirSync(thuMuc, { recursive: true });
       fs.writeFileSync(tep, JSON.stringify({ tin: loiDan(r), anh: [...r.anhSp, ...(r.dongBo ? [r.anhNguoi] : [])].map((a) => path.join(THU_MUC_ANH, a)) }));
-      const { kq } = await taoVideo(["hoi", tep], { choDong: (c) => { if (c) r.buocPhu = "cho-dong"; else delete r.buocPhu; bao(r); } });
+      const { kq } = await taoVideo(["hoi", tep], { ten: r.ten, choDong: (c) => { if (c) r.buocPhu = "cho-dong"; else delete r.buocPhu; bao(r); } });
       if (kq.status !== "ok") throw new Error(kq.error?.detail || "Muse lỗi");
       const j = kq.tra;
       const kb = (j.kichBan || []).slice(0, 3).map((k) => ({ ten: String(k.ten || "").trim().slice(0, 40), loi: (k.loi || []).map(String), canh: (k.canh || []).map(String), ...(k.boiCanh ? { boiCanh: String(k.boiCanh).trim().replace(/\.$/, "").slice(0, 300) } : {}) }));
@@ -203,7 +203,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         ghiCanh();
         const phu = (v) => { if (v) r.buocPhu = v; else delete r.buocPhu; r.batDau = Date.now(); bao(r); };
         const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO, ...(doDuong ? ["--do-duong"] : []), ...(taiLai ? ["--chi-tai"] : [])], {
-          motAcc: chiLay,
+          motAcc: chiLay, ten: r.ten,
           choDong: (c) => phu(c && "cho-dong"),
           huy: () => luot.dung,
           nhanTienTrinh: (p) => { luot.p = p; if (luot.dung) p.stdin.write("dung\n"); },
