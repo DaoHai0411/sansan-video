@@ -136,10 +136,15 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       const thuMuc = path.join(THU_MUC, r.id), tep = path.join(thuMuc, "hoi.json");
       fs.mkdirSync(thuMuc, { recursive: true });
       fs.writeFileSync(tep, JSON.stringify({ tin: r.app ? loiDanApp(r, Number(gioVN().slice(0, 4))) : loiDan(r), anh: [...r.anhSp, ...(r.dongBo || r.app ? [r.anhNguoi] : [])].map((a) => path.join(THU_MUC_ANH, a)) }));
-      const { kq } = await taoVideo(["hoi", tep], { ten: r.ten, choDong: (c) => { if (c) r.buocPhu = "cho-dong"; else delete r.buocPhu; bao(r); } });
-      if (kq.status !== "ok") throw new Error(kq.error?.detail || "Muse lỗi");
-      const j = kq.tra;
-      const kb = r.app ? docKichBanApp(r, j) : docKichBanReview(r, j);
+      let j, kb;
+      for (let lan = 1; !kb; lan++) {            // Muse có lúc trả sai khuôn: hỏi lại một lần rồi mới báo (không tốn lượt video)
+        try {
+        const { kq } = await taoVideo(["hoi", tep], { ten: r.ten, choDong: (c) => { if (c) r.buocPhu = "cho-dong"; else delete r.buocPhu; bao(r); } });
+          if (kq.status !== "ok") throw new Error(kq.error?.detail || "Muse lỗi");
+          j = kq.tra;
+          kb = r.app ? docKichBanApp(r, j) : docKichBanReview(r, j);
+        } catch (e) { console.error(`Viết kịch bản ${r.id} lần ${lan}: ${e.message}`); if (lan >= 2 || !/sai khuôn|đúng khuôn/.test(e.message)) throw e; }
+      }
       r.kichBan = kb;
       for (const k of ["nguoi", "doMac"]) if ((r.dongBo || r.app) && j[k]) r[k] = String(j[k]).trim().replace(/\.$/, "").slice(0, 300);
     } catch (e) {
