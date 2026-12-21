@@ -54,7 +54,7 @@ if (-not $Goi) {
 }
 if (-not $Goi -and (Test-Path "$Goc\data\ho-so.json")) { Tot "Máy này có dữ liệu rồi" } elseif ($ChiKiem) { Write-Host "  File gói: $Goi" } else {
   if (-not $Goi) { $Goi = (Read-Host "  Có file sansan-du-lieu.goi thì kéo thả vào đây rồi Enter. Không có thì bấm Enter để dùng mới").Trim().Trim('"') }
-  if (-not $Goi) { Tot "Dùng mới, thêm acc trong Quản lý Muse" } elseif (-not (Test-Path $Goi)) { Dung "Không thấy file gói" }
+  if (-not $Goi) { Tot "Dùng mới, bấm Thêm mail trong Quản lý Muse" } elseif (-not (Test-Path $Goi)) { Dung "Không thấy file gói" }
   if (-not $Goi) { } elseif ((Test-Path "$Goc\data\ho-so.json") -and (Read-Host "  Máy này có dữ liệu rồi. Nhập lại từ file gói? Dữ liệu đang có sẽ được cất sang bên (C/K)") -notmatch '^[cCyY]') { Tot "Giữ dữ liệu đang có" } else {
     for ($i = 1; $i -le 3; $i++) {
       $mk = Read-Host "  Mật khẩu file gói" -AsSecureString; $env:SANSAN_MK = (New-Object Net.NetworkCredential("", $mk)).Password

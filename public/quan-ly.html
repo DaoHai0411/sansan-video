@@ -72,7 +72,7 @@
     <span class="webLk dayPhai" data-muc="nguoi" id="webTt"></span>
     <button class="nut" id="chuyen" data-muc="nguoi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>Chuyển máy</button>
     <a class="nut" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Website</a>
-    <button class="nut chinh" id="them" data-muc="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm acc</button>
+    <button class="nut chinh" id="them" data-muc="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm mail</button>
     <button class="nut chinh" id="themNd" data-muc="nguoi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm người dùng</button></header>
   <div class="mat" id="mat" hidden>Mất kết nối với SanSan, đang nối lại</div>
   <div class="muc2" data-muc="acc">
@@ -88,7 +88,7 @@
     <section class="o" aria-label="Người dùng"><div class="dau2"><h2>Người dùng</h2><span id="locN" style="display:contents"></span><input class="tim" id="timN" type="search" placeholder="Tìm người dùng" aria-label="Tìm người dùng"></div><div id="nguoi"></div></section>
   </div>
 </div>
-<dialog id="hop" aria-label="Thêm acc"><form id="hopF"><h2>Thêm acc</h2><textarea id="ds" placeholder="mail hoặc mail|link hộp thư, mỗi dòng một acc" spellcheck="false" autocomplete="off" required aria-label="Danh sách mail của acc Muse"></textarea><div><button type="button" class="nut" id="dong">Đóng</button><button class="nut chinh">Thêm và đăng nhập</button></div></form></dialog>
+<dialog id="hop" aria-label="Thêm mail"><form id="hopF"><h2>Thêm mail</h2><textarea id="ds" placeholder="ten1@mail.com|https://link-hop-thu&#10;ten2@mail.com|https://link-hop-thu" spellcheck="false" autocomplete="off" required aria-label="Danh sách mail của acc Muse"></textarea><div><button type="button" class="nut" id="dong">Đóng</button><button class="nut chinh">Thêm và đăng nhập</button></div></form></dialog>
 <dialog id="hopC" aria-label="Chuyển máy" style="width:min(420px,calc(100vw - 28px))"><form id="cF"><h2>Chuyển máy</h2><input id="cMk" type="password" placeholder="Đặt mật khẩu cho file gói" autocomplete="new-password" required minlength="8" aria-label="Mật khẩu file gói"><div class="cTt" id="cTt" aria-live="polite" hidden></div><div><button type="button" class="nut" id="dongC">Đóng</button><button class="nut chinh" id="cGoi">Đóng gói dữ liệu</button></div><button type="button" class="nut" id="layWeb" hidden>Chạy web ở máy này</button></form></dialog>
 <dialog id="hopW" aria-label="Người dùng" style="width:min(420px,calc(100vw - 28px))"><form id="ndF"><h2 id="hopWT">Thêm người dùng</h2><input id="ndTen" placeholder="Tên đăng nhập" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-label="Tên đăng nhập"><input id="ndMk" placeholder="Mật khẩu, ít nhất 8 ký tự" autocomplete="new-password" spellcheck="false" required minlength="8" aria-label="Mật khẩu"><div><button type="button" class="nut" id="dongW">Đóng</button><button class="nut chinh">Lưu</button></div></form></dialog>
 <script>

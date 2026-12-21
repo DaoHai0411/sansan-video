@@ -45,7 +45,14 @@ Lỗi giữa chừng thì dán lại khối ở bước 1, phần nào có rồi
 
 Cửa sổ Quản lý Muse tự mở khi cài xong.
 
-- **Dùng mới:** bấm **Thêm acc**, mỗi dòng một acc, ghi `mail` hoặc `mail|link hộp thư`. Rồi bấm **Đăng nhập**.
+- **Dùng mới:** bấm **Thêm mail** (góc trên bên phải), dán cả danh sách, mỗi dòng một mail rồi bấm **Thêm và đăng nhập**:
+
+  ```
+  ten1@mail.com|https://link-hop-thu-1
+  ten2@mail.com|https://link-hop-thu-2
+  ```
+
+  Không có link hộp thư thì chỉ ghi mail.
 - **Có dữ liệu cũ:** bấm **Đăng nhập** để các acc tự đăng nhập lại.
 
 Acc có link hộp thư thì tool tự lấy mã. Acc không có thì đăng nhập tay.
