@@ -178,7 +178,7 @@ function veNk() {
   $("#nk").scrollTop = cuon;
 }
 // ─── Mục Người dùng ───────────────────────────────────────────────────────
-const TEN_APP = { review: "Review sản phẩm", "phong-thuy": "Phong Thủy", "dao-ly": "Đạo Lý", "nau-an": "Nấu Ăn", studio: "Studio AI" };
+const TEN_APP = { review: "Review sản phẩm", "phong-thuy": "Phong Thủy", "dao-ly": "Đạo Lý", "nau-an": "Nấu Ăn", mv: "MV Ca Nhạc", studio: "Studio AI" };
 let muc = location.hash === "#nguoi" ? "nguoi" : "acc", locN = "", moN = "", menuN = "";
 const xepApp = (a) => Object.entries(a || {}).sort((x, y) => y[1] - x[1]);
 const cachDay = (ms) => { if (!ms) return "Chưa vào lần nào"; const p = Math.floor((Date.now() - ms) / 60e3), g = gio(ms).slice(0, 5); return p < 1 ? "Vừa xong" : p < 60 ? `${p} phút trước` : ngay(ms) === ngay(Date.now()) ? `${g} hôm nay` : ngay(ms) === ngay(Date.now() - 864e5) ? `${g} hôm qua` : `${g} ngày ${ngay(ms)}`; };

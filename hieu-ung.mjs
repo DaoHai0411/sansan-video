@@ -62,7 +62,7 @@ export function ngheLoi(tep, giay = 90) {
 }
 const khongDau = (x) => gon(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
 // Ghép dãy chữ trong lời với dãy chữ nghe được: moc[cảnh][chữ] = giây. Chữ nghe sai thì lấy giữa hai chữ đã khớp hai bên. Khớp dưới nửa thì bỏ.
-export function mocTuNghe(cacLoi, nghe) {
+export function mocTuNghe(cacLoi, nghe, nguong = .5) {
   if (!nghe?.length) return null;
   const loi = cacLoi.flatMap((l, n) => tach(l).map((x, i) => ({ n, i, x: khongDau(x) }))), b = [];
   nghe.forEach(([x, t], k) => { const c = tach(chuHoaNam(x.replace(/[.,!?]+$/, ""))), sau = nghe[k + 1]?.[1] ?? t + .3; c.forEach((y, j) => b.push({ x: khongDau(y), t: t + (sau - t) * j / c.length })); });
@@ -70,7 +70,7 @@ export function mocTuNghe(cacLoi, nghe) {
   for (let i = N - 1; i >= 0; i--) for (let j = M - 1; j >= 0; j--) S[i][j] = Math.max(S[i + 1][j + 1] + giong(loi[i].x, b[j].x), S[i + 1][j] - .3, S[i][j + 1] - .05);
   let i = 0, j = 0, khop = 0; const moc = cacLoi.map((l) => Array(tach(l).length).fill(null));
   while (i < N && j < M) { const g = giong(loi[i].x, b[j].x); if (g > 0 && S[i][j] <= S[i + 1][j + 1] + g + 1e-4) { moc[loi[i].n][loi[i].i] = b[j].t; if (g === 2) khop++; i++; j++; } else if (S[i][j] <= S[i][j + 1] - .05 + 1e-4) j++; else i++; }
-  if (khop < N / 2) return null;
+  if (khop < N * nguong) return null;
   for (const ds of moc) ds.forEach((v, k) => { if (v !== null) return; let a = k - 1, c = k + 1; while (c < ds.length && ds[c] === null) c++; if (a >= 0 && ds[a] !== null) ds[k] = c < ds.length ? ds[a] + (ds[c] - ds[a]) / (c - a) : ds[a] + .28; });
   return moc;
 }

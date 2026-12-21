@@ -4,6 +4,7 @@ import { MIEN, taGiong } from "./giong.mjs";
 import { duKien } from "./tuoi.mjs";
 
 export const APP = {
+  mv: { oTen: "tên bài hát" },                 // phần riêng nằm ở mv.mjs
   "phong-thuy": { oTen: "chủ đề", chu: [30, 34], nghe: "người chia sẻ kiến thức phong thủy, tử vi dân gian",
     noi: "nơi quay hợp chủ đề và ấm cúng: phòng khách có bàn trà gỗ và cây xanh, bàn làm việc gọn, hiên nhà có chậu kim ngân, phòng ngủ sáng… Có bàn phong thủy bày vài món gọn gàng. Không bàn thờ, không nhang khói, không áo thầy cúng",
     canh: "người mẫu ngồi sau bàn phong thủy, nói chuyện với máy quay, tay ra hiệu theo lời, có lúc chỉ hoặc chạm nhẹ vào một món trên bàn hợp với lời",

@@ -764,6 +764,9 @@
     .theApp:not(:first-child) .taChu { padding: 105px 14px 14px; } .theApp:not(:first-child) .taChu b { font-size: 17px; } .theApp:not(:first-child) .taMui { display: none; } .taNen > svg { width: 56px; height: 56px; margin-bottom: 24px; }
   }
   @media (hover: none) { .theApp:first-child .taHe { grid-template-rows: 1fr; opacity: 1; } .theApp:not(:first-child) .taHe { display: none; } }
+  /* App MV Ca Nhạc */
+  #mvNghe { display: grid; gap: 10px; margin-top: 10px; } #mvNghe[hidden] { display: none; } #mvAu { width: 100%; height: 40px; color-scheme: dark; } .mvTu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .mvTu label { margin: 0; } .rvForm .mvTu input { width: 76px; text-align: center; font-variant-numeric: tabular-nums; }
+  .mvDoan { border: 1px solid var(--vien); border-radius: 14px; padding: 12px; margin-top: 10px; display: grid; gap: 8px; } .mvDoan > b { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 600; } .mvDoan > b span { font-weight: 400; opacity: .65; font-variant-numeric: tabular-nums; }
 </style>
 <style>#dangXuat[hidden] { display: none !important; }</style>
 </head>
@@ -782,6 +785,7 @@
     <a class="muc" href="#mini-app/phong-thuy" data-trang="mini-app" title="Phong Thủy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/></svg><span>Phong Thủy</span><span class="dem" data-dem-app="phong-thuy" hidden></span></a>
     <a class="muc" href="#mini-app/dao-ly" data-trang="mini-app" title="Đạo Lý"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/><path d="M19 7h-4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/></svg><span>Đạo Lý</span><span class="dem" data-dem-app="dao-ly" hidden></span></a>
     <a class="muc" href="#mini-app/nau-an" data-trang="mini-app" title="Nấu Ăn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg><span>Nấu Ăn</span><span class="dem" data-dem-app="nau-an" hidden></span></a>
+    <a class="muc" href="#mini-app/mv" data-trang="mini-app" title="MV Ca Nhạc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>MV Ca Nhạc</span><span class="dem" data-dem-app="mv" hidden></span></a>
     <a class="muc" href="#lich-su" data-trang="lich-su" title="Lịch sử"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Lịch sử</span></a>
     <a class="muc" href="#tai-khoan" data-trang="tai-khoan" title="Tài khoản"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span>Tài khoản</span></a>
   </nav>
@@ -832,6 +836,7 @@
       <a class="theApp" href="#mini-app/phong-thuy"><div class="taNen" data-mau="Phong Thủy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Phong Thủy</b><div class="taHe"><div><span class="taNut">Tạo video</span></div></div></div></a>
       <a class="theApp" href="#mini-app/dao-ly"><div class="taNen" data-mau="Đạo Lý"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/><path d="M19 7h-4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/><path d="M19 7h-4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Đạo Lý</b><div class="taHe"><div><span class="taNut">Tạo video</span></div></div></div></a>
       <a class="theApp" href="#mini-app/nau-an"><div class="taNen" data-mau="Nấu Ăn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Nấu Ăn</b><div class="taHe"><div><span class="taNut">Tạo video</span></div></div></div></a>
+      <a class="theApp" href="#mini-app/mv"><div class="taNen" data-mau="MV Ca Nhạc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>MV Ca Nhạc</b><div class="taHe"><div><span class="taNut">Tạo video</span></div></div></div></a>
       <a class="theApp" href="#studio"><div class="taNen" data-mau="Studio AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Studio AI</b><div class="taHe"><div><span class="taNut">Mở Studio</span></div></div></div></a>
     </div>
     <div class="ganDay" id="ganDay" hidden><h3>Video gần đây<a href="#lich-su">Xem tất cả</a></h3><div></div></div>
@@ -852,24 +857,29 @@
         <div class="doiAnh">
           <div class="truong"><label>Người mẫu</label><div class="oAnh" id="rvNguoi" data-tha="nguoi"></div></div>
           <div class="truong" data-app="review"><label>Sản phẩm <small>tối đa 3</small></label><div class="oAnh" id="rvSp" data-tha="sp"></div></div>
-          <div class="truong" data-app="phong-thuy dao-ly nau-an"><label>Quần áo <small>tuỳ chọn</small></label><div class="oAnh" id="rvDo" data-tha="do"></div></div>
+          <div class="truong" data-app="phong-thuy dao-ly nau-an mv"><label>Quần áo <small>tuỳ chọn</small></label><div class="oAnh" id="rvDo" data-tha="do"></div></div>
           <div class="truong" data-app="nau-an"><label>Ảnh món <small>tuỳ chọn</small></label><div class="oAnh" id="rvMon" data-tha="mon"></div></div>
         </div>
         <div class="nhom"><span class="soNhom">2</span><span id="rvNhom2">Sản phẩm</span></div>
+        <div class="truong" data-app="mv"><label>File nhạc</label><div><button type="button" class="chip" id="mvNut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Chọn file nhạc</button><span class="nhacTen" id="mvTen"></span></div>
+          <div id="mvNghe" hidden><audio id="mvAu" controls preload="metadata"></audio><div class="mvTu"><label for="mvTu">Bắt đầu từ</label><input id="mvTu" value="0:00" inputmode="numeric" autocomplete="off"><button type="button" class="chip" id="mvLay">Lấy chỗ đang nghe</button></div></div></div>
         <div class="truong"><label for="rvTen" id="rvTenNhan">Tên sản phẩm</label><input id="rvTen" maxlength="120" placeholder="VD: Combo Glutathione + Vitamin C kẽm"><div class="goiY" id="rvGoiY" data-app="phong-thuy dao-ly nau-an"></div></div>
-        <div class="truong" data-app="phong-thuy dao-ly nau-an"><label for="rvCanhChu" id="rvCanhNhan">Khung cảnh</label><div class="oCanhQuay"><div class="oAnh" id="rvCanh" data-tha="canh"></div><textarea id="rvCanhChu" maxlength="500" rows="4"></textarea></div><div class="goiY" id="rvCanhMau"></div></div>
+        <div class="truong" data-app="phong-thuy dao-ly nau-an mv"><label for="rvCanhChu" id="rvCanhNhan">Khung cảnh</label><div class="oCanhQuay"><div class="oAnh" id="rvCanh" data-tha="canh"></div><textarea id="rvCanhChu" maxlength="500" rows="4"></textarea></div><div class="goiY" id="rvCanhMau"></div></div>
         <div class="truong" data-app="phong-thuy dao-ly nau-an"><label>Thời lượng</label><div class="doan"><button type="button" class="chip" data-giay="1">10 giây</button><button type="button" class="chip" data-giay="2">20 giây</button><button type="button" class="chip bat" data-giay="3">30 giây</button></div></div>
+        <div class="truong" data-app="mv"><label for="mvLoi">Lời bài hát <small>nên có</small></label><textarea id="mvLoi" rows="6" maxlength="6000" placeholder="Dán cả bài vào đây"></textarea></div>
+        <div class="truong" data-app="mv"><label>Độ dài</label><div class="doan"><button type="button" class="chip bat" data-mvdai="30">30 giây</button><button type="button" class="chip" data-mvdai="60">1 phút</button><button type="button" class="chip" data-mvdai="90">1 phút 30</button><button type="button" class="chip" data-mvdai="0">Cả bài</button></div><span class="demChu" id="mvTon"></span></div>
+        <div class="truong" data-app="mv"><label>Màu phim</label><div class="doan"><button type="button" class="chip bat" data-mvmau="">Tự chọn</button><button type="button" class="chip" data-mvmau="am">Ấm</button><button type="button" class="chip" data-mvmau="lanh">Lạnh</button><button type="button" class="chip" data-mvmau="sang">Trong sáng</button><button type="button" class="chip" data-mvmau="hoai-co">Hoài cổ</button></div></div>
         <div class="truong" data-app="phong-thuy dao-ly nau-an"><label>Kịch bản</label><div class="doan"><button type="button" class="chip bat" data-kieu="goi-y">Gợi ý 3 kịch bản</button><button type="button" class="chip" data-kieu="tu-viet">Tự viết</button></div>
           <div id="rvTuViet" hidden><textarea id="rvLoi" rows="6" maxlength="2000" placeholder="Dán hoặc gõ lời muốn người mẫu nói" aria-label="Lời tự viết"></textarea><span class="demChu" id="rvLoiDem"></span></div></div>
-        <div class="nhom"><span class="soNhom">3</span>Giọng &amp; khung hình</div>
+        <div class="nhom"><span class="soNhom">3</span><span id="rvNhom3">Giọng &amp; khung hình</span></div>
         <div class="doi">
-          <div class="truong"><label>Giọng nói</label><div class="doan"><button type="button" class="chip bat" data-giong="nu">Nữ</button><button type="button" class="chip" data-giong="nam">Nam</button></div></div>
+          <div class="truong" data-app="review phong-thuy dao-ly nau-an"><label>Giọng nói</label><div class="doan"><button type="button" class="chip bat" data-giong="nu">Nữ</button><button type="button" class="chip" data-giong="nam">Nam</button></div></div>
           <div class="truong"><label>Khung hình</label><div class="doan"><button type="button" class="chip bat" data-rvkhung="9:16">9:16</button><button type="button" class="chip" data-rvkhung="16:9">16:9</button></div></div>
-          <div class="truong rong2"><label>Miền</label><div class="doan"><button type="button" class="chip" data-mien="bac">Bắc</button><button type="button" class="chip" data-mien="trung">Trung</button><button type="button" class="chip bat" data-mien="nam">Nam</button></div></div>
+          <div class="truong rong2" data-app="review phong-thuy dao-ly nau-an"><label>Miền</label><div class="doan"><button type="button" class="chip" data-mien="bac">Bắc</button><button type="button" class="chip" data-mien="trung">Trung</button><button type="button" class="chip bat" data-mien="nam">Nam</button></div></div>
         </div>
         <label class="gat" data-app="phong-thuy dao-ly nau-an"><span id="rvHuNhan">Hiệu ứng</span><input type="checkbox" id="rvHieuUng" role="switch" checked><i></i></label>
-        <label class="gat"><span id="rvDongNhan">Đồng bộ giọng nói, nhân vật, quần áo</span><input type="checkbox" id="rvDongBo" role="switch" checked><i></i></label>
-        <div class="truong"><label>Nhạc nền (tuỳ chọn)</label><div><button type="button" class="chip" id="rvNhacNut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Chọn file nhạc</button><span class="nhacTen" id="rvNhacTen"></span></div></div>
+        <label class="gat" data-app="review phong-thuy dao-ly nau-an"><span id="rvDongNhan">Đồng bộ giọng nói, nhân vật, quần áo</span><input type="checkbox" id="rvDongBo" role="switch" checked><i></i></label>
+        <div class="truong" data-app="review phong-thuy dao-ly nau-an"><label>Nhạc nền (tuỳ chọn)</label><div><button type="button" class="chip" id="rvNhacNut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Chọn file nhạc</button><span class="nhacTen" id="rvNhacTen"></span></div></div>
         <input type="file" id="rvTep" accept="image/png,image/jpeg,image/webp" hidden>
         <input type="file" id="rvTepNhac" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" hidden>
         <button class="nutLon" type="submit" id="rvGui"><span>Viết 3 kịch bản</span></button>
@@ -879,7 +889,7 @@
   </div>
 </div></section>
 <section class="trang" data-trang="lich-su" hidden><div class="appKhung"><div>
-  <div class="doan lsLoc" id="lsLoc"><button type="button" class="chip bat" data-loc="">Tất cả</button><button type="button" class="chip" data-loc="Review sản phẩm">Review sản phẩm</button><button type="button" class="chip" data-loc="Phong Thủy">Phong Thủy</button><button type="button" class="chip" data-loc="Đạo Lý">Đạo Lý</button><button type="button" class="chip" data-loc="Nấu Ăn">Nấu Ăn</button><button type="button" class="chip" data-loc="Studio AI">Studio AI</button></div>
+  <div class="doan lsLoc" id="lsLoc"><button type="button" class="chip bat" data-loc="">Tất cả</button><button type="button" class="chip" data-loc="Review sản phẩm">Review sản phẩm</button><button type="button" class="chip" data-loc="Phong Thủy">Phong Thủy</button><button type="button" class="chip" data-loc="Đạo Lý">Đạo Lý</button><button type="button" class="chip" data-loc="Nấu Ăn">Nấu Ăn</button><button type="button" class="chip" data-loc="MV Ca Nhạc">MV Ca Nhạc</button><button type="button" class="chip" data-loc="Studio AI">Studio AI</button></div>
   <div class="ganDay" id="lsDs"><div></div></div>
   <div class="rvTrong" id="lsTrong" hidden><div class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div><b>Chưa có gì</b></div>
 </div></div></section>
@@ -906,6 +916,7 @@ const APP_UI = {
   "phong-thuy": { ten: "Phong Thủy", nhom: "Chủ đề", nhan: "Muốn nói về điều gì", vd: "VD: Sinh năm 2003 nên kết hôn với tuổi nào", hu: "Hiệu ứng phong thủy", canhNhan: "Khung cảnh, bàn phong thủy", canhMau: [["Phòng trà gỗ", "Phòng khách tường gỗ nâu ấm, sau lưng là kệ gỗ có bình gốm và cây xanh, đèn vàng dịu bên trái. Người mẫu ngồi sau bàn gỗ gụ, trên bàn có la bàn phong thủy bằng đồng ở giữa, tượng tỳ hưu nhỏ bên trái, ấm trà gốm nâu với hai chén bên phải, chuỗi hạt gỗ đặt cạnh"], ["Thư phòng", "Thư phòng yên tĩnh, sau lưng là tủ sách gỗ sẫm và tranh núi, ánh sáng cửa sổ bên trái. Người mẫu ngồi sau bàn gỗ rộng, trên bàn có quyển sách cổ mở, la bàn phong thủy bằng đồng, quả cầu đá xanh trên đế gỗ, ống bút lông và chậu kim ngân nhỏ"], ["Phòng sáng hiện đại", "Phòng khách sáng tường màu kem, sau lưng có rèm trắng và chậu cây lớn bên phải, ánh sáng ban ngày. Người mẫu ngồi sau bàn đá trắng, trên bàn có la bàn phong thủy nhỏ, chậu sen đá, đài phun nước mini, tượng ba con voi và tách trà"]], trong: "Thêm ảnh người mẫu, gõ chủ đề rồi bấm Viết 3 kịch bản", goiY: ["Sinh năm 2003 nên kết hôn với tuổi nào", "Sinh năm 1995 hợp màu gì, kỵ màu gì", "Nữ sinh năm 1990 nên kê giường hướng nào"], canh: { 1: ["Cả video"], 2: ["Mở đầu", "Giải thích"], 3: ["Mở đầu", "Giải thích", "Lời khuyên"] } },
   "dao-ly": { ten: "Đạo Lý", nhom: "Chủ đề", nhan: "Muốn nói về điều gì", vd: "VD: Cha mẹ già đi nhanh hơn mình tưởng", hu: "Hiện câu đắt nhất", canhNhan: "Khung cảnh", canhMau: [["Hiên nhà chiều", "Hiên nhà gỗ lúc chiều, sau lưng là vườn cây xanh, nắng vàng chiếu nghiêng từ bên phải. Người mẫu ngồi ghế mây cạnh bàn gỗ nhỏ có tách trà nóng và quyển sổ"], ["Quán cà phê vắng", "Góc quán cà phê yên tĩnh, tường gạch nâu, đèn vàng treo thấp, sau lưng là cửa kính có mưa. Người mẫu ngồi sau bàn gỗ có ly cà phê phin"], ["Bờ sông hoàng hôn", "Ghế đá bên bờ sông lúc hoàng hôn, sau lưng là mặt nước ánh vàng và hàng cây xa, nắng ấm chiếu từ bên trái"]], trong: "Thêm ảnh người mẫu, gõ chủ đề rồi bấm Viết 3 kịch bản", goiY: ["Cha mẹ già đi nhanh hơn mình tưởng", "Tiền bạc và tình nghĩa anh em", "Im lặng đúng lúc cũng là khôn ngoan"], canh: { 1: ["Cả video"], 2: ["Câu chuyện", "Điều rút ra"], 3: ["Câu chuyện", "Ngẫm lại", "Điều rút ra"] } },
   "nau-an": { ten: "Nấu Ăn", nhom: "Món ăn", nhan: "Tên món", vd: "VD: Thịt kho tàu nước dừa", hu: "Hiện nguyên liệu và bước nấu", canhNhan: "Khung cảnh, gian bếp", canhMau: [["Bếp nhà ấm cúng", "Gian bếp gia đình tủ gỗ sáng, sau lưng có kệ gia vị và rổ rau, ánh sáng cửa sổ bên trái. Mặt bếp có thớt gỗ, nồi, chảo, các chén nguyên liệu xếp gọn"], ["Bếp hiện đại", "Bếp hiện đại tủ trắng mặt đá xám, đèn dưới tủ sáng ấm, sau lưng có lò nướng và chậu rau thơm. Trên mặt đá có thớt, dao, các chén thủy tinh đựng nguyên liệu"], ["Bếp quê", "Bếp quê nền gạch tàu, sau lưng là vách gỗ treo nồi đất và rổ tre, nắng chiếu qua cửa. Trên bàn tre có thớt gỗ, rau tươi và chén gia vị"]], trong: "Thêm ảnh người mẫu, gõ tên món rồi bấm Viết 3 kịch bản", goiY: ["Thịt kho tàu nước dừa", "Canh chua cá lóc", "Gà chiên nước mắm"], canh: { 1: ["Cả video"], 2: ["Nguyên liệu", "Nấu và thành phẩm"], 3: ["Nguyên liệu", "Đang nấu", "Thành phẩm"] } },
+  mv: { ten: "MV Ca Nhạc", nhom: "Bài hát", nhan: "Tên bài hát", vd: "VD: Giáng sinh thiếu anh", canhNhan: "Bối cảnh", trong: "Thêm ảnh người, chọn file nhạc rồi bấm Nghĩ bối cảnh", canh: {} },
 };
 const appHash = () => { const a = location.hash.split("/")[1]; return location.hash.startsWith("#mini-app/") && Object.hasOwn(APP_UI, a) ? a : ""; };
 const appCua = (r) => r.app || "review", hashRv = (r) => `#mini-app/${appCua(r)}/${r.id}`;
@@ -1331,7 +1342,7 @@ cot.addEventListener("click", async (e) => {
 
 
 // ─── App: Review sản phẩm ────────────────────────────────────────────────────
-let rvDs = [], rvNhac = null, rvGiong = "nu", rvMien = "nam", rvKhung = "9:16", rvChon = "nguoi", rvGiay = 3, rvTu = false, rvDaDat = false, appDang = "review";
+let rvDs = [], rvNhac = null, rvGiong = "nu", rvMien = "nam", rvKhung = "9:16", rvChon = "nguoi", rvGiay = 3, rvTu = false, rvDaDat = false, appDang = "review", mvDai = 30, mvMau = "";
 const rvAnh = { nguoi: [], sp: [], do: [], canh: [], mon: [] }, RV_TOI_DA = { nguoi: 1, sp: 3, do: 2, canh: 1, mon: 1 };
 const toiDaAnh = (l) => (l === "do" && appDang === "nau-an" ? 1 : RV_TOI_DA[l]);
 const docTep = (f) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
@@ -1349,9 +1360,9 @@ async function themAnhRv(l, tep) {
   veORv();
   if (l === "canh" && rvAnh.canh.length && APP_UI[appDang].canhMau?.some((x) => x[1] === $("#rvCanhChu").value)) { $("#rvCanhChu").value = ""; veCanhMau(); }      // đã có ảnh thì quay theo ảnh
 }
-function veCanhMau() { const v = $("#rvCanhChu").value; document.querySelectorAll("[data-canh-mau]").forEach((x) => { const k = x.dataset.canhMau; x.classList.toggle("bat", k === "ai" ? !v.trim() && !rvAnh.canh.length : APP_UI[appDang].canhMau[k][1] === v); }); $("#rvCanhChu").placeholder = rvAnh.canh.length ? "Quay theo ảnh khung cảnh" : "AI tự tạo khung cảnh hợp với chủ đề"; }
+function veCanhMau() { const v = $("#rvCanhChu").value; document.querySelectorAll("[data-canh-mau]").forEach((x) => { const k = x.dataset.canhMau; x.classList.toggle("bat", k === "ai" ? !v.trim() && !rvAnh.canh.length : APP_UI[appDang].canhMau[k][1] === v); }); $("#rvCanhChu").placeholder = rvAnh.canh.length ? "Quay theo ảnh khung cảnh" : appDang === "mv" ? "AI tự nghĩ bối cảnh theo lời bài hát" : "AI tự tạo khung cảnh hợp với chủ đề"; }
 const demTu = (x) => x.split(/\s+/).filter(Boolean).length;
-function veLoiTu() { const n = demTu($("#rvLoi").value), max = rvGiay * 36; $("#rvTuViet").hidden = !rvTu; $("#rvLoiDem").textContent = `${n}/${max} chữ`; $("#rvLoiDem").style.color = n > max ? "#ff6961" : ""; $("#rvGui").firstElementChild.textContent = rvTu ? "Tiếp tục" : "Viết 3 kịch bản"; }
+function veLoiTu() { const n = demTu($("#rvLoi").value), max = rvGiay * 36; $("#rvTuViet").hidden = !rvTu; $("#rvLoiDem").textContent = `${n}/${max} chữ`; $("#rvLoiDem").style.color = n > max ? "#ff6961" : ""; $("#rvGui").firstElementChild.textContent = appDang === "mv" ? "Nghĩ bối cảnh" : rvTu ? "Tiếp tục" : "Viết 3 kịch bản"; }
 // Đổi app: cùng một khuôn, chỉ hiện ô của app đó
 function datApp(a) {
   const u = APP_UI[a], doi = a !== appDang; appDang = a;
@@ -1359,11 +1370,14 @@ function datApp(a) {
   $("#rvTieuDe").textContent = u.ten; $("#rvNhom2").textContent = u.nhom; $("#rvTenNhan").textContent = u.nhan; $("#rvTen").placeholder = u.vd; $("#rvHuNhan").textContent = u.hu || "";
   $("#rvGoiY").innerHTML = (u.goiY || []).map((x) => `<button type="button" data-goi-y>${esc(x)}</button>`).join("");
   if (u.canhMau) { $("#rvCanhNhan").textContent = u.canhNhan; $("#rvCanhMau").innerHTML = u.canhMau.map((x, i) => `<button type="button" data-canh-mau="${i}">${esc(x[0])}</button>`).join("") + `<button type="button" data-canh-mau="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>AI tự tạo</button>`; if (doi || !rvDaDat) { rvDaDat = true; rvAnh.canh = []; $("#rvCanhChu").value = u.canhMau[0][1]; } }
+  if (a === "mv") { $("#rvCanhNhan").textContent = u.canhNhan; $("#rvCanhMau").innerHTML = ""; if (doi || !rvDaDat) { rvAnh.canh = []; $("#rvCanhChu").value = ""; } rvTu = false; veMv(); }
+  $("#rvNhom3").textContent = a === "mv" ? "Khung hình" : "Giọng & khung hình"; document.querySelectorAll("#rvBuoc b")[1].textContent = a === "mv" ? "Xem bối cảnh" : "Chọn kịch bản";
+  if (doi) { rvKhung = a === "mv" ? "16:9" : "9:16"; document.querySelectorAll("[data-rvkhung]").forEach((x) => x.classList.toggle("bat", x.dataset.rvkhung === rvKhung)); }
   $("#rvDongNhan").textContent = a === "review" ? "Đồng bộ giọng nói, nhân vật, quần áo" : "Đồng bộ tóc, quần áo, khung cảnh, giọng nói";
   if (a === "review") rvTu = false;
   if (doi) { $("#rvTen").value = ""; $("#rvLoi").value = ""; rvAnh.do.splice(toiDaAnh("do")); }
   document.querySelectorAll("[data-kieu]").forEach((x) => x.classList.toggle("bat", (x.dataset.kieu === "tu-viet") === rvTu));
-  veORv(); veLoiTu(); if (u.canhMau) veCanhMau();
+  veORv(); veLoiTu(); if (u.canhMau || a === "mv") veCanhMau();
 }
 $("#rvForm").addEventListener("click", (e) => {
   const lay = (x) => e.target.closest(`[${x}]`), bat = (x, el) => document.querySelectorAll(`#rvForm [${x}]`).forEach((o) => o.classList.toggle("bat", o === el));
@@ -1378,6 +1392,17 @@ $("#rvForm").addEventListener("click", (e) => {
   if (cm) { rvAnh.canh = []; veORv(); $("#rvCanhChu").value = cm.dataset.canhMau === "ai" ? "" : APP_UI[appDang].canhMau[cm.dataset.canhMau][1]; veCanhMau(); }
   if (gy) { $("#rvTen").value = gy.textContent; $("#rvTen").focus(); }
 });
+// App MV: nghe thử, chọn chỗ bắt đầu, độ dài
+const giayTu = (x) => { const m = String(x).trim().split(":").map(Number); return m.some((y) => !Number.isFinite(y)) ? 0 : m.reduce((a, b) => a * 60 + b, 0); }, chuGiay = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+function veMv() {
+  const au = $("#mvAu"), co = appDang === "mv" && rvNhac; $("#mvNghe").hidden = !co; $("#mvTen").textContent = co ? rvNhac.ten : "";
+  if (co && au.dataset.ten !== rvNhac.ten + rvNhac.dataUrl.length) { au.dataset.ten = rvNhac.ten + rvNhac.dataUrl.length; au.src = rvNhac.url; $("#mvTu").value = "0:00"; } if (!co) { au.pause(); }
+  const dai = Number.isFinite(au.duration) && co ? Math.max(0, au.duration - giayTu($("#mvTu").value)) : 0, T = Math.min(mvDai || dai, dai || mvDai, 240), n = T ? Math.max(1, Math.ceil(T / 10.2 - .02)) : 0;
+  $("#mvTon").textContent = n ? `${n} cảnh · khoảng ${n * 5}% token tuần` : "";
+}
+$("#mvAu").onloadedmetadata = veMv; $("#mvTu").oninput = veMv; $("#mvTu").onchange = () => { $("#mvTu").value = chuGiay(giayTu($("#mvTu").value)); $("#mvAu").currentTime = giayTu($("#mvTu").value); veMv(); };
+$("#mvLay").onclick = () => { $("#mvTu").value = chuGiay($("#mvAu").currentTime); veMv(); }; $("#mvNut").onclick = () => $("#rvTepNhac").click();
+$("#rvForm").addEventListener("click", (e) => { for (const [x, dat] of [["data-mvdai", (v) => { mvDai = Number(v); }], ["data-mvmau", (v) => { mvMau = v; }]]) { const o = e.target.closest(`[${x}]`); if (!o) continue; dat(o.getAttribute(x)); document.querySelectorAll(`[${x}]`).forEach((y) => y.classList.toggle("bat", y === o)); veMv(); } });
 $("#rvLoi").oninput = veLoiTu; $("#rvCanhChu").oninput = veCanhMau;
 $("#rvTep").onchange = async (e) => { const ds = [...e.target.files]; e.target.value = ""; await themAnhRv(rvChon, ds); };
 document.querySelectorAll("[data-tha]").forEach((o) => {
@@ -1394,7 +1419,10 @@ $("#rvTepNhac").onchange = async (e) => {
   if (/\.mp3$/i.test(f.name)) du = du.replace(/^data:[^;]*;/, "data:audio/mpeg;");
   if (/\.wav$/i.test(f.name)) du = du.replace(/^data:[^;]*;/, "data:audio/wav;");
   if (/\.m4a$/i.test(f.name)) du = du.replace(/^data:[^;]*;/, "data:audio/mp4;");
-  rvNhac = { ten: f.name, dataUrl: du };
+  if (rvNhac?.url) URL.revokeObjectURL(rvNhac.url);
+  rvNhac = { ten: f.name, dataUrl: du, url: URL.createObjectURL(f) };
+  if (appDang === "mv" && !$("#rvTen").value.trim()) $("#rvTen").value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, 120);
+  veMv();
   $("#rvNhacTen").innerHTML = `${esc(f.name)} <a href="#" id="rvBoNhac" style="color:var(--do)">bỏ</a>`;
   $("#rvBoNhac").onclick = (ev) => { ev.preventDefault(); rvNhac = null; $("#rvNhacTen").textContent = ""; };
 };
@@ -1415,19 +1443,20 @@ $("#rvForm").onsubmit = async (e) => {
   e.preventDefault();
   if (!rvAnh.nguoi.length) return alert("Thêm ảnh người mẫu");
   if (appDang === "review" && !rvAnh.sp.length) return alert("Thêm ít nhất 1 ảnh sản phẩm");
+  if (appDang === "mv" && !rvNhac) return alert("Chọn file nhạc");
   if (!$("#rvTen").value.trim()) return $("#rvTen").focus();
   if (rvTu && !$("#rvLoi").value.trim()) return $("#rvLoi").focus();
   const nut = $("#rvGui"), goi = (l) => rvAnh[l].map((d) => ({ dataUrl: d })), a = appDang; nut.disabled = true; nut.firstElementChild.textContent = "Đang gửi…";
   try {
-    const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: goi("nguoi")[0], nhac: rvNhac, dongBo: $("#rvDongBo").checked,
-      ...(a === "review" ? { anhSp: goi("sp") } : { app: a, anhCanh: goi("canh"), khungCanh: $("#rvCanhChu").value, soCanh: rvGiay, anhDo: goi("do"), anhMon: a === "nau-an" ? goi("mon") : [], hieuUng: $("#rvHieuUng").checked, loiGoc: rvTu ? $("#rvLoi").value : "" }) });
+    const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: goi("nguoi")[0], nhac: rvNhac && { ten: rvNhac.ten, dataUrl: rvNhac.dataUrl }, dongBo: $("#rvDongBo").checked,
+      ...(a === "review" ? { anhSp: goi("sp") } : { app: a, anhCanh: goi("canh"), khungCanh: $("#rvCanhChu").value, soCanh: rvGiay, anhDo: goi("do"), anhMon: a === "nau-an" ? goi("mon") : [], hieuUng: $("#rvHieuUng").checked, loiGoc: rvTu ? $("#rvLoi").value : "", ...(a === "mv" ? { daiMv: mvDai, tuGiay: giayTu($("#mvTu").value), loiBai: $("#mvLoi").value, mau: mvMau } : {}) }) });
     if (maRv()) location.hash = `#mini-app/${a}`;
     capNhatRv(r);
   } catch (err) { alert(err.message); }
   nut.disabled = false; veLoiTu();
 };
-const soCanhRv = (r) => (r.app ? r.soCanh : 3), tenCanhRv = (r) => APP_UI[appCua(r)].canh[soCanhRv(r)];
-const buocRv = (r) => [...(r.buoc === "cho-hang" ? [["cho-hang", "Chờ tới lượt"]] : []), ["clip", soCanhRv(r) > 1 ? r.app && r.dongBo ? `Muse tạo ${soCanhRv(r)} cảnh, cảnh sau theo cảnh đầu` : `Muse tạo ${soCanhRv(r)} cảnh cùng lúc` : "Muse tạo video"], ["ghep", "Ghép video"], ...(r.app && r.hieuUng !== false ? [["hieu-ung", "Vẽ hiệu ứng"]] : [])];
+const soCanhRv = (r) => (r.app ? r.soCanh : 3), tenCanhRv = (r) => (r.mv ? r.mv.doan.map(([a, b]) => `${chuGiay(a)} – ${chuGiay(b)}`) : APP_UI[appCua(r)].canh[soCanhRv(r)]);
+const buocRv = (r) => r.app === "mv" ? [...(r.buoc === "cho-hang" ? [["cho-hang", "Chờ tới lượt"]] : []), ["clip", `Muse quay ${soCanhRv(r)} cảnh`], ["ghep", `Dựng MV theo nhạc${r.buoc === "ghep" && r.ghepTt >= 0 ? ` · cảnh ${r.ghepTt + 1}/${soCanhRv(r)}` : ""}`]] : [...(r.buoc === "cho-hang" ? [["cho-hang", "Chờ tới lượt"]] : []), ["clip", soCanhRv(r) > 1 ? r.app && r.dongBo ? `Muse tạo ${soCanhRv(r)} cảnh, cảnh sau theo cảnh đầu` : `Muse tạo ${soCanhRv(r)} cảnh cùng lúc` : "Muse tạo video"], ["ghep", "Ghép video"], ...(r.app && r.hieuUng !== false ? [["hieu-ung", "Vẽ hiệu ứng"]] : [])];
 const CHU_CANH = { cho: "Chờ gửi", "noi-vpn": "Đang chuẩn bị", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>xong rồi làm", "gui-hut": "Đang gửi lại", loi: "Lỗi", chua: "Chưa có" };
 // Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
 function chuCanhRv(r, i) {
@@ -1439,7 +1468,7 @@ function chuCanhRv(r, i) {
 }
 function ptRv(r) {
   if (r.buoc === "cho-hang") return 2;
-  if (r.buoc === "ghep") return 90;
+  if (r.buoc === "ghep") return r.app === "mv" ? Math.round(85 + 14 * (r.ghepTt || 0) / soCanhRv(r)) : 90;
   if (r.buoc === "hieu-ung") return 95;
   const diem = (i) => { const tt = r.canhTt?.[i]; return tt === "xong" ? 1 : tt === "cho-tai" ? .9 : tt === "dang-tao" ? .1 + .7 * (1 - Math.exp(-Math.max(0, Date.now() - (r.canhTu?.[i] || Date.now())) / 150000)) : 0; };
   const n = soCanhRv(r); return Math.round(5 + 80 * Array.from({ length: n }, (_, i) => diem(i)).reduce((a, b) => a + b, 0) / n);
@@ -1449,8 +1478,8 @@ const nhomCanh = (loi) => {           // giống nhomCanh trong review.mjs
   return [c.slice(0, a), c.slice(a, b), c.slice(b)].map((x) => x.join(" "));
 };
 const noiCua = (r, loi) => (r.app ? Array.from({ length: r.soCanh }, (_, i) => String(loi[i] || "").trim()) : nhomCanh(loi));
-const demChuRv = (r, loi) => noiCua(r, loi).map((x, i) => { const n = x.split(/\s+/).filter(Boolean).length; return `<span${n > 36 ? ` style="color:#ff6961"` : n < (r.app === "dao-ly" ? 22 : 28) ? ` style="color:#f2b84b"` : ""}>cảnh ${i + 1}: ${n}/36 chữ</span>`; }).join(" · ");
-const tonRv = (r, loi, canh) => { const n = noiCua(r, loi).filter((x, i) => !r.clip?.[i] || r.loiGui?.[i] !== x || (r.canhGui?.[i] && r.canhGui[i] !== canh[i].trim())).length; return n ? `Tạo ${n} cảnh · khoảng ${n * 5}% token tuần` : "Không tốn token"; };
+const demChuRv = (r, loi) => r.app === "mv" ? "" : noiCua(r, loi).map((x, i) => { const n = x.split(/\s+/).filter(Boolean).length; return `<span${n > 36 ? ` style="color:#ff6961"` : n < (r.app === "dao-ly" ? 22 : 28) ? ` style="color:#f2b84b"` : ""}>cảnh ${i + 1}: ${n}/36 chữ</span>`; }).join(" · ");
+const tonRv = (r, loi, canh) => { const n = noiCua(r, r.app === "mv" ? loi.map((x) => x.split("\n").map((y) => y.trim()).filter(Boolean).join("\n")) : loi).filter((x, i) => !r.clip?.[i] || r.loiGui?.[i] !== x || (r.canhGui?.[i] && r.canhGui[i] !== canh[i].trim())).length; return n ? `Tạo ${n} cảnh · khoảng ${n * 5}% token tuần` : "Không tốn token"; };
 const veKichBan = (r) => !(r.kichBan?.length > 1) ? "" : `<div class="kbDs ${r.loi?.length ? "gon" : ""}">${r.kichBan.map((k, i) => `<button type="button" class="kb ${r.chon === i ? "bat" : ""}" data-kb="${i}" data-kb-id="${r.id}"><b>${i + 1}. ${esc(k.ten)}</b>${r.loi?.length ? "" : `<span>${k.loi.map(esc).join(" ")}</span>`}</button>`).join("")}</div>`;
 // Tải lại: lấy lại đúng clip cũ, không tốn lượt. Tạo lại: Muse làm clip khác, tốn lượt.
 function nutCanhRv(r, i, tt) {
@@ -1468,20 +1497,20 @@ function veCanhRv(r) {
   }).join("")}</div>`;
 }
 // Lỗi kỹ thuật (VPN, acc, Chrome…) chỉ ghi gọn ở đây; chi tiết nằm ở nhật ký của tool Quản lý Muse
-const loiGon = (c) => (/^Đã dừng/.test(c) ? "Đã dừng. Bấm Chạy tiếp để làm nốt" : /không có tiếng|chưa có clip|đã sửa lời/i.test(c) ? c : "Chưa tạo xong video. Bấm Chạy tiếp để làm nốt");
+const loiGon = (c) => (/^Không nghe được file nhạc/.test(c) ? c : /^Đã dừng/.test(c) ? "Đã dừng. Bấm Chạy tiếp để làm nốt" : /không có tiếng|chưa có clip|đã sửa lời/i.test(c) ? c : "Chưa tạo xong video. Bấm Chạy tiếp để làm nốt");
 function veRv(r) {
-  const tt = { "viet-loi": ["chay", "Đang viết lời"], "cho-duyet": ["", r.loi?.length ? "Chờ duyệt" : "Chọn kịch bản"], "dang-chay": ["chay", "Đang làm video"], xong: ["xong", "Xong"], loi: ["loi", "Lỗi"] }[r.trangThai] || ["", r.trangThai];
+  const tt = { "viet-loi": ["chay", r.app === "mv" ? "Đang nghĩ bối cảnh" : "Đang viết lời"], "cho-duyet": ["", r.app === "mv" ? "Chờ duyệt" : r.loi?.length ? "Chờ duyệt" : "Chọn kịch bản"], "dang-chay": ["chay", "Đang làm video"], xong: ["xong", "Xong"], loi: ["loi", "Lỗi"] }[r.trangThai] || ["", r.trangThai];
   const anh = [r.anhNguoi, ...(r.anhSp || [])].map((a) => `<img src="/anh/${esc(a)}" alt="">`).join("");
   let than = "";
-  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>${r.loiGoc ? "Đang chuẩn bị cảnh quay…" : "Muse đang viết 3 kịch bản…"}${r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}</div>`;
+  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>${r.app === "mv" ? (r.buocPhu === "nghe-nhac" ? "Đang nghe bài hát…" : "Đang nghĩ bối cảnh theo lời…") : r.loiGoc ? "Đang chuẩn bị cảnh quay…" : "Muse đang viết 3 kịch bản…"}${r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}</div>`;
   if (r.trangThai === "cho-duyet" || r.trangThai === "loi") {
     than = `${r.loiChu ? `<div class="loi">${esc(loiGon(r.loiChu))}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}${veKichBan(r)}
-      ${!r.loi?.length ? "" : `<div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r, r.loi)}</span></div>
+      ${!r.loi?.length ? "" : r.mv ? `${r.mv.yTuong ? `<div class="khungChu">${esc(r.mv.yTuong)}</div>` : ""}${r.mv.doan.map(([a, b], i) => `<div class="mvDoan"><b>Cảnh ${i + 1}<span>${chuGiay(a)} – ${chuGiay(b)}</span></b><textarea data-canh="${r.id}" rows="3" aria-label="Bối cảnh cảnh ${i + 1}">${esc(r.canh[i])}</textarea><textarea data-loi="${r.id}" rows="2" placeholder="Không hát, chỉ diễn" aria-label="Lời hát cảnh ${i + 1}">${esc(r.loi[i])}</textarea></div>`).join("")}` : `<div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r, r.loi)}</span></div>
       ${(r.loi || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-loi="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
       ${r.app && !r.khungCanh && r.boiCanh?.[0] ? `<div class="muc2">Khung cảnh</div><div class="khungChu">${esc(r.boiCanh[0])}</div>` : ""}
       <div class="muc2">${soCanhRv(r)} cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
       ${(r.canh || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-canh="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}`}
-      <div class="hang">${r.loi?.length ? `<button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>` : ""}${!r.canhTt || r.kichBan ? `<button class="nut" data-rv-viet="${r.id}">${r.loiGoc ? "Tả cảnh khác" : "Viết 3 hướng khác"}</button>` : ""}${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button>
+      <div class="hang">${r.loi?.length ? `<button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>` : ""}${!r.canhTt || r.kichBan ? `<button class="nut" data-rv-viet="${r.id}">${r.app === "mv" ? "Nghĩ bối cảnh khác" : r.loiGoc ? "Tả cảnh khác" : "Viết 3 hướng khác"}</button>` : ""}${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button>
       ${r.video ? `<a class="nut" href="/video/${esc(r.video)}" download="${appCua(r)}-${esc(r.ten).slice(0, 40)}.mp4" style="text-decoration:none">Tải bản đã xong</a>` : ""}${r.loi?.length ? `<span class="demChu" data-ton="${r.id}">${tonRv(r, r.loi, r.canh)}</span>` : ""}</div>`;
   }
   if (r.trangThai === "dang-chay") {
@@ -1495,9 +1524,9 @@ function veRv(r) {
   if (r.trangThai === "xong") {
     than = `${r.loiChu ? `<div class="loi">${esc(loiGon(r.loiChu))}</div>` : ""}<div class="khungDt ${r.khung === "16:9" ? "ngang" : ""}"><video src="/video/${esc(r.video)}" controls playsinline preload="metadata"></video></div>
       <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="${appCua(r)}-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
-      <button class="nut" data-rv-sua="${r.id}">Sửa lời nói</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
+      <button class="nut" data-rv-sua="${r.id}">${r.app === "mv" ? "Sửa cảnh" : "Sửa lời nói"}</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
   }
-  return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"} miền ${{ bac: "Bắc", trung: "Trung" }[r.mien] || "Nam"}${r.chuViec ? ` · ${esc(r.chuViec)}` : ""}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
+  return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung}${r.app === "mv" ? "" : ` · giọng ${r.giong === "nam" ? "nam" : "nữ"} miền ${{ bac: "Bắc", trung: "Trung" }[r.mien] || "Nam"}`}${r.chuViec ? ` · ${esc(r.chuViec)}` : ""}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
 }
 // Trang Review chỉ hiện một việc: việc mở từ Lịch sử (#mini-app/review/<mã>), việc đang chạy, hoặc việc mới nhất chưa cất. Còn lại nằm ở trang Lịch sử.
 const maRv = () => /^#mini-app\/[a-z-]+\/([a-f0-9]+)$/.exec(location.hash)?.[1];
@@ -1512,8 +1541,8 @@ function catRv(r) { const k = khoaCat(appCua(r)); if ((r.luc || "") > (localStor
 $("#rvMoi").onclick = () => {
   for (const l in rvAnh) rvAnh[l] = []; rvNhac = null; veORv();
   $("#rvTen").value = ""; $("#rvLoi").value = ""; $("#rvHieuUng").checked = true; if (APP_UI[appDang].canhMau) { $("#rvCanhChu").value = APP_UI[appDang].canhMau[0][1]; veCanhMau(); } $("#rvNhacTen").textContent = "";
-  $("#rvDongBo").checked = true;
-  ["[data-giong=nu]", "[data-mien=nam]", '[data-rvkhung="9:16"]', "[data-giay='3']", "[data-kieu=goi-y]"].forEach((x) => $(x).click());
+  $("#rvDongBo").checked = true; $("#mvLoi").value = ""; veMv(); $("[data-mvdai='30']").click(); $("[data-mvmau='']").click();
+  ["[data-giong=nu]", "[data-mien=nam]", `[data-rvkhung="${appDang === "mv" ? "16:9" : "9:16"}"]`, "[data-giay='3']", "[data-kieu=goi-y]"].forEach((x) => $(x).click());
   const cua = rvCuaApp(), chay = cua.find(dangLam); if (chay) localStorage.setItem("rvAnChay", chay.id);
   if (cua.length) catRv(cua.reduce((a, b) => ((a.luc || "") > (b.luc || "") ? a : b)));
   if (maRv()) location.hash = `#mini-app/${appDang}`;
@@ -1680,6 +1709,7 @@ function hdToi(i) {
   setTimeout(() => { const el = hdBuoc && hdTim(); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: el.offsetHeight > innerHeight * .6 ? "start" : "center" }); }, 60);
 }
 function buocHdApp(a) {
+  if (a === "mv") { const h = "#mini-app/mv", c = (ten) => ({ ...BUOC_REVIEW.find((x) => x.ten === ten), hash: h }); return [c("Thêm ảnh người mẫu"), { hash: h, o: [cha("#mvNut", ".truong")], ten: "Chọn file nhạc", chu: "Nghe thử rồi bấm Lấy chỗ đang nghe để MV bắt đầu từ đoạn đó." }, { hash: h, o: [cha("#mvLoi", ".truong")], ten: "Dán lời bài hát", chu: "Có lời thì miệng hát khớp hơn và bối cảnh đúng ý bài hơn." }, { hash: h, o: [cha("[data-mvdai]", ".truong")], ten: "Chọn độ dài", chu: "Mỗi 10 giây là một cảnh quay. Nên thử 30 giây trước." }, { hash: h, o: ["#rvGui"], ten: "Bấm nút xanh", chu: "Tool nghe nhạc rồi nghĩ bối cảnh, mất khoảng 1 phút." }, c("Bấm Tạo video"), c("Xem và tải video")]; }
   const hash = `#mini-app/${a}`, mon = a === "nau-an", cu = (ten) => ({ ...BUOC_REVIEW.find((x) => x.ten === ten), hash });
   return [cu("Thêm ảnh người mẫu"), { hash, o: [cha("#rvDo", ".truong")], ten: "Thêm ảnh quần áo nếu thích", chu: "Người mẫu sẽ mặc bộ này. Bỏ trống thì mặc đồ trong ảnh người mẫu." },
     { hash, o: [cha("#rvTen", ".truong")], ten: mon ? "Gõ tên món" : "Gõ chủ đề", chu: mon ? "Gõ tên món càng rõ thì công thức càng đúng ý." : "Gõ câu hỏi hoặc điều muốn nói, hoặc bấm một gợi ý bên dưới." },
