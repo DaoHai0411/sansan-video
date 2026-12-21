@@ -13,7 +13,7 @@ const HANH = { kim: "Kim", mộc: "Mộc", thủy: "Thủy", thuỷ: "Thủy", h
 const HUONG = ["Đông Bắc", "Đông Nam", "Tây Bắc", "Tây Nam", "Đông", "Tây", "Nam", "Bắc"];
 // Vị trí bắt đầu của cụm trong dãy chữ, -1 nếu không có
 function timCum(tu, cum) { const c = tach(cum).map(gon).filter(Boolean); if (!c.length) return -1; for (let i = 0; i + c.length <= tu.length; i++) if (c.every((x, k) => tu[i + k] === x)) return i; return -1; }
-const CHU_KY = [["hop", ["tam hợp", "lục hợp", "tương sinh", "hợp tuổi", "hợp nhau", "rất hợp", "hợp nhất"], "Tương hợp"], ["ky", ["tứ hành xung", "trực xung", "tương khắc", "xung khắc", "đại kỵ", "nên tránh", "kỵ"], "Xung khắc"],
+const CHU_KY = [["hop", ["tam hợp", "lục hợp", "tương sinh", "hợp tuổi", "hợp nhau", "rất hợp", "hợp nhất"], "Tương hợp"], ["ky", ["tứ hành xung", "hơi xung", "xung nhau", "bị xung", "trực xung", "tương khắc", "xung khắc", "đại kỵ", "nên tránh", "kỵ"], "Xung khắc"],
   ["hy", ["kết hôn", "cưới hỏi", "cưới", "vợ chồng", "nên duyên", "lấy vợ", "lấy chồng", "hôn nhân"], "Duyên phận"], ["tien", ["tài lộc", "tiền bạc", "tiền tài", "phát tài", "của cải", "tiền vô", "tiền vào", "thần tài"], ""],
   ["la-ban", ["phong thủy", "phong thuỷ", "tử vi", "bát quái", "ngũ hành", "vận khí"], "Phong thủy"]];
 
