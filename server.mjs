@@ -1,5 +1,6 @@
 // Máy chủ web chat tạo video: http://127.0.0.1:5200 (chỉ máy này vào được).
 // Tin nhắn → (Claude CLI viết prompt) → hàng đợi một lượt → CLI muse (cli/muse.mjs) → video hiện trong chat.
+import { goi as goiMay } from "./chuyen-may.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -142,11 +143,22 @@ const VEEPN_ID = "majdfhpaihoncoakbjgbdhglocklcgno";
 const TEN_BUOC = { "noi-vpn": "nối VPN", "dang-tao": "Muse đang tạo", "cho-tai": "tạo xong, đang tải về", xong: "đã có clip", loi: "lỗi", "cho-lai": "Muse quá tải, chờ gửi lại", "cho-luot": "chờ lượt", "gui-hut": "mạng chập chờn, gửi lại" };
 const TEN_DN = { "cai-vpn": "cài VPN", "mo-muse": "mở Muse", "cho-otp": "chờ mã OTP", "sai-otp": "mã chưa đúng, chờ mã khác", kiem: "đã nhập mã, đang vào Muse" };
 let henQl = null;
+// Gói dữ liệu để chuyển sang máy khác: { pt, xong, loi, mb }
+let dongGoi = null; const TEP_GOI = path.join(GOC, "goi", "sansan-du-lieu.goi");
+function dongGoiMay(mk) {
+  if (dongGoi && !dongGoi.xong && !dongGoi.loi) throw new Error("Đang đóng gói rồi");
+  if (mk.length < 8) throw new Error("Mật khẩu ít nhất 8 ký tự");
+  let ds = []; try { ds = JSON.parse(fs.readFileSync(path.join(DATA, "review.json"), "utf8")); } catch { /* chưa có */ }
+  if (Object.keys(dangLam).length || dn || ds.some((r) => ["dang-chay", "viet-loi"].includes(r.trangThai))) throw new Error("Đang có việc chạy, chờ xong rồi đóng gói");
+  dongGoi = { pt: 0, xong: false, loi: "" };
+  goiMay({ DATA, ra: TEP_GOI, mk, tienDo: (x) => { const n = Math.floor(x * 100); if (n !== dongGoi.pt) { dongGoi.pt = n; phatQl(); } } })
+    .then((r) => { dongGoi = { pt: 100, xong: true, loi: "", so: r.so, mb: Math.round(r.tong / 1e6) }; ghiNk("web", `Đóng gói dữ liệu: xong, ${r.so} file`); spawn("explorer.exe", [`/select,${TEP_GOI}`], { detached: true, stdio: "ignore" }).unref(); }, (e) => { dongGoi = { pt: 0, xong: false, loi: e.message }; }).finally(phatQl);
+}
 function phatQl() { henQl ||= setTimeout(() => { henQl = null; phat("quan-ly", goiQl()); }, 250); }
 function goiQl() {
   const g = goiHoSo(), tk = appReview.thongKe();
   for (const m of chat) if (m.vai === "may" && m.trangThai === "xong" && m.video && m.hoSo) (tk[m.hoSo] ||= { so: 0, ton: null }).so++;
-  return { ...g, web: cuaNgoai.trangThai(), nhatKy: nhatKy.slice(-150), ds: g.ds.map((h) => {
+  return { ...g, goi: dongGoi, web: cuaNgoai.trangThai(), nhatKy: nhatKy.slice(-150), ds: g.ds.map((h) => {
     const a = accTuId(h.id), thuMuc = a ? path.join(THU_MUC_CHROME, a) : path.join(thuMucHoSo(h.id), "Default");
     return { ...h, vpnCai: fs.existsSync(path.join(thuMuc, "Extensions", VEEPN_ID)), lam: dangLam[h.id] || null, video: tk[h.id] || { so: 0, ton: null } };
   }) };
@@ -392,6 +404,8 @@ async function xuLyYeuCau(req, res) {
     if (req.method === "GET" && p === "/api/toi") return guiJson(res, 200, { ten: req.ngoai?.ten || null });
     // Người dùng web: chỉ quản lý được từ máy này, cửa ngoài không cho đường dẫn này đi qua
     if (!req.ngoai && req.method === "POST" && p === "/api/nguoi-dung") { try { await cuaNgoai.datNguoi(await docBody(req)); return guiJson(res, 200, { ok: true }); } catch (e) { return guiJson(res, 400, { loi: e.message }); } }
+    if (!req.ngoai && req.method === "POST" && p === "/api/chuyen-may/goi") { dongGoiMay(String((await docBody(req)).mk || "")); phatQl(); return guiJson(res, 200, { ok: true }); }
+    if (!req.ngoai && req.method === "POST" && p === "/api/chuyen-may/lay-web") { cuaNgoai.layWeb(); return guiJson(res, 200, { ok: true }); }
     if (!req.ngoai && req.method === "POST" && p === "/api/nguoi-dung/khoa") { const b = await docBody(req); cuaNgoai.khoaNguoi(String(b.ten || ""), !!b.khoa); return guiJson(res, 200, { ok: true }); }
     if (!req.ngoai && req.method === "POST" && p === "/api/nguoi-dung/xoa") { cuaNgoai.xoaNguoi(String((await docBody(req)).ten || "")); return guiJson(res, 200, { ok: true }); }
     if (req.method === "GET" && p === "/api/trang-thai") { await layTrangThai(hoSo.dangDung, u.searchParams.has("moi")); return guiJson(res, 200, goiHoSo()); }

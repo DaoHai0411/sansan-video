@@ -73,15 +73,23 @@ export function taoCuaNgoai({ DATA, GOC, xuLy, guiTep, guiJson, docBody, dongKha
   });
 
   // Đường nối tới VPS: ssh ngược bằng khoá riêng chỉ được mở đúng một cổng nội bộ. Đứt thì tự nối lại.
-  const tt = { bat: false, noi: false, tu: null, loi: "" }; let p = null, dung = false;
+  const tt = { bat: false, noi: false, khac: false, tu: null, loi: "" }; let p = null, dung = false;
   const datTt = (d) => { const cu = JSON.stringify(tt); Object.assign(tt, d); if (JSON.stringify(tt) !== cu) doiTrangThai(); };
   function donCu() { try { const pid = Number(fs.readFileSync(TEP_PID, "utf8")); if (pid && /ssh\.exe/i.test(execFileSync("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], { encoding: "utf8", windowsHide: true }))) process.kill(pid); } catch { /* không có */ } }
-  async function noi() {
-    const c = doc(TEP_CH, null); if (!c?.bat) return; tt.bat = true; donCu();
-    const chung = ["-i", c.khoa, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=2", "-o", "ExitOnForwardFailure=yes"], dich = `${c.nguoi}@${c.may}`;
+  // Dấu riêng của máy này (không đi theo gói chuyển máy). VPS nhớ dấu của máy đang được chạy web; máy khác nối vào thì bị từ chối và tự dừng, nên không giành nhau.
+  const TEP_MAY = path.join(DATA, "may.json"); let idMay = doc(TEP_MAY, {}).id; if (!idMay) { idMay = crypto.randomBytes(8).toString("hex"); luu(TEP_MAY, { id: idMay }); }
+  let dangNoi = false;
+  async function noi(lay = false) {
+    if (dangNoi) return; dangNoi = true; try { await vongNoi(lay); } finally { dangNoi = false; }
+  }
+  async function vongNoi(lay) {
+    const c = doc(TEP_CH, null); if (!c?.bat) return; datTt({ bat: true, khac: false }); donCu(); const quen = path.join(DATA, "known-web");
+    const chung = ["-i", path.resolve(DATA, c.khoa), ...(fs.existsSync(quen) ? ["-o", `UserKnownHostsFile="${quen}"`] : []), "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=2", "-o", "ExitOnForwardFailure=yes"], dich = `${c.nguoi}@${c.may}`;
     const chay = (doiSo) => new Promise((ok) => { let e = ""; p = spawn("ssh", [...chung, ...doiSo], { windowsHide: true, stdio: ["ignore", "ignore", "pipe"] }); if (p.pid) fs.writeFileSync(TEP_PID, String(p.pid)); p.stderr.on("data", (d) => { e = (e + d).slice(-500); }); p.on("error", (x) => ok(x.message)); p.on("close", () => ok(e.trim())); });
     for (let cho = 3; !dung;) {
-      await chay([dich]);                                              // lệnh cố định trên VPS: cắt đường nối cũ còn treo của chính khoá này
+      const kq = await chay([dich, idMay, ...(lay ? ["lay"] : [])]);
+      if (/may-khac/.test(kq)) { datTt({ noi: false, khac: true, loi: "" }); ghi("Web videoai.giauco.vn: đang chạy ở máy khác"); return; }
+      if (!kq) lay = false;                                              // lệnh cố định trên VPS: cắt đường nối cũ còn treo của chính khoá này
       const luc = Date.now(), hen = setTimeout(() => { datTt({ noi: true, tu: Date.now(), loi: "" }); ghi("Web videoai.giauco.vn: đã nối"); }, 5000);
       const loi = await chay(["-N", "-R", `${c.nghe}:127.0.0.1:${CONG_NGOAI}`, dich]); clearTimeout(hen);
       if (tt.noi) ghi("Web videoai.giauco.vn: đứt đường nối, đang nối lại");
@@ -94,6 +102,7 @@ export function taoCuaNgoai({ DATA, GOC, xuLy, guiTep, guiJson, docBody, dongKha
   may.listen(CONG_NGOAI, "127.0.0.1", () => { noi(); });
 
   return {
+    layWeb() { if (!doc(TEP_CH, null)?.bat) throw new Error("Máy này chưa có phần nối VPS"); if (tt.noi) return; noi(true); },
     may, trangThai: () => ({ ...tt, nguoi: ((on) => nd.map((x) => ({ ten: x.ten, luc: x.luc, vaoLuc: x.vaoLuc || null, cuoi: x.cuoi || null, khoa: !!x.khoa, online: on.has(x.ten), phutNay: x.phut?.[homNay()] || 0, ...thongKe(x) })))(dangOnline()) }),
     vuaThay, ghiViec(ten, { id, ...v }) { const cu = viec[ten]?.[id]; if (cu && JSON.stringify(cu) === JSON.stringify(v)) return; (viec[ten] ||= {})[id] = v; luuSau(); if (!cu || cu.lam !== v.lam || cu.xongLuc !== v.xongLuc) doiTrangThai(); },
     khoaNguoi(ten, khoa) { const x = nd.find((y) => y.ten === ten); if (!x) return; x.khoa = khoa; luu(TEP_ND, nd); if (khoa) xoaPhien(ten); doiTrangThai(); },
