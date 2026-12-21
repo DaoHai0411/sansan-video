@@ -356,6 +356,10 @@
   .tkBuoc { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.45; } .tkOtp { display: flex; flex-wrap: wrap; gap: 8px; } .tkOtp input { letter-spacing: .2em; font-variant-numeric: tabular-nums; }
   .tkLoi { font-size: 13px; line-height: 1.5; color: var(--do); overflow-wrap: anywhere; } .tkNut { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
   #hmNut, .muc[href="#tai-khoan"] { display: none !important; }      /* token và tài khoản xem ở tool Quản lý Muse (/quan-ly) */
+  [data-app][hidden] { display: none !important; }
+  .goiY { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .goiY button { padding: 6px 11px; border-radius: 9px; background: var(--mat2); font-size: 12px; color: var(--mo); text-align: left; line-height: 1.35; } .goiY button:hover { color: var(--chu); }
+  #rvTuViet { margin-top: 10px; } #rvTuViet[hidden] { display: none; } #rvLoi { width: 100%; box-sizing: border-box; min-height: 130px; resize: vertical; border-radius: 12px; background: var(--mat2); border: 1px solid var(--vien); padding: 12px 14px; font: inherit; font-size: 14px; line-height: 1.55; color: inherit; outline: 0; } #rvLoi:focus { border-color: var(--xanhMuse); } #rvLoiDem { display: block; margin-top: 6px; }
+  .oCanh.mot { grid-template-columns: minmax(0, 240px); } .oCanh.hai { grid-template-columns: repeat(2, minmax(0, 240px)); }
   .oCanh figcaption { font-size: 12px; color: var(--mo); margin-top: 6px; text-align: center; }
   .nutCanhs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .nutCanh { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 88px; height: 34px; padding: 0 6px; font-size: 13px; white-space: nowrap; } .nutCanh svg { width: 15px; height: 15px; flex: none; } .nutCanh.dangTai svg { animation: nhapNhay 1s ease-in-out infinite alternate; }
@@ -769,7 +773,10 @@
     <div class="nhomMuc">Menu</div>
     <a class="muc" href="#studio" data-trang="studio" title="Studio AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Studio AI</span></a>
     <a class="muc" href="#mini-app" data-trang="mini-app" title="App"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>App</span></a>
-    <a class="muc" href="#mini-app/review" data-trang="mini-app" title="Review sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg><span>Review sản phẩm</span><span class="dem" id="demRv" hidden></span></a>
+    <a class="muc" href="#mini-app/review" data-trang="mini-app" title="Review sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg><span>Review sản phẩm</span><span class="dem" data-dem-app="review" hidden></span></a>
+    <a class="muc" href="#mini-app/phong-thuy" data-trang="mini-app" title="Phong Thủy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/></svg><span>Phong Thủy</span><span class="dem" data-dem-app="phong-thuy" hidden></span></a>
+    <a class="muc" href="#mini-app/dao-ly" data-trang="mini-app" title="Đạo Lý"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/><path d="M19 7h-4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/></svg><span>Đạo Lý</span><span class="dem" data-dem-app="dao-ly" hidden></span></a>
+    <a class="muc" href="#mini-app/nau-an" data-trang="mini-app" title="Nấu Ăn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg><span>Nấu Ăn</span><span class="dem" data-dem-app="nau-an" hidden></span></a>
     <a class="muc" href="#lich-su" data-trang="lich-su" title="Lịch sử"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Lịch sử</span></a>
     <a class="muc" href="#tai-khoan" data-trang="tai-khoan" title="Tài khoản"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span>Tài khoản</span></a>
   </nav>
@@ -816,13 +823,16 @@
   <div id="dsApp" class="luoiApp hienDan">
     <div class="taLuoi">
       <a class="theApp" href="#mini-app/review"><div class="taNen" data-mau="Review sản phẩm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Review sản phẩm</b><div class="taHe"><div><span class="taNut">Tạo video</span></div></div></div></a>
+      <a class="theApp" href="#mini-app/phong-thuy"><div class="taNen" data-mau="Phong Thủy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Phong Thủy</b><div class="taHe"><div><span class="taNut">Tạo video</span></div></div></div></a>
+      <a class="theApp" href="#mini-app/dao-ly"><div class="taNen" data-mau="Đạo Lý"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/><path d="M19 7h-4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/><path d="M19 7h-4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3c0 2-1 3.5-3 4"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Đạo Lý</b><div class="taHe"><div><span class="taNut">Tạo video</span></div></div></div></a>
+      <a class="theApp" href="#mini-app/nau-an"><div class="taNen" data-mau="Nấu Ăn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Nấu Ăn</b><div class="taHe"><div><span class="taNut">Tạo video</span></div></div></div></a>
       <a class="theApp" href="#studio"><div class="taNen" data-mau="Studio AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><span class="bieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span class="taMui"><svg class="toi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="taChu"><b>Studio AI</b><div class="taHe"><div><span class="taNut">Mở Studio</span></div></div></div></a>
     </div>
     <div class="ganDay" id="ganDay" hidden><h3>Video gần đây<a href="#lich-su">Xem tất cả</a></h3><div></div></div>
   </div>
   <div id="appReview" hidden>
     <div class="rvDau">
-      <div><h2>Review sản phẩm</h2><p>Ảnh người mẫu + ảnh sản phẩm → video 30 giây, người mẫu tự nói</p></div>
+      <div><h2 id="rvTieuDe">Review sản phẩm</h2><p data-app="review">Ảnh người mẫu + ảnh sản phẩm → video 30 giây, người mẫu tự nói</p></div>
       <button type="button" class="nut" id="rvMoi" title="Xoá ô nhập, cất video đang hiện vào Lịch sử"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8L20 8"/><path d="M20 3v5h-5"/></svg>Làm mới</button>
     </div>
     <ol class="rvBuoc" id="rvBuoc" aria-label="Các bước">
@@ -835,17 +845,23 @@
         <div class="nhom"><span class="soNhom">1</span>Hình ảnh</div>
         <div class="doiAnh">
           <div class="truong"><label>Người mẫu</label><div class="oAnh" id="rvNguoi" data-tha="nguoi"></div></div>
-          <div class="truong"><label>Sản phẩm <small>tối đa 3</small></label><div class="oAnh" id="rvSp" data-tha="sp"></div></div>
+          <div class="truong" data-app="review"><label>Sản phẩm <small>tối đa 3</small></label><div class="oAnh" id="rvSp" data-tha="sp"></div></div>
+          <div class="truong" data-app="phong-thuy dao-ly nau-an"><label>Quần áo <small>tuỳ chọn</small></label><div class="oAnh" id="rvDo" data-tha="do"></div></div>
+          <div class="truong" data-app="nau-an"><label>Ảnh món <small>tuỳ chọn</small></label><div class="oAnh" id="rvMon" data-tha="mon"></div></div>
         </div>
-        <div class="nhom"><span class="soNhom">2</span>Sản phẩm</div>
-        <div class="truong"><label for="rvTen">Tên sản phẩm</label><input id="rvTen" maxlength="120" placeholder="VD: Combo Glutathione + Vitamin C kẽm"></div>
+        <div class="nhom"><span class="soNhom">2</span><span id="rvNhom2">Sản phẩm</span></div>
+        <div class="truong"><label for="rvTen" id="rvTenNhan">Tên sản phẩm</label><input id="rvTen" maxlength="120" placeholder="VD: Combo Glutathione + Vitamin C kẽm"><div class="goiY" id="rvGoiY" data-app="phong-thuy dao-ly nau-an"></div></div>
+        <div class="truong" data-app="phong-thuy dao-ly nau-an"><label>Thời lượng</label><div class="doan"><button type="button" class="chip" data-giay="1">10 giây</button><button type="button" class="chip" data-giay="2">20 giây</button><button type="button" class="chip bat" data-giay="3">30 giây</button></div></div>
+        <div class="truong" data-app="phong-thuy dao-ly nau-an"><label>Kịch bản</label><div class="doan"><button type="button" class="chip bat" data-kieu="goi-y">Gợi ý 3 kịch bản</button><button type="button" class="chip" data-kieu="tu-viet">Tự viết</button></div>
+          <div id="rvTuViet" hidden><textarea id="rvLoi" rows="6" maxlength="2000" placeholder="Dán hoặc gõ lời muốn người mẫu nói" aria-label="Lời tự viết"></textarea><span class="demChu" id="rvLoiDem"></span></div></div>
         <div class="nhom"><span class="soNhom">3</span>Giọng &amp; khung hình</div>
         <div class="doi">
           <div class="truong"><label>Giọng nói</label><div class="doan"><button type="button" class="chip bat" data-giong="nu">Nữ</button><button type="button" class="chip" data-giong="nam">Nam</button></div></div>
           <div class="truong"><label>Khung hình</label><div class="doan"><button type="button" class="chip bat" data-rvkhung="9:16">9:16</button><button type="button" class="chip" data-rvkhung="16:9">16:9</button></div></div>
           <div class="truong rong2"><label>Miền</label><div class="doan"><button type="button" class="chip" data-mien="bac">Bắc</button><button type="button" class="chip" data-mien="trung">Trung</button><button type="button" class="chip bat" data-mien="nam">Nam</button></div></div>
         </div>
-        <label class="gat"><span>Đồng bộ giọng nói, nhân vật, quần áo</span><input type="checkbox" id="rvDongBo" role="switch" checked><i></i></label>
+        <label class="gat" data-app="phong-thuy dao-ly nau-an"><span id="rvHuNhan">Hiệu ứng</span><input type="checkbox" id="rvHieuUng" role="switch" checked><i></i></label>
+        <label class="gat" data-app="review"><span>Đồng bộ giọng nói, nhân vật, quần áo</span><input type="checkbox" id="rvDongBo" role="switch" checked><i></i></label>
         <div class="truong"><label>Nhạc nền (tuỳ chọn)</label><div><button type="button" class="chip" id="rvNhacNut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Chọn file nhạc</button><span class="nhacTen" id="rvNhacTen"></span></div></div>
         <input type="file" id="rvTep" accept="image/png,image/jpeg,image/webp" hidden>
         <input type="file" id="rvTepNhac" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" hidden>
@@ -856,7 +872,7 @@
   </div>
 </div></section>
 <section class="trang" data-trang="lich-su" hidden><div class="appKhung"><div>
-  <div class="doan lsLoc" id="lsLoc"><button type="button" class="chip bat" data-loc="">Tất cả</button><button type="button" class="chip" data-loc="Review sản phẩm">Review sản phẩm</button><button type="button" class="chip" data-loc="Studio AI">Studio AI</button></div>
+  <div class="doan lsLoc" id="lsLoc"><button type="button" class="chip bat" data-loc="">Tất cả</button><button type="button" class="chip" data-loc="Review sản phẩm">Review sản phẩm</button><button type="button" class="chip" data-loc="Phong Thủy">Phong Thủy</button><button type="button" class="chip" data-loc="Đạo Lý">Đạo Lý</button><button type="button" class="chip" data-loc="Nấu Ăn">Nấu Ăn</button><button type="button" class="chip" data-loc="Studio AI">Studio AI</button></div>
   <div class="ganDay" id="lsDs"><div></div></div>
   <div class="rvTrong" id="lsTrong" hidden><div class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div><b>Chưa có gì</b></div>
 </div></div></section>
@@ -878,17 +894,25 @@
 const $ = (s) => document.querySelector(s);
 
 // ─── Menu trái: chuyển trang theo #hash, thu gọn nhớ trong máy ───────────────
+const APP_UI = {
+  review: { ten: "Review sản phẩm", nhom: "Sản phẩm", nhan: "Tên sản phẩm", vd: "VD: Combo Glutathione + Vitamin C kẽm", trong: "Thêm ảnh người mẫu, ảnh sản phẩm, tên sản phẩm rồi bấm Viết 3 kịch bản", canh: { 3: ["Người mẫu giới thiệu", "Dùng thử sản phẩm", "Người mẫu khuyên dùng"] } },
+  "phong-thuy": { ten: "Phong Thủy", nhom: "Chủ đề", nhan: "Muốn nói về điều gì", vd: "VD: Sinh năm 2003 nên kết hôn với tuổi nào", hu: "Hiệu ứng phong thủy", trong: "Thêm ảnh người mẫu, gõ chủ đề rồi bấm Viết 3 kịch bản", goiY: ["Sinh năm 2003 nên kết hôn với tuổi nào", "Sinh năm 1995 hợp màu gì, kỵ màu gì", "Nữ sinh năm 1990 nên kê giường hướng nào"], canh: { 1: ["Cả video"], 2: ["Mở đầu", "Giải thích"], 3: ["Mở đầu", "Giải thích", "Lời khuyên"] } },
+  "dao-ly": { ten: "Đạo Lý", nhom: "Chủ đề", nhan: "Muốn nói về điều gì", vd: "VD: Cha mẹ già đi nhanh hơn mình tưởng", hu: "Hiện câu đắt nhất", trong: "Thêm ảnh người mẫu, gõ chủ đề rồi bấm Viết 3 kịch bản", goiY: ["Cha mẹ già đi nhanh hơn mình tưởng", "Tiền bạc và tình nghĩa anh em", "Im lặng đúng lúc cũng là khôn ngoan"], canh: { 1: ["Cả video"], 2: ["Câu chuyện", "Điều rút ra"], 3: ["Câu chuyện", "Ngẫm lại", "Điều rút ra"] } },
+  "nau-an": { ten: "Nấu Ăn", nhom: "Món ăn", nhan: "Tên món", vd: "VD: Thịt kho tàu nước dừa", hu: "Hiện nguyên liệu và bước nấu", trong: "Thêm ảnh người mẫu, gõ tên món rồi bấm Viết 3 kịch bản", goiY: ["Thịt kho tàu nước dừa", "Canh chua cá lóc", "Gà chiên nước mắm"], canh: { 1: ["Cả video"], 2: ["Nguyên liệu", "Nấu và thành phẩm"], 3: ["Nguyên liệu", "Đang nấu", "Thành phẩm"] } },
+};
+const appHash = () => { const a = location.hash.split("/")[1]; return location.hash.startsWith("#mini-app/") && Object.hasOwn(APP_UI, a) ? a : ""; };
+const appCua = (r) => r.app || "review", hashRv = (r) => `#mini-app/${appCua(r)}/${r.id}`;
 const TEN_TRANG = { studio: "Studio AI", "mini-app": "App", "lich-su": "Lịch sử" };
 function doiTrang() {
-  const [goc, con] = location.hash.slice(1).split("/");
+  const [goc] = location.hash.slice(1).split("/"), con = appHash();
   const t = TEN_TRANG[goc] ? goc : "studio";
-  if (t === "mini-app") { $("#dsApp").hidden = con === "review"; $("#appReview").hidden = con !== "review"; }
+  if (t === "mini-app") { $("#dsApp").hidden = con; $("#appReview").hidden = !con; }
   document.querySelectorAll(".trang").forEach((el) => { el.hidden = el.dataset.trang !== t; });
-  const hien = t === "mini-app" ? $(con === "review" ? "#appReview" : "#dsApp") : document.querySelector(`.trang[data-trang="${t}"]`);
+  const hien = t === "mini-app" ? $(con ? "#appReview" : "#dsApp") : document.querySelector(`.trang[data-trang="${t}"]`);
   if (hien) { hien.classList.remove("vao"); void hien.offsetWidth; hien.classList.add("vao"); }
   document.querySelectorAll(".rvForm > *, .luoiApp > *").forEach((el, i) => el.style.setProperty("--i", i));
-  document.querySelectorAll(".muc").forEach((el) => el.classList.toggle("dang", el.getAttribute("href") === (t === "mini-app" && con === "review" ? "#mini-app/review" : `#${t}`)));
-  $("#tieuDe").innerHTML = t === "mini-app" && con === "review" ? `<a href="#mini-app">App</a><i>/</i>Review sản phẩm` : TEN_TRANG[t];
+  document.querySelectorAll(".muc").forEach((el) => el.classList.toggle("dang", el.getAttribute("href") === (t === "mini-app" && con ? `#mini-app/${con}` : `#${t}`)));
+  $("#tieuDe").innerHTML = t === "mini-app" && con ? `<a href="#mini-app">App</a><i>/</i>${APP_UI[con].ten}` : TEN_TRANG[t];
   document.body.classList.remove("moMenuDt");
   document.body.classList.toggle("trangStudio", t === "studio");
   if (t === "studio") requestAnimationFrame(() => { const k = document.querySelector("#khung"); k.scrollTop = k.scrollHeight; });
@@ -910,8 +934,8 @@ function timKiem() {
   const q = khongDau($("#tim").value.trim()), kq = $("#timKq");
   kq.hidden = !q; $("#menuNav").hidden = !!q;
   if (!q) return;
-  const ds = [["Studio AI", "Trang", "#studio"], ["App", "Trang", "#mini-app"], ["Review sản phẩm", "App", "#mini-app/review"], ["Lịch sử", "Trang", "#lich-su"],
-    ...rvDs.map((x) => [x.ten, "Video review", `#mini-app/review/${x.id}`, `rv-${x.id}`]),
+  const ds = [["Studio AI", "Trang", "#studio"], ["App", "Trang", "#mini-app"], ...Object.entries(APP_UI).map(([k, x]) => [x.ten, "App", `#mini-app/${k}`]), ["Lịch sử", "Trang", "#lich-su"],
+    ...rvDs.map((x) => [x.ten, APP_UI[appCua(x)].ten, hashRv(x), `rv-${x.id}`]),
     ...tinNhan.filter((m) => m.vai === "nguoi").reverse().map((m) => [m.noiDung, "Studio AI", "#studio", `t-${m.id}`])]
     .filter((x) => khongDau(x[0]).includes(q)).slice(0, 12);
   kq.innerHTML = ds.length ? ds.map((x, i) => `<button type="button" data-kq="${i}"><b>${esc(x[0])}</b><span>${x[1]}</span></button>`).join("") : "<p>Không tìm thấy</p>";
@@ -925,8 +949,8 @@ let ganDayCu = "", lsLoc = "";
 function dsLichSu() {
   const cau = (i) => { for (let k = i - 1; k >= 0; k--) if (tinNhan[k].vai === "nguoi") return tinNhan[k].noiDung; return "Video"; };
   const TT = { "viet-loi": "Đang viết lời", "cho-duyet": "Chưa tạo", "dang-chay": "Đang làm", loi: "Lỗi" };
-  return [...rvDs.map((x) => ({ video: x.video || x.clip?.find(Boolean), anh: x.anhNguoi, ten: x.ten, loai: "Review sản phẩm", luc: x.luc, tt: x.video && x.trangThai === "cho-duyet" ? "Đang sửa" : TT[x.trangThai], xong: x.trangThai === "xong" && !!x.video,
-      hash: `#mini-app/review/${x.id}`, id: `rv-${x.id}`, lai: x.loi?.length && !dangLam(x) ? x.id : "" })),
+  return [...rvDs.map((x) => ({ video: x.video || x.clip?.find(Boolean), anh: x.anhNguoi, ten: x.ten, loai: APP_UI[appCua(x)].ten, luc: x.luc, tt: x.video && x.trangThai === "cho-duyet" ? "Đang sửa" : TT[x.trangThai], xong: x.trangThai === "xong" && !!x.video,
+      hash: hashRv(x), id: `rv-${x.id}`, lai: x.loi?.length && !dangLam(x) ? x.id : "" })),
     ...tinNhan.map((m, i) => m.vai === "may" && m.trangThai === "xong" && m.video && { video: m.video, ten: cau(i), loai: "Studio AI", luc: m.luc || "", xong: true, hash: "#studio", id: `t-${m.id}` }).filter(Boolean)]
     .sort((a, b) => (b.luc || "").localeCompare(a.luc || ""));
 }
@@ -941,12 +965,12 @@ function veLuoi(khung, ds) {
 $("#lsDs").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-ls-lai]"); if (!b) return;
   b.disabled = true;
-  try { const r = await api(`/api/review/${b.dataset.lsLai}/lam-lai`, {}); capNhatRv(r); diToi(`#mini-app/review/${r.id}`, `rv-${r.id}`); } catch (err) { alert(err.message); }
+  try { const r = await api(`/api/review/${b.dataset.lsLai}/lam-lai`, {}); capNhatRv(r); diToi(hashRv(r), `rv-${r.id}`); } catch (err) { alert(err.message); }
   b.disabled = false;
 });
 $("#lsLoc").onclick = (e) => { const b = e.target.closest("[data-loc]"); if (!b) return; lsLoc = b.dataset.loc; document.querySelectorAll("[data-loc]").forEach((x) => x.classList.toggle("bat", x === b)); ganDayCu = ""; veGanDay(); };
 function veGanDay() {
-  const n = rvDs.filter(dangLam).length; $("#demRv").hidden = !n; $("#demRv").textContent = n;
+  document.querySelectorAll("[data-dem-app]").forEach((o) => { const n = rvDs.filter((x) => dangLam(x) && appCua(x) === o.dataset.demApp).length; o.hidden = !n; o.textContent = n; });
   const ds = dsLichSu(), khoa = JSON.stringify(ds); if (khoa === ganDayCu) return; ganDayCu = khoa;
   const gan = ds.filter((x) => x.xong).slice(0, 10).map((x) => ({ ...x, lai: "" })), loc = ds.filter((x) => !lsLoc || x.loai === lsLoc);
   $("#ganDay").hidden = !gan.length; veLuoi($("#ganDay > div"), gan); veMauApp(dsLichSu());
@@ -1297,44 +1321,53 @@ cot.addEventListener("click", async (e) => {
 
 
 // ─── App: Review sản phẩm ────────────────────────────────────────────────────
-let rvDs = [], rvNguoi = null, rvSp = [], rvNhac = null, rvGiong = "nu", rvMien = "nam", rvKhung = "9:16", rvChon = "nguoi";
+let rvDs = [], rvNhac = null, rvGiong = "nu", rvMien = "nam", rvKhung = "9:16", rvChon = "nguoi", rvGiay = 3, rvTu = false, appDang = "review";
+const rvAnh = { nguoi: [], sp: [], do: [], mon: [] }, RV_TOI_DA = { nguoi: 1, sp: 3, do: 2, mon: 2 };
+const toiDaAnh = (l) => (l === "do" && appDang === "nau-an" ? 1 : RV_TOI_DA[l]);
 const docTep = (f) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
 function veORv() {
-  const oThem = (loai, chu, icon) => `<button type="button" class="them1" data-them="${loai}">${icon}<span>${chu}</span></button>`;
-  const IC_NGUOI = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`;
-  const IC_SP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>`;
-  $("#rvNguoi").innerHTML = rvNguoi ? `<div class="anh"><img src="${rvNguoi}" alt=""><button type="button" data-bong="nguoi">×</button></div>` : oThem("nguoi", "Thêm ảnh", IC_NGUOI);
-  $("#rvSp").innerHTML = rvSp.map((a, i) => `<div class="anh"><img src="${a}" alt=""><button type="button" data-bong="${i}">×</button></div>`).join("")
-    + (rvSp.length < 3 ? oThem("sp", rvSp.length ? "Thêm" : "Thêm ảnh", IC_SP) : "");
+  const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC = { nguoi: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), sp: ic('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>'),
+    do: ic('<path d="m8 3-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>'), mon: ic('<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 20h8M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/>') };
+  for (const [l, o] of [["nguoi", "#rvNguoi"], ["sp", "#rvSp"], ["do", "#rvDo"], ["mon", "#rvMon"]])
+    $(o).innerHTML = rvAnh[l].map((a, i) => `<div class="anh"><img src="${a}" alt=""><button type="button" data-bong="${i}" data-loai="${l}" aria-label="Bỏ ảnh">×</button></div>`).join("")
+      + (rvAnh[l].length < toiDaAnh(l) ? `<button type="button" class="them1" data-them="${l}">${IC[l]}<span>${rvAnh[l].length ? "Thêm" : "Thêm ảnh"}</span></button>` : "");
+}
+async function themAnhRv(l, tep) {
+  for (const f of tep) if (/^image\/(png|jpeg|webp)$/.test(f.type) && rvAnh[l].length < toiDaAnh(l)) rvAnh[l].push(await docTep(f));
+  veORv();
+}
+const demTu = (x) => x.split(/\s+/).filter(Boolean).length;
+function veLoiTu() { const n = demTu($("#rvLoi").value), max = rvGiay * 36; $("#rvTuViet").hidden = !rvTu; $("#rvLoiDem").textContent = `${n}/${max} chữ`; $("#rvLoiDem").style.color = n > max ? "#ff6961" : ""; $("#rvGui").firstElementChild.textContent = rvTu ? "Tiếp tục" : "Viết 3 kịch bản"; }
+// Đổi app: cùng một khuôn, chỉ hiện ô của app đó
+function datApp(a) {
+  const u = APP_UI[a], doi = a !== appDang; appDang = a;
+  document.querySelectorAll("#appReview [data-app]").forEach((o) => { o.hidden = !o.dataset.app.split(" ").includes(a); });
+  $("#rvTieuDe").textContent = u.ten; $("#rvNhom2").textContent = u.nhom; $("#rvTenNhan").textContent = u.nhan; $("#rvTen").placeholder = u.vd; $("#rvHuNhan").textContent = u.hu || "";
+  $("#rvGoiY").innerHTML = (u.goiY || []).map((x) => `<button type="button" data-goi-y>${esc(x)}</button>`).join("");
+  if (a === "review") rvTu = false;
+  if (doi) { $("#rvTen").value = ""; $("#rvLoi").value = ""; rvAnh.do.splice(toiDaAnh("do")); }
+  document.querySelectorAll("[data-kieu]").forEach((x) => x.classList.toggle("bat", (x.dataset.kieu === "tu-viet") === rvTu));
+  veORv(); veLoiTu();
 }
 $("#rvForm").addEventListener("click", (e) => {
-  const t = e.target.closest("[data-them]"), b = e.target.closest("[data-bong]"), g = e.target.closest("[data-giong]"), k = e.target.closest("[data-rvkhung]"), mi = e.target.closest("[data-mien]");
-  if (mi) { rvMien = mi.dataset.mien; document.querySelectorAll("[data-mien]").forEach((x) => x.classList.toggle("bat", x === mi)); }
-  if (t) { rvChon = t.dataset.them; $("#rvTep").multiple = rvChon === "sp"; $("#rvTep").click(); }
-  if (b) { if (b.dataset.bong === "nguoi") rvNguoi = null; else rvSp.splice(Number(b.dataset.bong), 1); veORv(); }
-  if (g) { rvGiong = g.dataset.giong; document.querySelectorAll("[data-giong]").forEach((x) => x.classList.toggle("bat", x === g)); }
-  if (k) { rvKhung = k.dataset.rvkhung; document.querySelectorAll("[data-rvkhung]").forEach((x) => x.classList.toggle("bat", x === k)); }
+  const lay = (x) => e.target.closest(`[${x}]`), bat = (x, el) => document.querySelectorAll(`#rvForm [${x}]`).forEach((o) => o.classList.toggle("bat", o === el));
+  const t = lay("data-them"), b = lay("data-bong"), g = lay("data-giong"), k = lay("data-rvkhung"), mi = lay("data-mien"), gi = lay("data-giay"), ki = lay("data-kieu"), gy = lay("data-goi-y");
+  if (mi) { rvMien = mi.dataset.mien; bat("data-mien", mi); }
+  if (t) { rvChon = t.dataset.them; $("#rvTep").multiple = toiDaAnh(rvChon) > 1; $("#rvTep").click(); }
+  if (b) { rvAnh[b.dataset.loai].splice(Number(b.dataset.bong), 1); veORv(); }
+  if (g) { rvGiong = g.dataset.giong; bat("data-giong", g); }
+  if (k) { rvKhung = k.dataset.rvkhung; bat("data-rvkhung", k); }
+  if (gi) { rvGiay = Number(gi.dataset.giay); bat("data-giay", gi); veLoiTu(); }
+  if (ki) { rvTu = ki.dataset.kieu === "tu-viet"; bat("data-kieu", ki); veLoiTu(); if (rvTu) $("#rvLoi").focus(); }
+  if (gy) { $("#rvTen").value = gy.textContent; $("#rvTen").focus(); }
 });
-$("#rvTep").onchange = async (e) => {
-  for (const f of [...e.target.files]) {
-    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) continue;
-    if (rvChon === "nguoi") { rvNguoi = await docTep(f); break; }
-    if (rvSp.length < 3) rvSp.push(await docTep(f));
-  }
-  e.target.value = ""; veORv();
-};
+$("#rvLoi").oninput = veLoiTu;
+$("#rvTep").onchange = async (e) => { const ds = [...e.target.files]; e.target.value = ""; await themAnhRv(rvChon, ds); };
 document.querySelectorAll("[data-tha]").forEach((o) => {
   o.addEventListener("dragover", (e) => { e.preventDefault(); o.classList.add("keo"); });
   o.addEventListener("dragleave", () => o.classList.remove("keo"));
-  o.addEventListener("drop", async (e) => {
-    e.preventDefault(); o.classList.remove("keo");
-    for (const f of [...e.dataTransfer.files]) {
-      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) continue;
-      if (o.dataset.tha === "nguoi") { rvNguoi = await docTep(f); break; }
-      if (rvSp.length < 3) rvSp.push(await docTep(f));
-    }
-    veORv();
-  });
+  o.addEventListener("drop", (e) => { e.preventDefault(); o.classList.remove("keo"); themAnhRv(o.dataset.tha, [...e.dataTransfer.files]); });
 });
 $("#rvNhacNut").onclick = () => $("#rvTepNhac").click();
 $("#rvTepNhac").onchange = async (e) => {
@@ -1364,19 +1397,21 @@ function veMauApp(ds) {
 }
 $("#rvForm").onsubmit = async (e) => {
   e.preventDefault();
-  if (!rvNguoi) return alert("Thêm ảnh người mẫu");
-  if (!rvSp.length) return alert("Thêm ít nhất 1 ảnh sản phẩm");
+  if (!rvAnh.nguoi.length) return alert("Thêm ảnh người mẫu");
+  if (appDang === "review" && !rvAnh.sp.length) return alert("Thêm ít nhất 1 ảnh sản phẩm");
   if (!$("#rvTen").value.trim()) return $("#rvTen").focus();
-  const nut = $("#rvGui"); nut.disabled = true; nut.firstElementChild.textContent = "Đang gửi…";
+  if (rvTu && !$("#rvLoi").value.trim()) return $("#rvLoi").focus();
+  const nut = $("#rvGui"), goi = (l) => rvAnh[l].map((d) => ({ dataUrl: d })), a = appDang; nut.disabled = true; nut.firstElementChild.textContent = "Đang gửi…";
   try {
-    const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: { dataUrl: rvNguoi }, anhSp: rvSp.map((d) => ({ dataUrl: d })), nhac: rvNhac, dongBo: $("#rvDongBo").checked });
-    if (location.hash !== "#mini-app/review") location.hash = "#mini-app/review";
+    const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: goi("nguoi")[0], nhac: rvNhac,
+      ...(a === "review" ? { anhSp: goi("sp"), dongBo: $("#rvDongBo").checked } : { app: a, soCanh: rvGiay, anhDo: goi("do"), anhMon: a === "nau-an" ? goi("mon") : [], hieuUng: $("#rvHieuUng").checked, loiGoc: rvTu ? $("#rvLoi").value : "" }) });
+    if (maRv()) location.hash = `#mini-app/${a}`;
     capNhatRv(r);
   } catch (err) { alert(err.message); }
-  nut.disabled = false; nut.firstElementChild.textContent = "Viết 3 kịch bản";
+  nut.disabled = false; veLoiTu();
 };
-const TEN_BUOC = [["clip", "Muse tạo 3 cảnh cùng lúc"], ["ghep", "Ghép video"]];
-const TEN_CANH = ["Người mẫu giới thiệu", "Dùng thử sản phẩm", "Người mẫu khuyên dùng"];
+const soCanhRv = (r) => (r.app ? r.soCanh : 3), tenCanhRv = (r) => APP_UI[appCua(r)].canh[soCanhRv(r)];
+const buocRv = (r) => [["clip", soCanhRv(r) > 1 ? `Muse tạo ${soCanhRv(r)} cảnh cùng lúc` : "Muse tạo video"], ["ghep", "Ghép video"], ...(r.app && r.hieuUng !== false ? [["hieu-ung", "Vẽ hiệu ứng"]] : [])];
 const CHU_CANH = { cho: "Chờ gửi", "noi-vpn": "Đang chuẩn bị", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>ra clip rồi gửi", "gui-hut": "Đang gửi lại", loi: "Lỗi", chua: "Chưa có" };
 // Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
 function chuCanhRv(r, i) {
@@ -1387,17 +1422,19 @@ function chuCanhRv(r, i) {
   return CHU_CANH[tt] || "Chờ gửi";
 }
 function ptRv(r) {
-  if (r.buoc === "ghep") return 94;
+  if (r.buoc === "ghep") return 90;
+  if (r.buoc === "hieu-ung") return 95;
   const diem = (i) => { const tt = r.canhTt?.[i]; return tt === "xong" ? 1 : tt === "cho-tai" ? .9 : tt === "dang-tao" ? .1 + .7 * (1 - Math.exp(-Math.max(0, Date.now() - (r.canhTu?.[i] || Date.now())) / 150000)) : 0; };
-  return Math.round(5 + 80 * (diem(0) + diem(1) + diem(2)) / 3);
+  const n = soCanhRv(r); return Math.round(5 + 80 * Array.from({ length: n }, (_, i) => diem(i)).reduce((a, b) => a + b, 0) / n);
 }
 const nhomCanh = (loi) => {           // giống nhomCanh trong review.mjs
   const c = (loi || []).map((x) => String(x).trim()).filter(Boolean), n = c.length, a = n >= 4 ? 2 : 1, b = n >= 5 ? n - 2 : Math.max(a, n - 1);
   return [c.slice(0, a), c.slice(a, b), c.slice(b)].map((x) => x.join(" "));
 };
-const demChuRv = (loi) => nhomCanh(loi).map((x, i) => { const n = x.split(/\s+/).filter(Boolean).length; return `<span${n > 36 ? ` style="color:#ff6961"` : n < 28 ? ` style="color:#f2b84b"` : ""}>cảnh ${i + 1}: ${n}/36 chữ</span>`; }).join(" · ");
-const tonRv = (r, loi, canh) => { const n = nhomCanh(loi).filter((x, i) => !r.clip?.[i] || r.loiGui?.[i] !== x || (r.canhGui?.[i] && r.canhGui[i] !== canh[i].trim())).length; return n ? `Tạo ${n} cảnh · khoảng ${n * 5}% token tuần` : "Không tốn token"; };
-const veKichBan = (r) => !r.kichBan ? "" : `<div class="kbDs ${r.loi?.length ? "gon" : ""}">${r.kichBan.map((k, i) => `<button type="button" class="kb ${r.chon === i ? "bat" : ""}" data-kb="${i}" data-kb-id="${r.id}"><b>${i + 1}. ${esc(k.ten)}</b>${r.loi?.length ? "" : `<span>${k.loi.map(esc).join(" ")}</span>`}</button>`).join("")}</div>`;
+const noiCua = (r, loi) => (r.app ? Array.from({ length: r.soCanh }, (_, i) => String(loi[i] || "").trim()) : nhomCanh(loi));
+const demChuRv = (r, loi) => noiCua(r, loi).map((x, i) => { const n = x.split(/\s+/).filter(Boolean).length; return `<span${n > 36 ? ` style="color:#ff6961"` : n < (r.app === "dao-ly" ? 22 : 28) ? ` style="color:#f2b84b"` : ""}>cảnh ${i + 1}: ${n}/36 chữ</span>`; }).join(" · ");
+const tonRv = (r, loi, canh) => { const n = noiCua(r, loi).filter((x, i) => !r.clip?.[i] || r.loiGui?.[i] !== x || (r.canhGui?.[i] && r.canhGui[i] !== canh[i].trim())).length; return n ? `Tạo ${n} cảnh · khoảng ${n * 5}% token tuần` : "Không tốn token"; };
+const veKichBan = (r) => !(r.kichBan?.length > 1) ? "" : `<div class="kbDs ${r.loi?.length ? "gon" : ""}">${r.kichBan.map((k, i) => `<button type="button" class="kb ${r.chon === i ? "bat" : ""}" data-kb="${i}" data-kb-id="${r.id}"><b>${i + 1}. ${esc(k.ten)}</b>${r.loi?.length ? "" : `<span>${k.loi.map(esc).join(" ")}</span>`}</button>`).join("")}</div>`;
 // Tải lại: lấy lại đúng clip cũ, không tốn lượt. Tạo lại: Muse làm clip khác, tốn lượt.
 function nutCanhRv(r, i, tt) {
   const ranh = ["xong", "loi", "cho-duyet"].includes(r.trangThai), ve = (viec, chu, d) => `<button type="button" class="nut nutCanh" data-rv-canh="${viec}" data-id="${r.id}" data-i="${i}" aria-label="${chu} cảnh ${i + 1}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><span>${chu}</span></button>`;
@@ -1406,7 +1443,7 @@ function nutCanhRv(r, i, tt) {
 }
 function veCanhRv(r) {
   if (r.trangThai !== "dang-chay" && !r.clip?.some(Boolean) && !r.canhUrl?.some(Boolean)) return "";
-  return `<div class="oCanh ${r.khung === "16:9" ? "ngang" : ""}">${TEN_CANH.map((ten, i) => {
+  return `<div class="oCanh ${r.khung === "16:9" ? "ngang" : ""} ${["", "mot", "hai"][soCanhRv(r)] || ""}">${tenCanhRv(r).map((ten, i) => {
     const tt = r.canhTt?.[i], quay = r.trangThai === "dang-chay" && ["noi-vpn", "dang-tao", "cho-tai", "cho-lai", "cho-luot", "gui-hut"].includes(tt);
     const trong = r.clip?.[i] ? `<video src="/video/${esc(r.clip[i])}#t=0.1" controls muted playsinline preload="metadata"></video>`
       : `<div class="oTrong ${r.canhBia?.[i] ? "coBia" : ""}"${r.canhBia?.[i] ? ` style="background-image:url(/bia/${esc(r.canhBia[i])})"` : ""}>${quay ? `<span class="xoay"></span>` : ""}<span data-chu-canh="${i}">${r.trangThai === "dang-chay" ? chuCanhRv(r, i) : "Chưa có"}</span></div>`;
@@ -1419,18 +1456,18 @@ function veRv(r) {
   const tt = { "viet-loi": ["chay", "Đang viết lời"], "cho-duyet": ["", r.loi?.length ? "Chờ duyệt" : "Chọn kịch bản"], "dang-chay": ["chay", "Đang làm video"], xong: ["xong", "Xong"], loi: ["loi", "Lỗi"] }[r.trangThai] || ["", r.trangThai];
   const anh = [r.anhNguoi, ...(r.anhSp || [])].map((a) => `<img src="/anh/${esc(a)}" alt="">`).join("");
   let than = "";
-  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>Muse đang viết 3 kịch bản…${r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}</div>`;
+  if (r.trangThai === "viet-loi") than = `<div class="dang"><span class="xoay"></span>${r.loiGoc ? "Đang chuẩn bị cảnh quay…" : "Muse đang viết 3 kịch bản…"}${r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}</div>`;
   if (r.trangThai === "cho-duyet" || r.trangThai === "loi") {
     than = `${r.loiChu ? `<div class="loi">${esc(loiGon(r.loiChu))}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}${veKichBan(r)}
-      ${!r.loi?.length ? "" : `<div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r.loi)}</span></div>
+      ${!r.loi?.length ? "" : `<div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r, r.loi)}</span></div>
       ${(r.loi || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-loi="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
-      <div class="muc2">3 cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
+      <div class="muc2">${soCanhRv(r)} cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
       ${(r.canh || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-canh="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}`}
-      <div class="hang">${r.loi?.length ? `<button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>` : ""}${!r.canhTt || r.kichBan ? `<button class="nut" data-rv-viet="${r.id}">Viết 3 hướng khác</button>` : ""}${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button>
-      ${r.video ? `<a class="nut" href="/video/${esc(r.video)}" download="review-${esc(r.ten).slice(0, 40)}.mp4" style="text-decoration:none">Tải bản đã xong</a>` : ""}${r.loi?.length ? `<span class="demChu" data-ton="${r.id}">${tonRv(r, r.loi, r.canh)}</span>` : ""}</div>`;
+      <div class="hang">${r.loi?.length ? `<button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>` : ""}${!r.canhTt || r.kichBan ? `<button class="nut" data-rv-viet="${r.id}">${r.loiGoc ? "Tả cảnh khác" : "Viết 3 hướng khác"}</button>` : ""}${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button>
+      ${r.video ? `<a class="nut" href="/video/${esc(r.video)}" download="${appCua(r)}-${esc(r.ten).slice(0, 40)}.mp4" style="text-decoration:none">Tải bản đã xong</a>` : ""}${r.loi?.length ? `<span class="demChu" data-ton="${r.id}">${tonRv(r, r.loi, r.canh)}</span>` : ""}</div>`;
   }
   if (r.trangThai === "dang-chay") {
-    const viTri = TEN_BUOC.findIndex((x) => x[0] === r.buoc), xong = (b) => TEN_BUOC.findIndex((x) => x[0] === b) < viTri;
+    const TEN_BUOC = buocRv(r), viTri = TEN_BUOC.findIndex((x) => x[0] === r.buoc), xong = (b) => TEN_BUOC.findIndex((x) => x[0] === b) < viTri;
     const pt = ptRv(r);
     than = `<div class="tienDo"><div class="tdThanh"><i data-rv-thanh style="width:${pt}%"></i></div><b data-rv-pt>${pt}%</b>${r.buoc === "clip" ? `<button type="button" class="nut" data-rv-dung="${r.id}" ${r.buocPhu === "dang-dung" ? "disabled" : ""}>${r.buocPhu === "dang-dung" ? "Đang dừng…" : "Dừng"}</button>` : ""}</div><div class="buocs">${TEN_BUOC.map(([b, ten]) => {
       const lop = b === r.buoc ? "dang" : xong(b) ? "xong" : "";
@@ -1439,28 +1476,29 @@ function veRv(r) {
   }
   if (r.trangThai === "xong") {
     than = `${r.loiChu ? `<div class="loi">${esc(loiGon(r.loiChu))}</div>` : ""}<div class="khungDt ${r.khung === "16:9" ? "ngang" : ""}"><video src="/video/${esc(r.video)}" controls playsinline preload="metadata"></video></div>
-      <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="review-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
+      <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="${appCua(r)}-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
       <button class="nut" data-rv-sua="${r.id}">Sửa lời nói</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
   }
   return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"} miền ${{ bac: "Bắc", trung: "Trung" }[r.mien] || "Nam"}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
 }
 // Trang Review chỉ hiện một việc: việc mở từ Lịch sử (#mini-app/review/<mã>), việc đang chạy, hoặc việc mới nhất chưa cất. Còn lại nằm ở trang Lịch sử.
-const maRv = () => /^#mini-app\/review\/([a-f0-9]+)$/.exec(location.hash)?.[1];
+const maRv = () => /^#mini-app\/[a-z-]+\/([a-f0-9]+)$/.exec(location.hash)?.[1];
 const dangLam = (r) => ["viet-loi", "dang-chay"].includes(r.trangThai);
+const khoaCat = (a = appDang) => (a === "review" ? "rvCat" : `rvCat-${a}`), rvCuaApp = () => rvDs.filter((x) => appCua(x) === appDang);
 function rvHien() {
-  const id = maRv(), moc = localStorage.getItem("rvCat") || "";
-  return (id && rvDs.find((x) => x.id === id)) || rvDs.find((x) => dangLam(x) && x.id !== localStorage.getItem("rvAnChay")) || rvDs.find((x) => (x.luc || "") > moc) || null;
+  const id = maRv(), moc = localStorage.getItem(khoaCat()) || "", ds = rvCuaApp();
+  return (id && ds.find((x) => x.id === id)) || ds.find((x) => dangLam(x) && x.id !== localStorage.getItem("rvAnChay")) || ds.find((x) => (x.luc || "") > moc) || null;
 }
-function catRv(r) { if ((r.luc || "") > (localStorage.getItem("rvCat") || "")) localStorage.setItem("rvCat", r.luc); }
+function catRv(r) { const k = khoaCat(appCua(r)); if ((r.luc || "") > (localStorage.getItem(k) || "")) localStorage.setItem(k, r.luc); }
 // Làm mới: ô nhập trống, lựa chọn về mặc định, việc đang hiện nằm lại trong Lịch sử (đang chạy thì vẫn chạy tiếp ngầm)
 $("#rvMoi").onclick = () => {
-  rvNguoi = null; rvSp = []; rvNhac = null; veORv();
-  $("#rvTen").value = ""; $("#rvNhacTen").textContent = "";
+  for (const l in rvAnh) rvAnh[l] = []; rvNhac = null; veORv();
+  $("#rvTen").value = ""; $("#rvLoi").value = ""; $("#rvHieuUng").checked = true; $("#rvNhacTen").textContent = "";
   $("#rvDongBo").checked = true;
-  ["[data-giong=nu]", "[data-mien=nam]", '[data-rvkhung="9:16"]'].forEach((x) => $(x).click());
-  const chay = rvDs.find(dangLam); if (chay) localStorage.setItem("rvAnChay", chay.id);
-  if (rvDs.length) catRv(rvDs.reduce((a, b) => ((a.luc || "") > (b.luc || "") ? a : b)));
-  if (maRv()) location.hash = "#mini-app/review";
+  ["[data-giong=nu]", "[data-mien=nam]", '[data-rvkhung="9:16"]', "[data-giay='3']", "[data-kieu=goi-y]"].forEach((x) => $(x).click());
+  const cua = rvCuaApp(), chay = cua.find(dangLam); if (chay) localStorage.setItem("rvAnChay", chay.id);
+  if (cua.length) catRv(cua.reduce((a, b) => ((a.luc || "") > (b.luc || "") ? a : b)));
+  if (maRv()) location.hash = `#mini-app/${appDang}`;
   veDsRv();
   $("#appReview").closest(".appKhung").scrollTo({ top: 0 });
 };
@@ -1481,9 +1519,10 @@ function veBuoc(r) {
 function veDsRv() {
   const r = rvHien(); rvDangVe = r?.id || ""; veBuoc(r);
   $("#rvDs").innerHTML = r ? veRv(r) : `<div class="rvTrong"><div class="oIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="m10 11 5 3-5 3z"/></svg></div><b>Chưa có video nào đang làm</b>
-    <span>Thêm ảnh người mẫu, ảnh sản phẩm, tên sản phẩm rồi bấm Viết 3 kịch bản</span></div>`;
+    <span>${APP_UI[appDang].trong}</span></div>`;
 }
-addEventListener("hashchange", () => { if (location.hash.startsWith("#mini-app/review") && (rvHien()?.id || "") !== rvDangVe) veDsRv(); });
+addEventListener("hashchange", () => { const a = appHash(); if (!a) return; if (a !== appDang) { datApp(a); veDsRv(); } else if ((rvHien()?.id || "") !== rvDangVe) veDsRv(); });
+datApp(appHash() || "review");
 function capNhatRv(r) {
   const i = rvDs.findIndex((x) => x.id === r.id);
   if (i < 0) rvDs.unshift(r); else rvDs[i] = r;
@@ -1499,7 +1538,7 @@ function capNhatRv(r) {
 $("#rvDs").addEventListener("input", (e) => {
   const id = e.target.dataset.loi || e.target.dataset.canh; if (!id) return;
   const loi = [...document.querySelectorAll(`[data-loi="${id}"]`)].map((t) => t.value), r = rvDs.find((x) => x.id === id);
-  const d = document.querySelector(`[data-dem-chu="${id}"]`); if (d) d.innerHTML = demChuRv(loi);
+  const d = document.querySelector(`[data-dem-chu="${id}"]`); if (d && r) d.innerHTML = demChuRv(r, loi);
   const t = document.querySelector(`[data-ton="${id}"]`); if (t && r) t.textContent = tonRv(r, loi, [...document.querySelectorAll(`[data-canh="${id}"]`)].map((x) => x.value));
 });
 $("#rvDs").addEventListener("click", async (e) => {
@@ -1518,7 +1557,7 @@ $("#rvDs").addEventListener("click", async (e) => {
     if (v) { v.disabled = true; capNhatRv(await api(`/api/review/${v.dataset.rvViet}/viet-lai`, {})); }
     const s = e.target.closest("[data-rv-sua]");
     if (s) { s.disabled = true; capNhatRv(await api(`/api/review/${s.dataset.rvSua}/sua-loi`, {})); }
-    if (l) { l.disabled = true; const r = await api(`/api/review/${l.dataset.rvLai}/lam-lai`, {}); capNhatRv(r); diToi(`#mini-app/review/${r.id}`, `rv-${r.id}`); l.disabled = false; }
+    if (l) { l.disabled = true; const r = await api(`/api/review/${l.dataset.rvLai}/lam-lai`, {}); capNhatRv(r); diToi(hashRv(r), `rv-${r.id}`); l.disabled = false; }
     const tl = e.target.closest("[data-rv-canh]");
     if (tl) {
       const viec = tl.dataset.rvCanh, id = tl.dataset.id, i = Number(tl.dataset.i), chu = tl.lastElementChild, cu = chu.textContent, lay = (t) => [...document.querySelectorAll(`[data-${t}="${id}"]`)].map((y) => y.value);
@@ -1530,8 +1569,8 @@ $("#rvDs").addEventListener("click", async (e) => {
     const dg = e.target.closest("[data-rv-dung]");
     if (dg) { dg.disabled = true; dg.textContent = "Đang dừng…"; await api(`/api/review/${dg.dataset.rvDung}/dung`, {}); }
     const cat = e.target.closest("[data-rv-cat]");
-    if (cat) { catRv(rvDs.find((y) => y.id === cat.dataset.rvCat)); location.hash = "#mini-app/review"; veDsRv(); }
-    if (x && confirm("Xoá video review này khỏi lịch sử?")) { const cu = rvDs.find((y) => y.id === x.dataset.rvXoa); await api(`/api/review/${x.dataset.rvXoa}/xoa`, {}); if (cu) catRv(cu); if (maRv()) location.hash = "#mini-app/review"; veDsRv(); }
+    if (cat) { catRv(rvDs.find((y) => y.id === cat.dataset.rvCat)); location.hash = `#mini-app/${appDang}`; veDsRv(); }
+    if (x && confirm("Xoá video này khỏi lịch sử?")) { const cu = rvDs.find((y) => y.id === x.dataset.rvXoa); await api(`/api/review/${x.dataset.rvXoa}/xoa`, {}); if (cu) catRv(cu); if (maRv()) location.hash = `#mini-app/${appDang}`; veDsRv(); }
   } catch (err) { alert(err.message); if (c) c.disabled = false; }
 });
 setInterval(() => { for (const r of rvDs) if (r.trangThai === "dang-chay") { const d = document.querySelector(`[data-rv-dem="${r.id}"]`); if (d) d.textContent = dinhDangGiay(giayTroiQua(r));
@@ -1570,7 +1609,6 @@ const BUOC_REVIEW = [
   { hash: "#mini-app/review", o: [".kbDs", "#rvDs .thRv", "#rvDs"], ten: "Chọn 1 kịch bản", chu: "Bấm vào kịch bản ưng nhất, rồi sửa lại lời nếu muốn. Chưa ưng thì bấm Viết 3 hướng khác." },
   { hash: "#mini-app/review", o: ["[data-rv-chay]", "#rvDs .thRv", "#rvDs"], ten: "Bấm Tạo video", chu: "Đọc lại lời lần cuối rồi bấm Tạo video, chờ khoảng 3 phút. Muse quá tải thì app tự gửi lại. Nếu app báo chờ đóng Chrome thì đóng Chrome ở tool Quản lý Chrome." },
   { hash: "#mini-app/review", o: ["#rvDs .khungDt", "#rvDs .thRv", "#rvDs"], ten: "Xem và tải video", chu: "Xong thì video hiện ở đây, bấm Tải video để lưu về máy. Sai chữ nào thì bấm Sửa lời nói. Video cũ nằm trong mục Lịch sử." },
-  { hash: "#mini-app/review", o: ["#hmNut"], ten: "Xem token còn bao nhiêu", chu: "Số này là phần đã dùng trong tuần. Mỗi video review tốn khoảng 15%." },
 ];
 const BUOC_APP = [
   { hash: "#mini-app", o: [".theApp"], ten: "Mở app Review sản phẩm", chu: "App này làm video người mẫu tự nói giới thiệu sản phẩm. Bấm Tiếp để vào." },
@@ -1616,16 +1654,24 @@ function hdToi(i) {
   if (i >= hdBuoc.length) return hdDong();
   hdI = i;
   const b = hdBuoc[i], hop = $("#hdHop");
-  if (location.hash !== b.hash && !(b.hash === "#mini-app/review" && maRv()) && !(b.hash === "#studio" && !location.hash)) { hdCho = b.hash; location.hash = b.hash; }
+  if (location.hash !== b.hash && !(b.hash === `#mini-app/${appHash()}` && maRv()) && !(b.hash === "#studio" && !location.hash)) { hdCho = b.hash; location.hash = b.hash; }
   $("#hdTen").textContent = b.ten; $("#hdChu").textContent = b.chu;
   $("#hdSo").textContent = `${i + 1}/${hdBuoc.length}`;
   $("#hdLui").hidden = i === 0; $("#hdToi").textContent = i === hdBuoc.length - 1 ? "Xong" : "Tiếp";
   hop.classList.remove("hdNay"); void hop.offsetWidth; hop.classList.add("hdNay");
   setTimeout(() => { const el = hdBuoc && hdTim(); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: el.offsetHeight > innerHeight * .6 ? "start" : "center" }); }, 60);
 }
+function buocHdApp(a) {
+  const hash = `#mini-app/${a}`, mon = a === "nau-an", cu = (ten) => ({ ...BUOC_REVIEW.find((x) => x.ten === ten), hash });
+  return [cu("Thêm ảnh người mẫu"), { hash, o: [cha("#rvDo", ".truong")], ten: "Thêm ảnh quần áo nếu thích", chu: "Người mẫu sẽ mặc bộ này. Bỏ trống thì mặc đồ trong ảnh người mẫu." },
+    { hash, o: [cha("#rvTen", ".truong")], ten: mon ? "Gõ tên món" : "Gõ chủ đề", chu: mon ? "Gõ tên món càng rõ thì công thức càng đúng ý." : "Gõ câu hỏi hoặc điều muốn nói, hoặc bấm một gợi ý bên dưới." },
+    { hash, o: [cha("[data-giay]", ".truong")], ten: "Chọn thời lượng", chu: "Mỗi 10 giây là một cảnh. Video dài hơn thì chờ lâu hơn một chút." },
+    { hash, o: [cha("[data-kieu]", ".truong")], ten: "Chọn cách có kịch bản", chu: "Để Muse gợi ý 3 kịch bản, hoặc bấm Tự viết rồi dán lời của mình." },
+    cu("Chọn giọng và khung hình"), { hash, o: ["#rvGui"], ten: "Bấm nút xanh", chu: "Chờ khoảng nửa phút, kịch bản sẽ hiện ra ngay trên trang này." }, cu("Bấm Tạo video"), cu("Xem và tải video")];
+}
 function hdMo() {
   const h = location.hash;
-  hdBuoc = h.startsWith("#mini-app/review") ? BUOC_REVIEW : h.startsWith("#mini-app") ? BUOC_APP : BUOC_STUDIO;
+  hdBuoc = h.startsWith("#mini-app/review") ? BUOC_REVIEW : appHash() ? buocHdApp(appHash()) : h.startsWith("#mini-app") ? BUOC_APP : BUOC_STUDIO;
   document.body.classList.remove("moMenuDt"); document.body.classList.add("dangHd");
   chao.hidden = true;
   $("#hdLo").hidden = $("#hdHop").hidden = false;
