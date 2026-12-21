@@ -29,7 +29,7 @@ def nhac(tep, toi, tu=0):
             chu += [[w.word.strip(), round(w.start + tu, 2), round(w.end + tu, 2)] for w in d.words]; dong.append([round(d.words[0].start + tu, 2), round(d.words[-1].end + tu, 2)])
     except Exception as e: print("nghe", e, file=sys.stderr)
     return dict(dai=round(dai, 2), bpm=bpm, nhip=nhip, to=to, chu=chu, dong=dong)
-def cat(tep):      # khung hình đổi gấp nhiều lần các khung kề bên = chuyển cảnh (đo 21/12: chỗ cắt gấp 7–33 lần, chỗ khác dưới 3,5)
+def cat(tep):      # khung hình đổi gấp nhiều lần các khung kề bên = chuyển cảnh (đo 21/12: chỗ cắt gấp 7–33 lần, chỗ khác dưới 3,5; cảnh lao nhanh chỉ gấp 4 nhưng đổi hẳn hình)
     import cv2
     v = cv2.VideoCapture(tep); fps = v.get(5) or 24; cu = None; d = []; ra = []
     while True:
@@ -38,6 +38,7 @@ def cat(tep):      # khung hình đổi gấp nhiều lần các khung kề bên
         g = cv2.GaussianBlur(cv2.resize(cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), (64, 36)), (5, 5), 0).astype(float); d.append(0 if cu is None else float(np.abs(g - cu).mean())); cu = g
     for i, x in enumerate(d):
         q = d[max(0, i - 8):i] + d[i + 1:i + 9]
-        if x > 12 and x / (float(np.median(q)) + .6) > 5: ra.append(round(i / fps, 3))
+        t = x / (float(np.median(q)) + .6)
+        if (x > 12 and t > 5) or (x > 45 and t > 3): ra.append(round(i / fps, 3))
     return dict(cat=ra)
 print(json.dumps(nhac(sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 1e9, float(sys.argv[4]) if len(sys.argv) > 4 else 0) if sys.argv[1] == "nhac" else cat(sys.argv[2])))

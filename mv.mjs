@@ -176,6 +176,9 @@ export function chenPhu(gocs, kho, nhip, nhipHinh, tong) {
     const L = (g.q - g.p) / FPS, giu = nhip.map((t) => Math.round(t * FPS)).filter((f) => f > g.p + .8 * FPS && f < g.q - .8 * FPS).sort((x, y) => Math.abs(x - (g.p + g.q) / 2) - Math.abs(y - (g.p + g.q) / 2))[0], manh = L > 2 && giu ? [[g.p, giu], [giu, g.q]] : [[g.p, g.q]];
     for (const [p, q] of manh) { const x = lay(i); if (!x) break; const d = (q - p) / FPS; chen.push([p, q, x.tep, lam(x.tu + Math.max(0, x.dai - d) / 2), lam(Math.min(1, Math.max(.5, x.dai / d)))]); truocPhu = true; }
   }));
+  // Cảnh kết: góc cuối của nhóm cảnh phụ cuối (thường là cảnh đông người nhất) nếu còn dư và góc hát cuối đủ dài
+  const cuoi = gocs.at(-1)?.at(-1), dc = m ? hang[m - 1].at(-1) : null;
+  if (dc && cuoi && tong - cuoi.p > 2.8 * FPS && !(chen.length && chen.at(-1)[1] > cuoi.p)) { const can = tong - Math.round(Math.min(2.4, dc.dai + .3) * FPS), p = nhip.map((t) => Math.round(t * FPS)).filter((f) => Math.abs(f - can) < 10).sort((x, y) => Math.abs(x - can) - Math.abs(y - can))[0] ?? can, d = (tong - p) / FPS; chen.push([p, tong, dc.tep, lam(dc.tu), lam(Math.min(1, dc.dai / d))]); }
   const moc = new Map(), kieu = CHUYEN[nhipHinh] || CHUYEN.manh; let c = 0; const dat = (f, nang) => { if (f > 6 && f < tong - 6 && !moc.has(f)) moc.set(f, nang); };
   gocs.slice(1).forEach((ds) => dat(ds[0].p, true)); chen.forEach(([p, q], k) => { dat(p, !(k && chen[k - 1][1] === p) || k % 2 === 0); dat(q, chen[k + 1]?.[0] !== q); });
   const cat = [...moc].sort((x, y) => x[0] - y[0]).filter((x, k, a) => !k || x[0] - a[k - 1][0] > 9).map(([f, nang]) => [f, nang ? kieu[c++ % kieu.length] : "cat", c % 2 ? 1 : -1]);
