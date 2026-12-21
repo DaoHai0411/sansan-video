@@ -27,7 +27,8 @@ const chuDongBo = (r, i) => [
   "QUAN TRỌNG: clip này là một đoạn của MỘT video quay liền một lần với các clip khác, nên phải giống hệt nhau:",
   `- Người: đúng người trong ảnh thứ nhất${r.nguoi ? `: ${r.nguoi}` : ""}. Giữ nguyên khuôn mặt, kiểu tóc, trang điểm.`,
   `- Quần áo: mặc ĐÚNG bộ đồ và phụ kiện đang mặc trong ảnh thứ nhất${r.doMac ? `: ${r.doMac}` : ""}. Không đổi kiểu, không đổi màu, không thêm áo khoác hay trang sức.${i === 1 ? " Thấy tay áo thì phải là tay áo của bộ này." : ""}`,
-  r.boiCanh ? `- Nơi quay: ${r.boiCanh}. Cùng chỗ, cùng ánh sáng, cùng tông màu.` : "- Nơi quay: cùng một căn phòng sáng, cùng ánh sáng ban ngày dịu từ cửa sổ bên trái, cùng tông màu.",
+  Array.isArray(r.boiCanh) ? `- Nơi quay của cảnh này: ${r.boiCanh[i] || r.boiCanh[0]}.${i === 1 ? "" : " Cảnh 1 và cảnh 3 nếu cùng nơi thì cùng ánh sáng, cùng tông màu."}`      // từ 21/12 mỗi cảnh một nơi, cảnh 2 là nơi dùng thật
+  : r.boiCanh ? `- Nơi quay: ${r.boiCanh}. Cùng chỗ, cùng ánh sáng, cùng tông màu.` : "- Nơi quay: cùng một căn phòng sáng, cùng ánh sáng ban ngày dịu từ cửa sổ bên trái, cùng tông màu.",
   `- Giọng: cùng MỘT người nói, ${r.giong === "nam" ? "giọng nam trung trầm vừa" : "giọng nữ trung, không the thé"}, tốc độ vừa phải khoảng 4 chữ mỗi giây, cùng độ cao và độ ấm từ đầu tới cuối, thu bằng cùng một micro gần miệng.`,
   "Nếu mô tả cảnh ở trên nói khác về quần áo hay nơi quay thì theo đoạn này.",
 ].join("\n");
@@ -46,16 +47,17 @@ const soChu = (x) => x.split(/\s+/).filter(Boolean).length;
 export const loiDan = (r) => `Chỉ trả lời bằng chữ: KHÔNG tạo video, KHÔNG tạo ảnh, KHÔNG tạo tệp, không hỏi lại. Viết ngay trong tin trả lời này.
 Bạn viết kịch bản video review sản phẩm bán hàng dài 30 giây, người mẫu ${r.giong === "nam" ? "nam" : "nữ"} nói chuyện tự nhiên, thân thiện kiểu TikTok/Reels.
 Tên sản phẩm: ${r.ten}
-Xem ảnh sản phẩm đính kèm để biết đó là món gì, nhãn ghi gì, rồi tự chọn 3 HƯỚNG kịch bản khác hẳn nhau, hợp nhất với sản phẩm (ví dụ: chạm đúng nỗi lo, tình huống đời thường, hỏi đáp nhanh, mẹo hay, khui hàng xem cận, so thói quen cũ và mới, hài nhẹ…). Ba câu mở đầu phải khác kiểu nhau.
+Xem ảnh sản phẩm đính kèm để biết đó là món gì, nhãn ghi gì, rồi TỰ PHÂN TÍCH trước khi viết: đây là loại sản phẩm gì, người ta dùng nó Ở ĐÂU, LÚC NÀO, thao tác dùng đặc trưng nhất là gì. Ví dụ: máy quay hành động thì kẹp lên quai ba lô, gắn lên xe, cầm đi ngoài đường, ra biển; túi xách thì đeo đi phố, mở ra bỏ đồ vào; thực phẩm bổ sung thì lấy viên ra cạnh ly nước; bàn ghế thì ngồi vào dùng, chỉnh độ cao; đồ bếp thì đang nấu. Video phải cho thấy sản phẩm ĐƯỢC DÙNG THẬT ở đúng nơi của nó, không chỉ cầm lên cho xem trong phòng.
+Sau đó chọn 3 HƯỚNG kịch bản khác hẳn nhau, mỗi hướng một nơi dùng hoặc một cách dùng khác nhau, hợp nhất với sản phẩm (ví dụ: chạm đúng nỗi lo, tình huống đời thường, hỏi đáp nhanh, mẹo hay, khui hàng xem cận, so thói quen cũ và mới, hài nhẹ…). Ba câu mở đầu phải khác kiểu nhau.
 ${(MIEN[r.mien] || MIEN.nam).viet}
 ${r.dongBo ? `Ảnh CUỐI CÙNG đính kèm là người mẫu, các ảnh trước là sản phẩm. Tả người mẫu để 3 cảnh quay giống hệt nhau, chỉ tả cái thấy rõ trong ảnh, bỏ qua đồ vật đang cầm.
 ` : ""}Số viết bằng chữ để đọc đúng. Không dùng từ tiếng Anh (routine, combo chỉ khi nằm trong tên sản phẩm…), trừ tên sản phẩm và tên chất.
 Trả về DUY NHẤT một JSON đúng cú pháp, đặt trong khối mã, dạng:
-{${r.dongBo ? `"nguoi": "kiểu tóc, màu tóc, trang điểm, 10–20 chữ", "doMac": "từng món đang mặc: loại, màu, kiểu cổ, kiểu tay, chi tiết, phụ kiện, 15–35 chữ", ` : ""}"kichBan": [{"ten": "tên hướng, 2–4 chữ", ${r.dongBo ? `"boiCanh": "một nơi quay duy nhất cho cả 3 cảnh: phòng gì, màu tường, đồ vật phía sau, ánh sáng từ đâu, 20–35 chữ", ` : ""}"loi": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"], "canh": ["cảnh 1", "cảnh 2", "cảnh 3"]}, …đủ 3 hướng]}
+{${r.dongBo ? `"nguoi": "kiểu tóc, màu tóc, trang điểm, 10–20 chữ", "doMac": "từng món đang mặc: loại, màu, kiểu cổ, kiểu tay, chi tiết, phụ kiện, 15–35 chữ", ` : ""}"phanTich": "loại sản phẩm, dùng ở đâu, thao tác đặc trưng, 15–30 chữ", "kichBan": [{"ten": "tên hướng, 2–4 chữ", "canh2": "nguoi hoặc tay", ${r.dongBo ? `"boiCanh": ["nơi quay cảnh 1: ở đâu, phía sau có gì, ánh sáng từ đâu, 15–30 chữ", "nơi quay cảnh 2 (nơi dùng thật)", "nơi quay cảnh 3"], ` : ""}"loi": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"], "canh": ["cảnh 1", "cảnh 2", "cảnh 3"]}, …đủ 3 hướng]}
 "loi" là 5 đoạn nói nối tiếp, là LỜI NÓI MIỆNG chứ không phải văn viết, nghe như đang kể cho bạn thân:
 1. Mở đầu như buột miệng nói ra, đúng hướng đó (8–12 chữ).
 2. Nói món này là gì một cách tự nhiên, gọi "cái túi này", "chai này"… nhắc tên sản phẩm một lần (20–24 chữ). Mở bằng một từ nối để dính liền với đoạn 1.
-3. Chỉ MỘT điểm đáng chú ý nhất, nói vì sao mình để ý nó, kể thành một mạch (30–34 chữ). CHỈ dựa vào tên, nhãn và hình dáng thấy trong ảnh hoặc điều ai cũng biết về loại sản phẩm đó. Thực phẩm bổ sung, mỹ phẩm chỉ nói "hỗ trợ", không hứa chữa bệnh hay kết quả chắc chắn.
+3. Chỉ MỘT điểm đáng chú ý nhất, nói vì sao mình để ý nó, kể thành một mạch (30–34 chữ). Đoạn này nói trong lúc đang dùng thử ở cảnh 2, nên lời phải khớp với việc đang làm trong cảnh đó. CHỈ dựa vào tên, nhãn và hình dáng thấy trong ảnh hoặc điều ai cũng biết về loại sản phẩm đó. Thực phẩm bổ sung, mỹ phẩm chỉ nói "hỗ trợ", không hứa chữa bệnh hay kết quả chắc chắn.
 4. Một tình huống đời thường cụ thể để dùng (19–23 chữ).
 5. Rủ xem giỏ hàng nhẹ nhàng, mỗi hướng một kiểu nói khác nhau (10–13 chữ). Mở bằng một từ nối để dính liền với đoạn 4.
 Cho giống người nói thật:
@@ -66,9 +68,13 @@ Cho giống người nói thật:
 Ví dụ giọng kể đúng kiểu (chỉ học cách nói, đừng chép): "${(MIEN[r.mien] || MIEN.nam).mau}"
 KHÔNG nhắc giá, giảm giá, quà tặng, số người mua, chứng nhận; không bịa là người nói đã dùng và có kết quả.
 Độ dài BẮT BUỘC (mỗi tiếng là một chữ, "Vitamin C" là 2 chữ), vì mỗi phần nói vừa đủ 10 giây: đoạn 1 + đoạn 2 cộng lại từ 30 đến 34 chữ; riêng đoạn 3 từ 30 đến 34 chữ; đoạn 4 + đoạn 5 cộng lại từ 30 đến 34 chữ. Ít hơn 30 chữ thì clip bị im lặng cuối cảnh, nhiều hơn 34 chữ thì nói không kịp. Đếm lại từng phần trước khi trả lời.
-"canh" là 3 mô tả cảnh tiếng Việt cho AI tạo clip 10 giây (người mẫu trong ảnh + sản phẩm trong ảnh), bối cảnh hợp với hướng đó:
-cảnh 1 người mẫu cầm sản phẩm nói chuyện; cảnh 2 cận cảnh sản phẩm, có tay cầm lên; cảnh 3 người mẫu cầm sản phẩm mỉm cười khuyên dùng.
-Mỗi cảnh 1–2 câu: bối cảnh, hành động, ánh sáng, chuyển động máy quay. ${r.dongBo ? `Cả 3 cảnh ở đúng nơi ghi trong "boiCanh". "canh" KHÔNG nhắc tới quần áo, màu quần áo, kiểu tóc.` : "Cảnh 1 và cảnh 3 cùng một nơi."} Không nhắc chữ trên màn hình. Chỉ in ra JSON, không thêm câu nào khác.`;
+"canh" là 3 mô tả cảnh tiếng Việt cho AI tạo clip 10 giây (người mẫu trong ảnh + sản phẩm trong ảnh):
+cảnh 1 người mẫu cầm sản phẩm nói chuyện với máy quay, mở đầu câu chuyện;
+cảnh 2 là cảnh DÙNG THẬT theo phân tích ở trên: tả rõ đang ở đâu, thao tác cụ thể từng bước với sản phẩm (kẹp vào đâu, mở ra sao, đặt lên đâu, cầm thế nào). Sản phẩm luôn ở gần máy quay, chiếm ít nhất một phần tư khung hình, giữ đúng kích cỡ thật so với bàn tay. Máy quay đi theo ở cự ly gần, không quay toàn cảnh xa;
+cảnh 3 người mẫu cầm sản phẩm mỉm cười khuyên dùng.
+"canh2": ghi "nguoi" nếu cảnh 2 thấy rõ người mẫu đang dùng sản phẩm (đi đường, đeo, ngồi vào dùng…), ghi "tay" nếu cảnh 2 chỉ là cận cảnh bàn tay với sản phẩm (đồ nhỏ đặt trên bàn, viên uống, mỹ phẩm…).
+Cảnh 2 KHÔNG chiếu hình ảnh hay đoạn phim do chính sản phẩm tạo ra, không tả kết quả sau khi dùng; chỉ quay việc đang dùng.
+Mỗi cảnh 1–2 câu: nơi quay, hành động, ánh sáng, chuyển động máy quay. Nơi quay được khác nhau giữa các cảnh nếu hợp lý (trong nhà, ngoài đường, quán cà phê, công viên…); cảnh 1 và cảnh 3 nên cùng một nơi. ${r.dongBo ? `Nơi quay của từng cảnh phải khớp với "boiCanh" của cảnh đó. "canh" KHÔNG nhắc tới quần áo, màu quần áo, kiểu tóc.` : ""} Không nhắc chữ trên màn hình. Chỉ in ra JSON, không thêm câu nào khác.`;
 
 function canhMacDinh(ten) {
   return [
@@ -129,7 +135,9 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       const { kq } = await taoVideo(["hoi", tep], { ten: r.ten, choDong: (c) => { if (c) r.buocPhu = "cho-dong"; else delete r.buocPhu; bao(r); } });
       if (kq.status !== "ok") throw new Error(kq.error?.detail || "Muse lỗi");
       const j = kq.tra;
-      const kb = (j.kichBan || []).slice(0, 3).map((k) => ({ ten: String(k.ten || "").trim().slice(0, 40), loi: (k.loi || []).map(String), canh: (k.canh || []).map(String), ...(k.boiCanh ? { boiCanh: String(k.boiCanh).trim().replace(/\.$/, "").slice(0, 300) } : {}) }));
+      const kb = (j.kichBan || []).slice(0, 3).map((k) => ({ ten: String(k.ten || "").trim().slice(0, 40), loi: (k.loi || []).map(String), canh: (k.canh || []).map(String), ...(k.canh2 === "nguoi" || k.canh2 === "tay" ? { canh2: k.canh2 } : {}),
+        ...(Array.isArray(k.boiCanh) && k.boiCanh.length === 3 ? { boiCanh: k.boiCanh.map((x) => String(x).trim().replace(/\.$/, "").slice(0, 300)) } : k.boiCanh ? { boiCanh: String(k.boiCanh).trim().replace(/\.$/, "").slice(0, 300) } : {}) }));
+      if (j.phanTich) r.phanTich = String(j.phanTich).trim().slice(0, 300);
       if (kb.length !== 3 || kb.some((k) => !k.ten || k.loi.length < 3 || k.canh.length !== 3)) throw new Error("Muse trả sai khuôn");
       r.kichBan = kb;
       for (const k of ["nguoi", "doMac"]) if (r.dongBo && j[k]) r[k] = String(j[k]).trim().replace(/\.$/, "").slice(0, 300);
@@ -174,18 +182,19 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       fs.mkdirSync(thuMuc, { recursive: true });
       const noi = nhomCanh(r.loi);
       const thieu = () => [0, 1, 2].filter((i) => (!mot || i === chi) && !(r.clip[i] && fs.existsSync(path.join(THU_MUC_VIDEO, r.clip[i]))));
-      const moTaCanh = (i, canh = r.canh[i], loi = noi[i]) => [
+      const moTaCanh = (i, canh = r.canh[i], loi = noi[i], tay = i === 1 && r.canh2 !== "nguoi") => [
         `Ảnh đính kèm thứ nhất là người mẫu: giữ đúng khuôn mặt, kiểu tóc. ${r.anhSp.length > 1 ? `${r.anhSp.length} ảnh sau` : "Ảnh thứ hai"} là sản phẩm "${r.ten}": giữ đúng bao bì, nhãn chữ, màu sắc, hình dáng.`,
-        i === 1 ? "Cảnh này chỉ cần sản phẩm và bàn tay, không cần thấy mặt người mẫu." : "",
+        tay ? "Cảnh này chỉ cần sản phẩm và bàn tay, không cần thấy mặt người mẫu." : "",
         canh,
+        i === 1 && !tay ? "Cảnh này người mẫu đang DÙNG THẬT sản phẩm đúng như mô tả trên, vừa làm vừa nói với máy quay. Sản phẩm luôn ở gần máy quay và thấy rõ, chiếm ít nhất một phần tư khung hình, đúng hình dáng, màu sắc và kích cỡ thật so với bàn tay như trong ảnh, không biến dạng, không đổi mẫu." : "",
         r.dongBo ? chuDongBo(r, i) : "",
-        i === 1 ? "Video có tiếng: chính người mẫu đang tự cầm điện thoại quay sản phẩm vừa quay vừa nói bằng tiếng Việt, không thấy mặt, tiếng nói gần máy như quay thật."
+        tay ? "Video có tiếng: chính người mẫu đang tự cầm điện thoại quay sản phẩm vừa quay vừa nói bằng tiếng Việt, không thấy mặt, tiếng nói gần máy như quay thật."
           : "Video có tiếng: người mẫu nhìn thẳng ống kính và TỰ NÓI thành tiếng bằng tiếng Việt, miệng cử động khớp từng chữ.",
         `Nói đúng nguyên văn, không thêm bớt, không lặp:\n"${loi}"`,
         `Giọng: ${taGiong(r)}. Đang kể cho bạn thân nghe, KHÔNG phải đọc kịch bản: có hơi thở thật, chỗ nhanh chỗ chậm, lên xuống giọng theo cảm xúc, nhấn vào chữ quan trọng, hơi cười trong giọng, các chữ nối vào nhau tự nhiên. Không đọc rời từng chữ, không ngắt đều sau mỗi dấu phẩy, không giọng quảng cáo, không giọng đọc máy.`,
-        i === 1 ? "" : "Mặt và tay cử động theo lời: chớp mắt, nhướn mày, gật nhẹ, có lúc liếc xuống sản phẩm rồi nhìn lại ống kính, không đứng yên một dáng.",
-        `Bắt đầu nói ngay từ khung hình đầu tiên và nói LIỀN MẠCH suốt clip: các câu nối sát nhau, chỗ dấu chấm dấu phẩy chỉ lấy hơi rất ngắn, không dừng quá nửa giây, không đứng im giữa chừng. Lời kéo tới khoảng giây thứ 9 mới hết, xong lời trước khi hết clip. Hết câu cuối thì ${i === 1 ? "im lặng" : "ngậm miệng mỉm cười, im lặng"} tới hết clip, tuyệt đối không nói thêm chữ nào ngoài lời trên.`,
-        "Âm thanh chỉ có giọng nói này và tiếng phòng rất nhẹ, không nhạc nền, không có giọng người khác. Nhãn sản phẩm luôn rõ nét, không xoay nhanh. Không có chữ, phụ đề hay logo chèn lên hình.",
+        tay ? "" : "Mặt và tay cử động theo lời: chớp mắt, nhướn mày, gật nhẹ, có lúc liếc xuống sản phẩm rồi nhìn lại ống kính, không đứng yên một dáng.",
+        `Bắt đầu nói ngay từ khung hình đầu tiên và nói LIỀN MẠCH suốt clip: các câu nối sát nhau, chỗ dấu chấm dấu phẩy chỉ lấy hơi rất ngắn, không dừng quá nửa giây, không đứng im giữa chừng. Lời kéo tới khoảng giây thứ 9 mới hết, xong lời trước khi hết clip. Hết câu cuối thì ${tay ? "im lặng" : "ngậm miệng mỉm cười, im lặng"} tới hết clip, tuyệt đối không nói thêm chữ nào ngoài lời trên.`,
+        "Âm thanh chỉ có giọng nói này và tiếng nền rất nhẹ của nơi quay, không nhạc nền, không có giọng người khác. Nhãn sản phẩm luôn rõ nét, không xoay nhanh. Không có chữ, phụ đề hay logo chèn lên hình.",
       ].filter(Boolean).join("\n");
       // Gửi mọi cảnh còn thiếu cùng lúc. Chỉ gọi lại khi Muse báo hết lượt giữa chừng (cảnh đó chưa tạo gì) để sang acc khác.
       r.buoc = "clip"; r.canhTt = [0, 1, 2].map((i) => (thieu().includes(i) ? "cho" : r.clip[i] ? "xong" : "chua")); bao(r);
@@ -368,8 +377,8 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       }
       if (m[2] === "lam-lai") {                  // bản mới cùng ảnh, lời và cảnh; bản cũ giữ nguyên
         if (!r.loi?.length || r.trangThai === "dang-chay") { guiJson(res, 409, { loi: "Video này đang chạy, chờ xong rồi làm lại" }); return true; }
-        const { ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, nhac, loi, canh, kichBan, chon } = r;
-        const moi = { id: maMoi(), luc: gioVN(), ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, loi: [...loi], canh: [...canh], kichBan: structuredClone(kichBan), chon, trangThai: "cho-duyet" };
+        const { ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, canh2, nhac, loi, canh, kichBan, chon } = r;
+        const moi = { id: maMoi(), luc: gioVN(), ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, canh2, loi: [...loi], canh: [...canh], kichBan: structuredClone(kichBan), chon, trangThai: "cho-duyet" };
         if (nhac) { fs.mkdirSync(path.join(THU_MUC, moi.id), { recursive: true }); fs.copyFileSync(path.join(THU_MUC, r.id, nhac), path.join(THU_MUC, moi.id, nhac)); moi.nhac = nhac; }
         ds.unshift(moi); bao(moi);
         guiJson(res, 200, moi); return true;
@@ -385,7 +394,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         if (!k) { guiJson(res, 400, { loi: "Không có kịch bản này" }); return true; }
         const cu = r.kichBan[r.chon];
         if (cu && Array.isArray(b.loi) && b.loi.length) { cu.loi = b.loi.map((c) => String(c).slice(0, 400)); if (b.canh?.length === 3) cu.canh = b.canh.map((c) => String(c).slice(0, 800)); }
-        r.chon = Number(b.i); r.loi = [...k.loi]; r.canh = [...k.canh]; r.boiCanh = k.boiCanh; bao(r);
+        r.chon = Number(b.i); r.loi = [...k.loi]; r.canh = [...k.canh]; r.boiCanh = k.boiCanh; r.canh2 = k.canh2; bao(r);
         guiJson(res, 200, r); return true;
       }
       if (ds.some((x) => x.trangThai === "dang-chay")) { guiJson(res, 409, { loi: "Đang làm một video review khác, chờ xong rồi bấm" }); return true; }
