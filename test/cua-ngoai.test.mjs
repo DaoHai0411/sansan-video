@@ -19,6 +19,7 @@ const taoNd = (ten, mk) => goi("/api/nguoi-dung", { goc: TRONG, origin: "", du: 
 
 test("chưa đăng nhập thì không vào được gì", async () => {
   const r = await goi("/"); assert.equal(r.status, 302); assert.equal(r.headers.get("location"), "/dang-nhap");
+  assert.equal((await goi("/nen/1.mp4")).status, 404); for (const u of ["/nen/4.mp4", "/nen/../ho-so.json", "/nen/1.mp4/..%2f..%2fho-so.json"]) assert.equal((await goi(u)).status, 401, u);
   for (const u of ["/api/review", "/api/lich-su", "/api/su-kien", "/video/a.mp4", "/quan-ly", "/api/quan-ly", "/api/ho-so", "/data/ho-so.json"]) assert.equal((await goi(u)).status, 401, u);
   assert.equal((await goi("/api/review", { du: { ten: "x" } })).status, 401);
 });

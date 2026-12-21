@@ -13,7 +13,7 @@ const DUONG_LAM = [/^\/api\/review$/, /^\/api\/review\/[a-f0-9]+\/(chay|xoa|lam-
 const bamPhien = (x) => crypto.createHash("sha256").update(x).digest("hex");
 const bamMk = (mk, muoi) => new Promise((ok, loi) => crypto.scrypt(mk.normalize("NFC"), muoi, 32, { N: 16384, r: 8, p: 1 }, (e, k) => (e ? loi(e) : ok(k))));
 
-export function taoCuaNgoai({ DATA, GOC, xuLy, guiJson, docBody, dongKhach = () => {}, ghi = () => {}, doiTrangThai = () => {} }) {
+export function taoCuaNgoai({ DATA, GOC, xuLy, guiTep, guiJson, docBody, dongKhach = () => {}, ghi = () => {}, doiTrangThai = () => {} }) {
   const TEP_ND = path.join(DATA, "nguoi-dung.json"), TEP_PHIEN = path.join(DATA, "phien.json"), TEP_CH = path.join(DATA, "cua-ngoai.json"), TEP_PID = path.join(DATA, "cua-ngoai.pid");
   const doc = (t, md) => { try { return JSON.parse(fs.readFileSync(t, "utf8")); } catch { return md; } };
   const luu = (t, d) => { fs.writeFileSync(`${t}.tmp`, JSON.stringify(d, null, 1)); fs.renameSync(`${t}.tmp`, t); };
@@ -35,6 +35,9 @@ export function taoCuaNgoai({ DATA, GOC, xuLy, guiJson, docBody, dongKhach = () 
     res.setHeader("x-frame-options", "DENY"); res.setHeader("x-content-type-options", "nosniff"); res.setHeader("referrer-policy", "same-origin"); res.setHeader("x-robots-tag", "noindex, nofollow");
     try {
       if (!xem && (req.method !== "POST" || req.headers.origin !== TEN_MIEN)) return guiJson(res, 403, { loi: "Không cho phép" });
+      // 3 video nền của trang đăng nhập (data/nen/1..3): ai mở trang cũng xem được, nên chỉ để ở đó những clip cho phép công khai
+      const nen = xem && /^\/nen\/([1-3]\.(mp4|jpg))$/.exec(p);
+      if (nen) { res.setHeader("cache-control", "public, max-age=86400"); return guiTep(req, res, path.join(DATA, "nen", nen[1]), nen[2] === "mp4" ? "video/mp4" : "image/jpeg"); }
       const ai = aiDay(req);
       if (xem && p === "/dang-nhap") { if (ai) { res.writeHead(302, { location: "/" }); return res.end(); } res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return res.end(fs.readFileSync(path.join(GOC, "public", "dang-nhap.html"))); }
       if (!xem && p === "/api/dang-nhap") {

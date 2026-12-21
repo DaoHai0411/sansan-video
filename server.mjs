@@ -578,7 +578,7 @@ async function xuLyYeuCau(req, res) {
   }
 }
 const may = http.createServer(xuLyYeuCau);
-const cuaNgoai = taoCuaNgoai({ DATA, GOC, xuLy: xuLyYeuCau, guiJson, docBody, ghi: (chu) => ghiNk("web", chu), doiTrangThai: () => phatQl(), dongKhach: (ten) => { for (const r of khach) if (r.ngoai === ten) r.end(); } });
+const cuaNgoai = taoCuaNgoai({ DATA, GOC, xuLy: xuLyYeuCau, guiTep, guiJson, docBody, ghi: (chu) => ghiNk("web", chu), doiTrangThai: () => phatQl(), dongKhach: (ten) => { for (const r of khach) if (r.ngoai === ten) r.end(); } });
 
 may.on("error", (e) => {
   if (e.code === "EADDRINUSE") console.error(`Cổng ${CONG} đang bận: Muse Chat đã chạy ở cửa sổ khác. Tắt cửa sổ đó (Ctrl + C) rồi chạy lại.`);
