@@ -154,6 +154,11 @@ function dongGoiMay(mk) {
   goiMay({ DATA, ra: TEP_GOI, mk, tienDo: (x) => { const n = Math.floor(x * 100); if (n !== dongGoi.pt) { dongGoi.pt = n; phatQl(); } } })
     .then((r) => { dongGoi = { pt: 100, xong: true, loi: "", so: r.so, mb: Math.round(r.tong / 1e6) }; ghiNk("web", `Đóng gói dữ liệu: xong, ${r.so} file`); spawn("explorer.exe", [`/select,${TEP_GOI}`], { detached: true, stdio: "ignore" }).unref(); }, (e) => { dongGoi = { pt: 0, xong: false, loi: e.message }; }).finally(phatQl);
 }
+// Mở ngay tại máy (không đăng nhập): đếm mọi video trên máy
+function demTatCa() {
+  const n = gioVN().slice(0, 10), v = [...appReview.demViec(), ...chat.filter((m) => m.vai === "may").map((m) => ({ xongLuc: m.trangThai === "xong" && m.video ? m.xongLuc || m.luc || "" : null, lam: ["cho", "dang-tao"].includes(m.trangThai) }))];
+  return { xongNay: v.filter((x) => x.xongLuc?.startsWith(n)).length, xong: v.filter((x) => x.xongLuc != null).length, lam: v.filter((x) => x.lam).length };
+}
 function phatQl() { henQl ||= setTimeout(() => { henQl = null; phat("quan-ly", goiQl()); }, 250); }
 function goiQl() {
   const g = goiHoSo(), tk = appReview.thongKe();
@@ -401,7 +406,7 @@ async function xuLyYeuCau(req, res) {
       const t = p.slice(5); return guiTep(req, res, path.join(THU_MUC_ANH, t), t.endsWith(".png") ? "image/png" : t.endsWith(".webp") ? "image/webp" : "image/jpeg");
     }
     if (req.method === "GET" && p === "/api/lich-su") return guiJson(res, 200, req.ngoai ? { chat: chat.filter((m) => m.chuViec === req.ngoai.ten), hoSo: { ds: [], dangDung: null } } : { chat, hoSo: goiHoSo() });
-    if (req.method === "GET" && p === "/api/toi") return guiJson(res, 200, { ten: req.ngoai?.ten || null });
+    if (req.method === "GET" && p === "/api/toi") return guiJson(res, 200, req.ngoai ? { ten: req.ngoai.ten, ...cuaNgoai.cuaToi(req.ngoai.ten) } : { ten: null, ...demTatCa() });
     // Người dùng web: chỉ quản lý được từ máy này, cửa ngoài không cho đường dẫn này đi qua
     if (!req.ngoai && req.method === "POST" && p === "/api/nguoi-dung") { try { await cuaNgoai.datNguoi(await docBody(req)); return guiJson(res, 200, { ok: true }); } catch (e) { return guiJson(res, 400, { loi: e.message }); } }
     if (!req.ngoai && req.method === "POST" && p === "/api/chuyen-may/goi") { dongGoiMay(String((await docBody(req)).mk || "")); phatQl(); return guiJson(res, 200, { ok: true }); }

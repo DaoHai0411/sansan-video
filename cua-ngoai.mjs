@@ -104,6 +104,8 @@ export function taoCuaNgoai({ DATA, GOC, xuLy, guiTep, guiJson, docBody, dongKha
   return {
     layWeb() { if (!doc(TEP_CH, null)?.bat) throw new Error("Máy này chưa có phần nối VPS"); if (tt.noi) return; noi(true); },
     may, trangThai: () => ({ ...tt, nguoi: ((on) => nd.map((x) => ({ ten: x.ten, luc: x.luc, vaoLuc: x.vaoLuc || null, cuoi: x.cuoi || null, khoa: !!x.khoa, online: on.has(x.ten), phutNay: x.phut?.[homNay()] || 0, ...thongKe(x) })))(dangOnline()) }),
+    // Số liệu của chính người đang đăng nhập, cho thanh tài khoản trên web
+    cuaToi(ten) { const v = Object.values(viec[ten] || {}), n = homNay(); return { xongNay: v.filter((y) => y.xongLuc?.startsWith(n)).length, xong: v.filter((y) => y.xongLuc).length, lam: v.filter((y) => y.lam).length }; },
     vuaThay, ghiViec(ten, { id, ...v }) { const cu = viec[ten]?.[id]; if (cu && JSON.stringify(cu) === JSON.stringify(v)) return; (viec[ten] ||= {})[id] = v; luuSau(); if (!cu || cu.lam !== v.lam || cu.xongLuc !== v.xongLuc) doiTrangThai(); },
     khoaNguoi(ten, khoa) { const x = nd.find((y) => y.ten === ten); if (!x) return; x.khoa = khoa; luu(TEP_ND, nd); if (khoa) xoaPhien(ten); doiTrangThai(); },
     // Chỉ gọi từ trang Quản lý trên máy này

@@ -768,7 +768,19 @@
   #mvNghe { display: grid; gap: 10px; margin-top: 10px; } #mvNghe[hidden] { display: none; } #mvAu { width: 100%; height: 40px; color-scheme: dark; } .mvTu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .mvTu label { margin: 0; } .rvForm .mvTu input { width: 76px; text-align: center; font-variant-numeric: tabular-nums; }
   .mvDoan { border: 1px solid var(--vien); border-radius: 14px; padding: 12px; margin-top: 10px; display: grid; gap: 8px; } .mvDoan > b { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 600; } .mvDoan > b span { font-weight: 400; opacity: .65; font-variant-numeric: tabular-nums; }
 </style>
-<style>#dangXuat[hidden] { display: none !important; }</style>
+<style>#dangXuat[hidden] { display: none !important; }
+  /* Thanh tài khoản */
+  .tbNut { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px 0 6px; border-radius: 12px; border: 1px solid transparent; background: none; color: var(--chu); text-align: left; } .tbNut[hidden], .tbHop[hidden] { display: none; }
+  .tbNut:hover, .tbNut[aria-expanded="true"] { background: var(--mat); border-color: var(--vien); }
+  .tbAv { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--nutNen); color: #fff; font-size: 14px; font-weight: 700; text-transform: uppercase; } .tbAv svg { width: 18px; height: 18px; }
+  .tbTen { display: grid; line-height: 1.25; } .tbTen b { font-size: 14px; font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tbTen small { font-size: 12px; color: var(--mo); white-space: nowrap; }
+  .tbNut > svg { width: 18px; height: 18px; color: var(--mo); transition: transform .2s; } .tbNut[aria-expanded="true"] > svg { transform: rotate(180deg); }
+  .tbHop { position: absolute; top: calc(100% + 6px); right: 28px; z-index: 30; width: 288px; padding: 14px; border: 1px solid var(--vien); border-radius: 16px; background: var(--mat); box-shadow: 0 18px 44px rgba(0,0,0,.5); color: var(--chu); }
+  .tbAi { display: flex; align-items: center; gap: 12px; } .tbAi .tbAv { width: 42px; height: 42px; border-radius: 13px; font-size: 18px; } .tbAi .tbAv svg { width: 22px; height: 22px; } .tbAi b { font-size: 16px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .tbSo { display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 0 10px; padding: 12px 0; border-block: 1px solid var(--vien); } .tbSo div { display: grid; gap: 2px; text-align: center; } .tbSo div + div { border-left: 1px solid var(--vien); } .tbSo b { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; } .tbSo span { font-size: 12px; color: var(--mo); }
+  .tbHop .muc { width: 100%; margin: 0; }
+  @media not (min-width: 640px) { .tbNut { padding: 0; width: 44px; justify-content: center; } .tbTen, .tbNut > svg { display: none; } .tbHop { right: 12px; left: 12px; width: auto; } }
+</style>
 </head>
 <body>
 <aside class="menu" id="menu">
@@ -803,6 +815,8 @@
   <div class="tieuDe" id="tieuDe">Studio AI</div>
   <div class="tt">
     <button class="hmNut" id="hmNut" hidden></button>
+    <button type="button" class="tbNut" id="tbNut" aria-haspopup="true" aria-expanded="false" aria-controls="tbHop" hidden><span class="tbAv"></span><span class="tbTen"><b></b><small></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+    <div class="tbHop" id="tbHop" hidden></div>
   </div>
 </header>
 <div class="vienTT" id="vienTT" hidden><span class="qua"></span><div><b>Muse</b><span id="vienChu"></span></div></div>
@@ -941,7 +955,26 @@ doiTrang();
 const datHep = (co) => { document.body.classList.toggle("hep", co); $("#thuGon").title = co ? "Mở rộng menu" : "Thu gọn menu"; localStorage.setItem("menuHep", co ? "1" : "0"); };
 datHep(localStorage.getItem("menuHep") === "1");
 $("#thuGon").onclick = () => datHep(!document.body.classList.contains("hep"));
-api("/api/toi").then(({ ten }) => { if (!ten) return; $("#dangXuat").hidden = false; $("#dangXuat").title = `Đăng xuất ${ten}`; }).catch(() => {});
+// Thanh tài khoản: người đăng nhập từ ngoài thấy số của mình, mở ngay tại máy thì là "Máy chủ" với số của cả máy
+const TK_MAY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>`;
+let toi = null, henToi = null;
+function veToi() {
+  if (!toi) return; const ten = toi.ten || "Máy chủ", av = toi.ten ? esc(ten[0]) : TK_MAY;
+  $("#dangXuat").hidden = !toi.ten; $("#dangXuat").title = `Đăng xuất ${ten}`;
+  $("#tbNut").hidden = false; $("#tbNut").setAttribute("aria-label", `Tài khoản ${ten}`); $("#tbNut .tbAv").innerHTML = av; $("#tbNut b").textContent = ten; $("#tbNut small").textContent = toi.lam ? `Đang làm ${toi.lam} video` : `Hôm nay ${toi.xongNay} video`;
+  const tieu = document.activeElement?.closest?.("#tbHop .muc")?.id;
+  $("#tbHop").innerHTML = `<div class="tbAi"><span class="tbAv">${av}</span><b>${esc(ten)}</b></div><div class="tbSo"><div><b>${toi.xongNay}</b><span>Hôm nay</span></div><div><b>${toi.xong}</b><span>Tất cả</span></div><div><b>${toi.lam}</b><span>Đang làm</span></div></div>
+    <a class="muc" id="tbLs" href="#lich-su"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Lịch sử</span></a>
+    ${toi.ten ? `<button type="button" class="muc" id="tbRa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9"/></svg><span>Đăng xuất</span></button>` : `<a class="muc" id="tbQl" href="/quan-ly" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span>Quản lý Muse</span></a>`}`;
+  if (tieu) document.getElementById(tieu)?.focus();
+}
+const docToi = () => { clearTimeout(henToi); henToi = setTimeout(() => api("/api/toi").then((t) => { toi = t; veToi(); }).catch(() => {}), 300); };
+const moTk = (co) => { $("#tbHop").hidden = !co; $("#tbNut").setAttribute("aria-expanded", co); if (co) docToi(); };
+docToi();
+$("#tbNut").onclick = () => moTk($("#tbHop").hidden);
+$("#tbHop").onclick = (e) => { const m = e.target.closest(".muc"); if (!m) return; moTk(false); if (m.id === "tbRa") $("#dangXuat").click(); };
+document.addEventListener("pointerdown", (e) => { if (!$("#tbHop").hidden && !e.target.closest("#tbHop, #tbNut")) moTk(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#tbHop").hidden) { moTk(false); $("#tbNut").focus(); } });
 $("#dangXuat").onclick = async () => { await api("/api/dang-xuat", {}).catch(() => {}); location.replace("/dang-nhap"); };
 $("#menuHd").onclick = () => hdMo();
 // Tìm: trang, video review theo tên, câu đã gõ trong Studio (gõ không dấu cũng ra)
@@ -1633,9 +1666,9 @@ veORv();
   const d = await api("/api/lich-su");
   tinNhan = d.chat || []; hs = d.hoSo || hs; veHs(); veTatCa();
   const es = new EventSource("/api/su-kien");
-  es.addEventListener("tin", (e) => { capNhatTin(JSON.parse(e.data)); veGanDay(); });
+  es.addEventListener("tin", (e) => { capNhatTin(JSON.parse(e.data)); veGanDay(); docToi(); });
   es.addEventListener("ho-so", (e) => { hs = JSON.parse(e.data); veHs(); });
-  es.addEventListener("review", (e) => { capNhatRv(JSON.parse(e.data)); veGanDay(); });
+  es.addEventListener("review", (e) => { capNhatRv(JSON.parse(e.data)); veGanDay(); docToi(); });
   es.addEventListener("review-xoa", (e) => { const id = JSON.parse(e.data).id; rvDs = rvDs.filter((x) => x.id !== id); if (id === rvDangVe) veDsRv(); veGanDay(); });
   rvDs = await api("/api/review").catch(() => []); veDsRv(); veGanDay();
   const cur = hs.ds.find((h) => h.id === hs.dangDung);

@@ -507,6 +507,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
     return false;
   }
   // Mỗi acc: bao nhiêu video đã ghép xong, trung bình một video tốn bao nhiêu % token (chỉ tính video có số đo)
+  xuLy.demViec = () => ds.map((r) => ({ xongLuc: r.video ? r.xongLuc || r.luc || "" : null, lam: ["dang-chay", "viet-loi"].includes(r.trangThai) }));
   xuLy.thongKe = () => {
     const tk = {};
     for (const r of ds) { const a = r.video && r.canhAcc?.find(Boolean); if (!a) continue; const t = (tk[a] ||= { so: 0, tong: 0, n: 0 }); t.so++; if (r.ton && r.trangThai === "xong") { t.tong += r.ton; t.n++; } }
