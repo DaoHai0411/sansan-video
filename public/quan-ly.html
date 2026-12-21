@@ -41,12 +41,21 @@
   .nk { max-height: calc(100vh - 120px); overflow-y: auto; border-top: 1px solid var(--vien); } .viec { border-bottom: 1px solid var(--vien); } .viec:last-child { border-bottom: 0; } .viec > button { width: 100%; text-align: left; padding: 11px 18px; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; } .viec > button:hover { background: rgba(255,255,255,.02); }
   .viec b { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .viec time { font-size: 12px; color: var(--mo); font-variant-numeric: tabular-nums; } .viec small { grid-column: 2 / -1; font-size: 12.5px; color: var(--mo); overflow-wrap: anywhere; } .viec.tot .cham { background: var(--luc); } .viec.xau .cham { background: var(--do); } .viec.xau small { color: #ff9b9b; } .viec.chay .cham { background: var(--xanh); }
   .ct { padding: 2px 18px 13px 38px; display: grid; gap: 5px; } .ct div { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; font-size: 12.5px; color: #c4cad3; overflow-wrap: anywhere; } .ct time { font-size: 12px; }
-  .webTt { font-size: 13px; color: var(--mo); margin: -6px 0 14px; } .webTt a { color: #7db0ff; } .ndDs { display: grid; gap: 6px; margin-bottom: 14px; max-height: 300px; overflow-y: auto; } .ndDs div { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 14px; border-radius: 11px; background: var(--mat2); min-width: 0; } .ndDs b { font-weight: 600; } .ndDs small { color: var(--mo); font-size: 12.5px; margin-right: auto; }
-  #ndF { display: flex; flex-wrap: wrap; gap: 8px; } #ndF input { flex: 1 1 170px; min-width: 0; height: 40px; border-radius: 11px; background: var(--nen); border: 1px solid var(--vien); padding: 0 13px; font: inherit; color: inherit; outline: 0; } #ndF input:focus { border-color: var(--xanh); } #ndF .nut { height: 40px; } .ndDong { display: flex; justify-content: flex-end; margin-top: 16px; }
+  /* Hai mục: Acc Muse, Người dùng */
+  .tab { display: inline-flex; gap: 4px; padding: 4px; border-radius: 13px; background: var(--mat); border: 1px solid var(--vien); } .tab button { height: 34px; padding: 0 15px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--mo); display: inline-flex; align-items: center; gap: 8px; } .tab button:hover { color: var(--chu); } .tab button.bat { background: var(--mat2); color: var(--chu); } .tab span { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: rgba(62,207,142,.16); color: var(--luc); font-variant-numeric: tabular-nums; } .tab span:empty { display: none; }
+  header { gap: 10px 14px; } header h1 { margin-right: 4px; } header .dayPhai { margin-left: auto; } [hidden] { display: none !important; } .muc2 { display: contents; }
+  .webLk { font-size: 13px; color: var(--mo); display: inline-flex; align-items: center; gap: 8px; } .webLk a { color: #7db0ff; text-decoration: none; } .webLk a:hover { text-decoration: underline; }
+  .thApp { display: grid; gap: 8px; margin-top: 8px; } .thApp div { display: grid; grid-template-columns: 104px minmax(0, 1fr) 24px; align-items: center; gap: 10px; font-size: 13px; } .thApp i { display: block; height: 7px; border-radius: 4px; background: var(--xanh); min-width: 4px; } .thApp b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; } .thApp em { font-style: normal; background: var(--mat2); border-radius: 4px; overflow: hidden; }
+  .hangN { display: grid; grid-template-columns: 44px minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 1fr) 120px 120px 40px; gap: 16px; align-items: center; padding: 13px 14px 13px 18px; border-top: 1px solid var(--vien); position: relative; cursor: pointer; } .hangN:hover { background: rgba(255,255,255,.02); } .hangN.cot { padding-top: 7px; padding-bottom: 7px; font-size: 12.5px; color: var(--mo); cursor: default; background: none; } .hangN small { display: block; font-size: 12.5px; color: var(--mo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hangN b { font-weight: 600; } .hangN > div { min-width: 0; } .hangN .to { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .av { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px; background: #22304a; color: #a9c8ff; position: relative; } .av::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; background: #5d6570; border: 2.5px solid var(--mat); } .av.on::after { background: var(--luc); } .khoaR .av { opacity: .5; }
+  .ctN { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px 34px; padding: 10px 0 6px; cursor: default; } .ctN h3 { font-size: 12.5px; font-weight: 500; color: var(--mo); margin-bottom: 4px; } .gan { display: grid; gap: 7px; } .gan div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; font-size: 13px; } .gan b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gan span { color: var(--mo); white-space: nowrap; }
+  #ndF { display: grid; gap: 10px; } #ndF input { height: 46px; border-radius: 12px; background: var(--nen); border: 1px solid var(--vien); padding: 0 15px; font: inherit; color: inherit; outline: 0; } #ndF input:focus { border-color: var(--xanh); }
   /* Hộp thêm acc */
   dialog { margin: auto; width: min(600px, calc(100vw - 28px)); border: 1px solid var(--vien); border-radius: 20px; background: var(--mat); color: inherit; padding: 22px; } dialog::backdrop { background: rgba(0,0,0,.6); } dialog h2 { font-size: 18px; margin-bottom: 14px; } dialog textarea { width: 100%; min-height: 190px; resize: vertical; border-radius: 12px; background: var(--nen); border: 1px solid var(--vien); padding: 12px 14px; font: inherit; font-size: 13px; color: inherit; outline: 0; white-space: pre; overflow: auto; } dialog textarea:focus { border-color: var(--xanh); } dialog form > div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-  @media (max-width: 1240px) { .hai { grid-template-columns: minmax(0, 1fr); } .nk { max-height: 440px; } .tq { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1240px) { .hangN { grid-template-columns: 44px minmax(0, 1.1fr) minmax(0, 1.2fr) 110px 40px; } .hangN .anVua { display: none; } .hai { grid-template-columns: minmax(0, 1fr); } .nk { max-height: 440px; } .tq { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 760px) {
+    #tqN .o:nth-child(3) { grid-column: 1 / -1; min-height: 0; } .tab { order: 2; flex: 1 1 100%; } .tab button { flex: 1; justify-content: center; height: 40px; } header .nut { order: 3; } header .dayPhai { margin-left: 0; } .webLk { order: 4; flex: 1 1 100%; }
+    .hangN { grid-template-columns: 44px minmax(0, 1fr) 40px; gap: 6px 12px; padding: 14px 12px; } .hangN.cot { display: none; } .hangN .anVua { display: block; } .hangN > div:not(.av):not(.nuts):not(.menu) { grid-column: 2; } .hangN > .nuts { grid-column: 3; grid-row: 1; } .hangN > .ctN { grid-column: 1 / -1 !important; grid-template-columns: minmax(0, 1fr); }
     .khung { padding: 16px 12px 32px; gap: 12px; } header h1 { flex: 1 1 100%; } header .nut { flex: 1 1 0; padding: 0 10px; height: 42px; } .tq { gap: 10px; } .tq .o { padding: 14px 15px; min-height: 116px; } .tq .so1 { font-size: 28px; } .tq .so1 small { font-size: 13px; margin-left: 5px; } .tq .rong { grid-column: 1 / -1; min-height: 0; }
     .dau2 { padding: 13px 12px 11px; } .dau2 h2 { flex: 1 1 100%; } .loc { padding: 7px 9px; } .tim { margin: 4px 0 0; width: 100%; height: 40px; }
     .hang { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 9px 12px; padding: 13px 12px; } .hang > .tt { justify-self: end; } .hang > .tk { grid-column: 2 / 3; } .hang > .nuts { grid-column: 3; grid-row: 2 / 4; align-self: center; } .hang.cot { display: none; } .hang > .vd { grid-column: 2; } .vd small { display: inline; margin-left: 6px; } .them2 { grid-column: 1 / -1; margin: 0; } .nut.nho { height: 38px; } .nuts .cham3 { width: 38px; }
@@ -57,22 +66,28 @@
 </head>
 <body>
 <div class="khung">
-  <header><h1>Quản lý Muse</h1>
-    <button class="nut" id="kiem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 4v7h-7"/></svg>Kiểm tra tất cả</button>
+  <header><h1>Quản lý Muse</h1><div class="tab" role="tablist"><button role="tab" data-tab="acc">Acc Muse</button><button role="tab" data-tab="nguoi">Người dùng<span id="tabOn"></span></button></div>
+    <button class="nut dayPhai" id="kiem" data-muc="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 4v7h-7"/></svg>Kiểm tra tất cả</button>
+    <span class="webLk dayPhai" data-muc="nguoi" id="webTt"></span>
     <a class="nut" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Website</a>
-    <button class="nut" id="web"><span class="cham" id="webCham"></span>Người dùng web</button>
-    <button class="nut chinh" id="them"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm acc</button></header>
+    <button class="nut chinh" id="them" data-muc="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm acc</button>
+    <button class="nut chinh" id="themNd" data-muc="nguoi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm người dùng</button></header>
   <div class="mat" id="mat" hidden>Mất kết nối với SanSan, đang nối lại</div>
+  <div class="muc2" data-muc="acc">
   <section class="tq" id="tq" aria-label="Tổng quan"></section>
   <div id="lam" style="display:contents"></div>
   <div class="hai">
     <section class="o" aria-label="Tài khoản"><div class="dau2"><h2>Tài khoản</h2><span id="loc" style="display:contents"></span><input class="tim" id="tim" type="search" placeholder="Tìm acc, mail" aria-label="Tìm acc, mail"></div><div id="acc"></div></section>
     <section class="o" aria-label="Nhật ký"><div class="dau2"><h2>Nhật ký</h2><span id="nkLoc" style="display:contents"></span></div><div class="nk" id="nk"></div></section>
   </div>
+  </div>
+  <div class="muc2" data-muc="nguoi" hidden>
+    <section class="tq" id="tqN" aria-label="Tổng quan người dùng"></section>
+    <section class="o" aria-label="Người dùng"><div class="dau2"><h2>Người dùng</h2><span id="locN" style="display:contents"></span><input class="tim" id="timN" type="search" placeholder="Tìm người dùng" aria-label="Tìm người dùng"></div><div id="nguoi"></div></section>
+  </div>
 </div>
 <dialog id="hop" aria-label="Thêm acc"><form id="hopF"><h2>Thêm acc</h2><textarea id="ds" placeholder="mail hoặc mail|link hộp thư, mỗi dòng một acc" spellcheck="false" autocomplete="off" required aria-label="Danh sách mail của acc Muse"></textarea><div><button type="button" class="nut" id="dong">Đóng</button><button class="nut chinh">Thêm và đăng nhập</button></div></form></dialog>
-<dialog id="hopW" aria-label="Người dùng web"><h2>Người dùng web</h2><p class="webTt" id="webTt"></p><div class="ndDs" id="ndDs"></div>
-  <form id="ndF"><input id="ndTen" placeholder="Tên đăng nhập" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-label="Tên đăng nhập"><input id="ndMk" placeholder="Mật khẩu, ít nhất 8 ký tự" autocomplete="new-password" spellcheck="false" required minlength="8" aria-label="Mật khẩu"><button class="nut chinh">Lưu</button></form><div class="ndDong"><button type="button" class="nut" id="dongW">Đóng</button></div></dialog>
+<dialog id="hopW" aria-label="Người dùng" style="width:min(420px,calc(100vw - 28px))"><form id="ndF"><h2 id="hopWT">Thêm người dùng</h2><input id="ndTen" placeholder="Tên đăng nhập" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-label="Tên đăng nhập"><input id="ndMk" placeholder="Mật khẩu, ít nhất 8 ký tự" autocomplete="new-password" spellcheck="false" required minlength="8" aria-label="Mật khẩu"><div><button type="button" class="nut" id="dongW">Đóng</button><button class="nut chinh">Lưu</button></div></form></dialog>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -159,19 +174,57 @@ function veNk() {
   }).join("") || `<div class="trong" style="border:0">${nkLoi ? "Không có lỗi nào" : "Chưa có hoạt động nào"}</div>`;
   $("#nk").scrollTop = cuon;
 }
-function veWeb() {
-  const w = d.web || {}, nd = w.nguoi || []; $("#webCham").style.background = w.noi ? "var(--luc)" : w.bat ? "var(--vang)" : "";
-  $("#webTt").innerHTML = `<a href="https://videoai.giauco.vn" target="_blank" rel="noopener">videoai.giauco.vn</a> · ${w.noi ? `đang mở từ ${gio(w.tu).slice(0, 5)}` : w.bat ? "đang nối tới VPS" : "chưa bật"}`;
-  $("#ndDs").innerHTML = nd.map((x) => `<div><b>${esc(x.ten)}</b><small>${x.vaoLuc ? `vào lần cuối ${ngay(x.vaoLuc)} ${gio(x.vaoLuc).slice(0, 5)}` : "chưa vào lần nào"}</small><button type="button" class="nut nho" data-nd-doi="${esc(x.ten)}">Đổi mật khẩu</button><button type="button" class="nut nho" data-nd-xoa="${esc(x.ten)}">Xoá</button></div>`).join("") || `<div><small>Chưa có ai</small></div>`;
+// ─── Mục Người dùng ───────────────────────────────────────────────────────
+const TEN_APP = { review: "Review sản phẩm", "phong-thuy": "Phong Thủy", "dao-ly": "Đạo Lý", "nau-an": "Nấu Ăn", studio: "Studio AI" };
+let muc = location.hash === "#nguoi" ? "nguoi" : "acc", locN = "", moN = "", menuN = "";
+const xepApp = (a) => Object.entries(a || {}).sort((x, y) => y[1] - x[1]);
+const cachDay = (ms) => { if (!ms) return "Chưa vào lần nào"; const p = Math.floor((Date.now() - ms) / 60e3), g = gio(ms).slice(0, 5); return p < 1 ? "Vừa xong" : p < 60 ? `${p} phút trước` : ngay(ms) === ngay(Date.now()) ? `${g} hôm nay` : ngay(ms) === ngay(Date.now() - 864e5) ? `${g} hôm qua` : `${g} ngày ${ngay(ms)}`; };
+const dai = (p) => (p < 60 ? `${p} phút` : `${Math.floor(p / 60)} giờ${p % 60 ? ` ${p % 60} phút` : ""}`);
+const thanhApp = (ds) => { const max = ds[0]?.[1] || 1; return `<div class="thApp">${ds.map(([a, n]) => `<div><span>${TEN_APP[a] || esc(a)}</span><em><i style="width:${Math.round(n / max * 100)}%"></i></em><b>${n}</b></div>`).join("")}</div>`; };
+const luc2 = (l) => (l ? `${l.slice(11, 16)} ${Number(l.slice(8, 10))}/${Number(l.slice(5, 7))}` : "");
+function veNguoi() {
+  const w = d.web || {}, nd = (w.nguoi || []).map((x) => ({ ...x, cuoi: x.cuoi || x.vaoLuc })), on = nd.filter((x) => x.online), apps = {}; for (const x of nd) for (const [a, n] of Object.entries(x.app || {})) apps[a] = (apps[a] || 0) + n;
+  $("#tabOn").textContent = on.length ? `${on.length} online` : "";
+  $("#webTt").innerHTML = `<span class="cham" style="background:${w.noi ? "var(--luc)" : w.bat ? "var(--vang)" : "var(--mo)"}"></span><a href="https://videoai.giauco.vn" target="_blank" rel="noopener">videoai.giauco.vn</a>${w.noi ? "" : w.bat ? "đang nối lại" : "chưa bật"}`;
+  const tong = (f) => nd.reduce((a, x) => a + (f(x) || 0), 0), ds = xepApp(apps), lam = nd.filter((x) => x.lam).length;
+  $("#tqN").innerHTML = `<div class="o"><h2>Đang online</h2><div class="so1">${on.length}<small>/ ${nd.length} người</small></div><p>${on.length ? on.slice(0, 3).map((x) => `<b>${esc(x.ten)}</b>`).join(", ") + (on.length > 3 ? ` và ${on.length - 3} người nữa` : "") : "Không có ai"}</p></div>
+    <div class="o"><h2>Hôm nay</h2><div class="so1">${tong((x) => x.xongNay)}<small>video xong</small></div><p>${lam ? `<b>${lam}</b> người đang làm video` : "Không ai đang làm video"}</p></div>
+    <div class="o"><h2>Tất cả</h2><div class="so1">${tong((x) => x.xong)}<small>video xong</small></div><p>đã dùng <b>${tong((x) => x.ton)}%</b> token</p></div>
+    <div class="o rong"><h2>App dùng nhiều</h2>${ds.length ? thanhApp(ds.slice(0, 3)) : `<p style="margin:auto 0">Chưa có dữ liệu</p>`}</div>`;
+  $("#locN").innerHTML = [["", "Tất cả", nd.length], ["on", "Online", on.length], ["off", "Offline", nd.filter((x) => !x.online && !x.khoa).length], ["khoa", "Đang khoá", nd.filter((x) => x.khoa).length]].map(([k, t, n]) => `<button class="loc ${locN === k ? "bat" : ""}" data-loc-n="${k}">${t}<b>${n}</b></button>`).join("");
+  const q = $("#timN").value.trim().toLowerCase(), hien = nd.filter((x) => (!locN || (locN === "on" ? x.online : locN === "khoa" ? x.khoa : !x.online && !x.khoa)) && (!q || x.ten.includes(q))).sort((a, b) => b.online - a.online || (b.cuoi || 0) - (a.cuoi || 0));
+  $("#nguoi").innerHTML = (hien.length ? `<div class="hangN cot"><span></span><span>Người dùng</span><span>Trạng thái</span><span class="anVua">App dùng nhiều nhất</span><span>Video xong</span><span class="anVua">Token đã dùng</span><span></span></div>` : "") + (hien.map((x, k) => {
+    const a = xepApp(x.app), bung = moN === x.ten, t = esc(x.ten);
+    return `<div class="hangN ${x.khoa ? "khoaR" : ""}" data-n="${t}" role="button" tabindex="0" aria-expanded="${bung}"><span class="av ${x.online ? "on" : ""}" aria-hidden="true">${t[0].toUpperCase()}</span><div><b>${t}</b><small>Tạo ngày ${ngay(x.luc)}</small></div>
+      <div>${x.khoa ? `<span class="tt xau"><span class="cham"></span>Đang khoá</span><small>Online lần cuối ${cachDay(x.cuoi).toLowerCase()}</small>` : x.online ? `<span class="tt tot"><span class="cham"></span>Đang online</span><small>${x.lam ? `Đang làm ${TEN_APP[x.lam.app] || ""}` : x.phutNay ? `Hôm nay ${dai(x.phutNay)}` : "Vừa vào"}</small>` : `<span class="tt"><span class="cham"></span>Offline</span><small>${x.cuoi ? `Lần cuối ${cachDay(x.cuoi).toLowerCase()}` : "Chưa vào lần nào"}</small>`}</div>
+      <div class="anVua">${a.length ? `<b>${TEN_APP[a[0][0]] || esc(a[0][0])}</b><small>${a[0][1]} trên ${x.tao} lần dùng</small>` : `<small>Chưa dùng app nào</small>`}</div>
+      <div><b class="to">${x.xong || 0}</b> video<small>${x.xongNay ? `hôm nay ${x.xongNay}` : "hôm nay chưa có"}</small></div><div class="anVua"><b class="to">${x.ton || 0}%</b></div>
+      <div class="nuts"><button type="button" class="nut nho cham3" data-menu-n="${t}" aria-label="Thao tác với ${t}" aria-expanded="${menuN === x.ten}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button></div>
+      ${bung ? `<div class="ctN"><div><h3>Dùng từng app</h3>${a.length ? thanhApp(a) : `<small>Chưa dùng app nào</small>`}</div><div><h3>Gần đây</h3><div class="gan">${(x.gan || []).map((g) => `<div><b title="${esc(g.ten)}">${esc(g.ten)}</b><span>${g.lam ? "đang làm" : g.xongLuc ? `xong ${luc2(g.xongLuc)}` : `tạo ${luc2(g.luc)}`}</span></div>`).join("") || "<small>Chưa có video nào</small>"}</div></div></div>` : ""}
+      ${menuN === x.ten ? `<div class="menu ${k > 3 && k >= hien.length - 2 ? "len" : ""}"><button type="button" data-n-doi="${t}">Đổi mật khẩu</button><button type="button" data-n-khoa="${t}" data-k="${x.khoa ? "" : 1}">${x.khoa ? "Mở khoá" : "Khoá tài khoản"}</button><button type="button" class="nguy" data-n-xoa="${t}">Xoá</button></div>` : ""}</div>`;
+  }).join("") || `<div class="trong">${nd.length ? "Không có ai trong mục này" : "Chưa có người dùng nào"}</div>`);
 }
-function ve() { const ds = d.ds.map((h, i) => ({ h, i, t: xet(h) })); veTong(ds); veLam(ds); veAcc(ds); veNk(); veWeb(); }
+function datMuc(m) { muc = m; document.querySelectorAll("[data-muc]").forEach((x) => { x.hidden = x.dataset.muc !== m; }); document.querySelectorAll("[data-tab]").forEach((x) => { x.classList.toggle("bat", x.dataset.tab === m); x.setAttribute("aria-selected", x.dataset.tab === m); }); history.replaceState(null, "", m === "nguoi" ? "#nguoi" : location.pathname); }
+function ve() { const ds = d.ds.map((h, i) => ({ h, i, t: xet(h) })); veTong(ds); veLam(ds); veAcc(ds); veNk(); veNguoi(); }
 setInterval(() => document.querySelectorAll("[data-tu]").forEach((x) => { x.textContent = phut(Number(x.dataset.tu)); }), 1000);
 const bao = (f) => f().catch((err) => alert(err.message));
 $("#tim").oninput = () => ve(); $("#them").onclick = () => $("#hop").showModal(); $("#dong").onclick = () => $("#hop").close();
 $("#hop").onclick = (e) => { if (e.target === $("#hop")) $("#hop").close(); };
-$("#web").onclick = () => { veWeb(); $("#hopW").showModal(); }; $("#dongW").onclick = () => $("#hopW").close(); $("#hopW").onclick = (e) => { if (e.target === $("#hopW")) $("#hopW").close(); };
-$("#ndF").onsubmit = (e) => { e.preventDefault(); bao(async () => { await api("/api/nguoi-dung", { ten: $("#ndTen").value, mk: $("#ndMk").value }); e.target.reset(); }); };
-$("#ndDs").onclick = (e) => { const x = e.target.closest("[data-nd-xoa]"), o = e.target.closest("[data-nd-doi]"); if (o) { $("#ndTen").value = o.dataset.ndDoi; $("#ndMk").value = ""; $("#ndMk").focus(); } if (x && confirm(`Xoá người dùng ${x.dataset.ndXoa}?`)) bao(() => api("/api/nguoi-dung/xoa", { ten: x.dataset.ndXoa })); };
+const moHopW = (ten = "") => { $("#ndF").reset(); $("#ndTen").value = ten; $("#ndTen").readOnly = !!ten; $("#hopWT").textContent = ten ? `Đổi mật khẩu ${ten}` : "Thêm người dùng"; $("#hopW").showModal(); (ten ? $("#ndMk") : $("#ndTen")).focus(); };
+$("#themNd").onclick = () => moHopW(); $("#dongW").onclick = () => $("#hopW").close(); $("#hopW").onclick = (e) => { if (e.target === $("#hopW")) $("#hopW").close(); };
+$("#ndF").onsubmit = (e) => { e.preventDefault(); bao(async () => { await api("/api/nguoi-dung", { ten: $("#ndTen").value, mk: $("#ndMk").value }); $("#hopW").close(); }); };
+$("#timN").oninput = () => veNguoi(); document.querySelectorAll("[data-tab]").forEach((x) => { x.onclick = () => datMuc(x.dataset.tab); }); datMuc(muc);
+document.addEventListener("click", (e) => {
+  const lay = (x) => e.target.closest(`[${x}]`), l = lay("data-loc-n"), m = lay("data-menu-n"), o = lay("data-n-doi"), k = lay("data-n-khoa"), x = lay("data-n-xoa"), h = lay("data-n"), cu = menuN;
+  menuN = m && m.dataset.menuN !== cu ? m.dataset.menuN : "";
+  if (l) locN = l.dataset.locN; else if (h && !m && !o && !k && !x && !e.target.closest(".ctN") && !cu) moN = moN === h.dataset.n ? "" : h.dataset.n;
+  if (l || m || h || cu) veNguoi();
+  if (o) moHopW(o.dataset.nDoi);
+  if (k && (!k.dataset.k || confirm(`Khoá ${k.dataset.nKhoa}? Người này sẽ bị thoát ra ngay.`))) bao(() => api("/api/nguoi-dung/khoa", { ten: k.dataset.nKhoa, khoa: !!k.dataset.k }));
+  if (x && confirm(`Xoá người dùng ${x.dataset.nXoa}?`)) bao(() => api("/api/nguoi-dung/xoa", { ten: x.dataset.nXoa }));
+});
+document.addEventListener("keydown", (e) => { if (e.target.matches?.("[data-n]") && ["Enter", " "].includes(e.key)) { e.preventDefault(); const t = e.target.dataset.n; moN = moN === t ? "" : t; veNguoi(); document.querySelector(`[data-n="${CSS.escape(t)}"]`)?.focus(); } });
+setInterval(() => { if (muc === "nguoi" && !menuN) veNguoi(); }, 30_000);
 $("#hopF").onsubmit = async (e) => {
   e.preventDefault();
   const o = $("#ds"), nut = e.target.querySelector(".chinh"); nut.disabled = true;
