@@ -1398,7 +1398,7 @@ const nhomCanh = (loi) => {           // giống nhomCanh trong review.mjs
   const c = (loi || []).map((x) => String(x).trim()).filter(Boolean), n = c.length, a = n >= 4 ? 2 : 1, b = n >= 5 ? n - 2 : Math.max(a, n - 1);
   return [c.slice(0, a), c.slice(a, b), c.slice(b)].map((x) => x.join(" "));
 };
-const demChuRv = (loi) => nhomCanh(loi).map((x, i) => { const n = x.split(/\s+/).filter(Boolean).length; return `<span${n > 36 ? ` style="color:#ff6961"` : ""}>cảnh ${i + 1}: ${n}/36 chữ</span>`; }).join(" · ");
+const demChuRv = (loi) => nhomCanh(loi).map((x, i) => { const n = x.split(/\s+/).filter(Boolean).length; return `<span${n > 36 ? ` style="color:#ff6961"` : n < 28 ? ` style="color:#f2b84b"` : ""}>cảnh ${i + 1}: ${n}/36 chữ</span>`; }).join(" · ");
 const tonRv = (r, loi, canh) => { const n = nhomCanh(loi).filter((x, i) => !r.clip?.[i] || r.loiGui?.[i] !== x || (r.canhGui?.[i] && r.canhGui[i] !== canh[i].trim())).length; return n ? `Tạo ${n} cảnh · khoảng ${n * 5}% token tuần` : "Không tốn token"; };
 const veKichBan = (r) => !r.kichBan ? "" : `<div class="kbDs ${r.loi?.length ? "gon" : ""}">${r.kichBan.map((k, i) => `<button type="button" class="kb ${r.chon === i ? "bat" : ""}" data-kb="${i}" data-kb-id="${r.id}"><b>${i + 1}. ${esc(k.ten)}</b>${r.loi?.length ? "" : `<span>${k.loi.map(esc).join(" ")}</span>`}</button>`).join("")}</div>`;
 // Tải lại: lấy lại đúng clip cũ, không tốn lượt. Tạo lại: Muse làm clip khác, tốn lượt.

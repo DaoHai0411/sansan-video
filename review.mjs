@@ -31,7 +31,7 @@ const chuDongBo = (r, i) => [
   `- Giọng: cùng MỘT người nói, ${r.giong === "nam" ? "giọng nam trung trầm vừa" : "giọng nữ trung, không the thé"}, tốc độ vừa phải khoảng 4 chữ mỗi giây, cùng độ cao và độ ấm từ đầu tới cuối, thu bằng cùng một micro gần miệng.`,
   "Nếu mô tả cảnh ở trên nói khác về quần áo hay nơi quay thì theo đoạn này.",
 ].join("\n");
-const CHU_TOI_DA = 36;            // clip 10 giây: đo 19/12 nói 31 chữ hết 9,1 giây
+const CHU_TOI_DA = 36;            // clip 10 giây: đo 19/12 nói 31 chữ hết 9,1 giây; đo 21/12 nói 24 chữ thì 7 giây đã hết, im 3 giây ⇒ viết 30–34 chữ mỗi cảnh
 const KICH_THUOC = { "9:16": [720, 1280], "16:9": [1280, 720] };
 const CHUYEN = 0.4;               // giây mờ chuyển giữa hai clip
 
@@ -53,19 +53,19 @@ ${r.dongBo ? `Ảnh CUỐI CÙNG đính kèm là người mẫu, các ảnh trư
 Trả về DUY NHẤT một JSON đúng cú pháp, đặt trong khối mã, dạng:
 {${r.dongBo ? `"nguoi": "kiểu tóc, màu tóc, trang điểm, 10–20 chữ", "doMac": "từng món đang mặc: loại, màu, kiểu cổ, kiểu tay, chi tiết, phụ kiện, 15–35 chữ", ` : ""}"kichBan": [{"ten": "tên hướng, 2–4 chữ", ${r.dongBo ? `"boiCanh": "một nơi quay duy nhất cho cả 3 cảnh: phòng gì, màu tường, đồ vật phía sau, ánh sáng từ đâu, 20–35 chữ", ` : ""}"loi": ["câu 1", "câu 2", "câu 3", "câu 4", "câu 5"], "canh": ["cảnh 1", "cảnh 2", "cảnh 3"]}, …đủ 3 hướng]}
 "loi" là 5 đoạn nói nối tiếp, là LỜI NÓI MIỆNG chứ không phải văn viết, nghe như đang kể cho bạn thân:
-1. Mở đầu như buột miệng nói ra, đúng hướng đó (7–11 chữ).
-2. Nói món này là gì một cách tự nhiên, gọi "cái túi này", "chai này"… nhắc tên sản phẩm một lần (14–18 chữ).
-3. Chỉ MỘT điểm đáng chú ý nhất, nói vì sao mình để ý nó (23–28 chữ). CHỈ dựa vào tên, nhãn và hình dáng thấy trong ảnh hoặc điều ai cũng biết về loại sản phẩm đó. Thực phẩm bổ sung, mỹ phẩm chỉ nói "hỗ trợ", không hứa chữa bệnh hay kết quả chắc chắn.
-4. Một tình huống đời thường cụ thể để dùng (13–17 chữ).
-5. Rủ xem giỏ hàng nhẹ nhàng, mỗi hướng một kiểu nói khác nhau (8–12 chữ).
+1. Mở đầu như buột miệng nói ra, đúng hướng đó (8–12 chữ).
+2. Nói món này là gì một cách tự nhiên, gọi "cái túi này", "chai này"… nhắc tên sản phẩm một lần (20–24 chữ). Mở bằng một từ nối để dính liền với đoạn 1.
+3. Chỉ MỘT điểm đáng chú ý nhất, nói vì sao mình để ý nó, kể thành một mạch (30–34 chữ). CHỈ dựa vào tên, nhãn và hình dáng thấy trong ảnh hoặc điều ai cũng biết về loại sản phẩm đó. Thực phẩm bổ sung, mỹ phẩm chỉ nói "hỗ trợ", không hứa chữa bệnh hay kết quả chắc chắn.
+4. Một tình huống đời thường cụ thể để dùng (19–23 chữ).
+5. Rủ xem giỏ hàng nhẹ nhàng, mỗi hướng một kiểu nói khác nhau (10–13 chữ). Mở bằng một từ nối để dính liền với đoạn 4.
 Cho giống người nói thật:
-- Câu ngắn dài xen kẽ, có từ nối miệng (mà, thì, xong rồi, tại vì, kiểu, thiệt ra…). Mỗi phần tối đa 2 dấu phẩy.
+- Mỗi phần 10 giây là MỘT MẠCH NÓI LIỀN HƠI: các ý nối nhau bằng từ nối miệng (mà, thì, xong rồi, tại vì, kiểu, thiệt ra, nên là…) chứ không ngắt thành nhiều câu cụt. Mỗi đoạn tối đa 2 dấu phẩy, không dùng dấu ba chấm, không xuống giọng nghỉ giữa chừng.
 - KHÔNG liệt kê một loạt chi tiết ngăn bằng dấu phẩy, KHÔNG tả từng bộ phận như trang bán hàng, KHÔNG mở đầu "Đây là…", không dùng chữ văn viết như: kèm, sở hữu, nổi bật, tinh tế, điểm nhấn, vui mắt, sang trọng.
 - Từ đệm cuối câu chỉ dùng ở 2 trong 5 đoạn, đừng câu nào cũng có.
 - Đọc thầm thành tiếng, chỗ nào nghe như quảng cáo thì viết lại.
 Ví dụ giọng kể đúng kiểu (chỉ học cách nói, đừng chép): "${(MIEN[r.mien] || MIEN.nam).mau}"
 KHÔNG nhắc giá, giảm giá, quà tặng, số người mua, chứng nhận; không bịa là người nói đã dùng và có kết quả.
-Độ dài BẮT BUỘC (mỗi tiếng là một chữ, "Vitamin C" là 2 chữ), vì mỗi phần nói vừa đủ 10 giây: đoạn 1 + đoạn 2 cộng lại từ 23 đến 29 chữ; riêng đoạn 3 từ 23 đến 28 chữ; đoạn 4 + đoạn 5 cộng lại từ 23 đến 29 chữ. Đếm lại từng phần trước khi trả lời.
+Độ dài BẮT BUỘC (mỗi tiếng là một chữ, "Vitamin C" là 2 chữ), vì mỗi phần nói vừa đủ 10 giây: đoạn 1 + đoạn 2 cộng lại từ 30 đến 34 chữ; riêng đoạn 3 từ 30 đến 34 chữ; đoạn 4 + đoạn 5 cộng lại từ 30 đến 34 chữ. Ít hơn 30 chữ thì clip bị im lặng cuối cảnh, nhiều hơn 34 chữ thì nói không kịp. Đếm lại từng phần trước khi trả lời.
 "canh" là 3 mô tả cảnh tiếng Việt cho AI tạo clip 10 giây (người mẫu trong ảnh + sản phẩm trong ảnh), bối cảnh hợp với hướng đó:
 cảnh 1 người mẫu cầm sản phẩm nói chuyện; cảnh 2 cận cảnh sản phẩm, có tay cầm lên; cảnh 3 người mẫu cầm sản phẩm mỉm cười khuyên dùng.
 Mỗi cảnh 1–2 câu: bối cảnh, hành động, ánh sáng, chuyển động máy quay. ${r.dongBo ? `Cả 3 cảnh ở đúng nơi ghi trong "boiCanh". "canh" KHÔNG nhắc tới quần áo, màu quần áo, kiểu tóc.` : "Cảnh 1 và cảnh 3 cùng một nơi."} Không nhắc chữ trên màn hình. Chỉ in ra JSON, không thêm câu nào khác.`;
@@ -184,7 +184,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         `Nói đúng nguyên văn, không thêm bớt, không lặp:\n"${loi}"`,
         `Giọng: ${taGiong(r)}. Đang kể cho bạn thân nghe, KHÔNG phải đọc kịch bản: có hơi thở thật, chỗ nhanh chỗ chậm, lên xuống giọng theo cảm xúc, nhấn vào chữ quan trọng, hơi cười trong giọng, các chữ nối vào nhau tự nhiên. Không đọc rời từng chữ, không ngắt đều sau mỗi dấu phẩy, không giọng quảng cáo, không giọng đọc máy.`,
         i === 1 ? "" : "Mặt và tay cử động theo lời: chớp mắt, nhướn mày, gật nhẹ, có lúc liếc xuống sản phẩm rồi nhìn lại ống kính, không đứng yên một dáng.",
-        `Bắt đầu nói ngay từ đầu clip, xong lời trước khi hết clip. Hết câu cuối thì ${i === 1 ? "im lặng" : "ngậm miệng mỉm cười, im lặng"} tới hết clip, tuyệt đối không nói thêm chữ nào ngoài lời trên.`,
+        `Bắt đầu nói ngay từ khung hình đầu tiên và nói LIỀN MẠCH suốt clip: các câu nối sát nhau, chỗ dấu chấm dấu phẩy chỉ lấy hơi rất ngắn, không dừng quá nửa giây, không đứng im giữa chừng. Lời kéo tới khoảng giây thứ 9 mới hết, xong lời trước khi hết clip. Hết câu cuối thì ${i === 1 ? "im lặng" : "ngậm miệng mỉm cười, im lặng"} tới hết clip, tuyệt đối không nói thêm chữ nào ngoài lời trên.`,
         "Âm thanh chỉ có giọng nói này và tiếng phòng rất nhẹ, không nhạc nền, không có giọng người khác. Nhãn sản phẩm luôn rõ nét, không xoay nhanh. Không có chữ, phụ đề hay logo chèn lên hình.",
       ].filter(Boolean).join("\n");
       // Gửi mọi cảnh còn thiếu cùng lúc. Chỉ gọi lại khi Muse báo hết lượt giữa chừng (cảnh đó chưa tạo gì) để sang acc khác.
@@ -253,7 +253,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         dau.push(i && vaoLoi ? Math.max(0, Math.min(2, Number(vaoLoi[1]) - 0.3)) : 0);
         const lang = [...tieng.matchAll(/silence_start: ([\d.]+)(?:[\s\S]*?silence_end: ([\d.]+))?/g)].at(-1);
         const cuoi = lang && (!lang[2] || Number(lang[2]) > dai - 0.15) ? Number(lang[1]) : dai;
-        dClip.push((i < 2 ? Math.max(3, Math.min(dai, cuoi + 0.15 + CHUYEN)) : dai) - dau[i]);
+        dClip.push(Math.max(3, Math.min(dai, cuoi + (i < 2 ? 0.15 + CHUYEN : 0.7))) - dau[i]);      // cảnh cuối: nói xong giữ nụ cười 0,7 giây rồi hết, không để im lặng dài (21/12)
       }
       const dVideo = dClip.reduce((a, b) => a + b, 0) - 2 * CHUYEN;
 
