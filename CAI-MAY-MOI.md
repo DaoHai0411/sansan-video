@@ -69,9 +69,10 @@ File gói chứa tài khoản nên không gửi cho người khác và không đ
 
 ## Lấy bản mới
 
-Tắt SanSan, chạy lệnh này, rồi mở lại:
+Chờ video đang làm xong đã, rồi dán 2 dòng này (dòng đầu tắt SanSan vì nó chạy ẩn), sau đó mở lại **SanSan Video** ngoài màn hình:
 
 ```powershell
+Get-NetTCPConnection -LocalPort 5200 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess }
 git -C C:\muse-chat pull
 ```
 
@@ -93,5 +94,19 @@ Người dùng nhờ bạn cài SanSan Video lên máy Windows này. Trả lời
 3. Bộ cài có hỏi mật khẩu và hỏi C/K nên chạy ở cửa sổ riêng cho người dùng gõ: `Start-Process C:\muse-chat\cai-dat.cmd`. Không xin mật khẩu trong khung chat.
 4. Người dùng báo xong thì kiểm: `powershell -ExecutionPolicy Bypass -File C:\muse-chat\cai-dat.ps1 -ChiKiem` không còn dòng "CHƯA CÓ", và http://127.0.0.1:5200 trả 200. Còn lỗi thì tự xem và sửa.
 5. Hướng dẫn người dùng làm bước 3. Nút "Chạy web ở máy này" làm máy cũ ngừng chạy web nên để người dùng tự bấm.
+
+### Web videoai.giauco.vn và "VPS 103" là gì
+
+Người dùng nhắc "VPS", "VPS 103" hay "đưa web lên tên miền" là nói phần này:
+
+- SanSan chạy hoàn toàn trên máy Windows này. VPS chỉ là cửa vào: người ngoài mở https://videoai.giauco.vn → VPS → đường nối ssh ngược → cổng 5201 trên máy này. Không cài gì, không chép mã lên VPS.
+- `cua-ngoai.mjs` tự mở và tự giữ đường nối đó. Địa chỉ VPS, tên đăng nhập và chìa khoá nằm trong `data/cua-ngoai.json`, `data/khoa-web`, `data/known-web`. Ba file này đi theo `sansan-du-lieu.goi`.
+- Vậy **không cần hỏi IP, mật khẩu root hay tự ssh vào VPS**. Chìa khoá này chỉ mở được đường nối, không vào được máy VPS. VPS còn chạy web khác của công ty, đừng đụng tới.
+
+Kiểm và làm:
+
+1. Chưa có `data/cua-ngoai.json` tức là chưa nhập gói dữ liệu. Nhắc người dùng chép `sansan-du-lieu.goi` từ máy cũ ra Desktop máy này, kiểm không có video đang làm, tắt SanSan bằng dòng đầu ở mục "Lấy bản mới", rồi chạy lại `Start-Process C:\muse-chat\cai-dat.cmd`. Khi hỏi "Nhập lại từ file gói?" thì người dùng gõ **C**.
+2. Có rồi thì để người dùng bấm: Quản lý Muse → Người dùng → Chuyển máy → **Chạy web ở máy này**.
+3. Kiểm: trang Quản lý Muse, mục Người dùng, hiện web đang chạy, và https://videoai.giauco.vn/dang-nhap trả 200. Báo "đang chạy ở máy khác" là chưa bấm nút ở bước 2.
 
 Không đưa thư mục `data`, file `.goi`, mail hay link hộp thư lên GitHub. Không mở cổng 5200 ra ngoài. Không đọc hay chép cookie, mật khẩu của Chrome. Không tự tạo video thử vì tốn token Muse.
