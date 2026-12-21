@@ -126,7 +126,7 @@ function veAcc(ds) {
     return `<div class="hang ${dung ? "dung" : ""}"><span class="so">${i + 1}</span><div class="ten"><b>${esc(h.ten)}${dung ? "<i>Đang dùng</i>" : ""}</b><small title="${esc(h.email || "")}">${esc(h.email || (h.ngoai ? "Nối từ tool Quản lý Chrome" : "Chưa có mail"))}</small></div>
       <span class="tt ${t.lop}"><span class="cham"></span>${t.chu}</span>
       <div class="tk ${pt >= 90 ? "do" : pt >= 70 ? "vang" : ""}">${hm ? `<span><span>Đã dùng <b>${pt}%</b></span><span>hồi ${ngayHoi(hm.hoi_lai)}</span></span><span class="thanh"><i style="width:${pt}%"></i></span>` : `<span>Chưa đọc token</span>`}</div>
-      <div class="vd ${h.video?.so ? "" : "khong"}">${h.video?.so ? `<b>${h.video.so}</b>video${h.video.ton ? `<small>~${h.video.ton}% mỗi video</small>` : ""}` : "Chưa có"}</div>
+      <div class="vd ${h.video?.so ? "" : "khong"}">${h.video?.so ? `<b>${h.video.so}</b>video${h.video.ton ? `<small>~${h.video.ton}% mỗi video</small>` : ""}` : "Chưa có video"}</div>
       <div class="nuts">${chinh}${phu.length ? `<button type="button" class="nut nho cham3" data-menu="${h.id}" aria-label="Thêm thao tác với ${esc(h.ten)}" aria-expanded="${menu === h.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>` : ""}</div>
       ${them ? `<div class="them2">${them}</div>` : ""}${menu === h.id && phu.length ? `<div class="menu ${k > 3 && k >= hien.length - 3 ? "len" : ""}">${phu.join("")}</div>` : ""}</div>`;
   }).join("") || `<div class="trong">Không có acc nào</div>`);
