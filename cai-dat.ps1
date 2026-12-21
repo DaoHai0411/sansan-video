@@ -66,7 +66,7 @@ if (-not $Goi -and (Test-Path "$Goc\data\ho-so.json")) { Tot "Máy này có dữ
 if ($ChiKiem) { exit 0 }
 Buoc "5. Lối tắt"
 $w = New-Object -ComObject WScript.Shell; $node = (Get-Command node).Source
-function Loi-Tat($p, $doi) { $tam = Join-Path $env:TEMP "sansan-lt.lnk"; $s = $w.CreateShortcut($tam); $s.TargetPath = $node; $s.Arguments = $doi; $s.WorkingDirectory = $Goc; $s.WindowStyle = 7; $s.IconLocation = "$((@($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA) | ForEach-Object { "$_\Google\Chrome\Application\chrome.exe" } | Where-Object { Test-Path $_ })[0]),0"; $s.Save(); Move-Item -LiteralPath $tam -Destination $p -Force }
+function Loi-Tat($p, $doi) { $tam = Join-Path $env:TEMP "sansan-lt.lnk"; $s = $w.CreateShortcut($tam); $s.TargetPath = $node; $s.Arguments = $doi; $s.WorkingDirectory = $Goc; $s.WindowStyle = 7; $s.IconLocation = "$(@($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA) | ForEach-Object { "$_\Google\Chrome\Application\chrome.exe" } | Where-Object { Test-Path $_ } | Select-Object -First 1),0"; $s.Save(); Move-Item -LiteralPath $tam -Destination $p -Force }
 $ban = [Environment]::GetFolderPath("Desktop"); Loi-Tat "$ban\SanSan Video.lnk" "`"$Goc\mo.mjs`""; Loi-Tat "$ban\Quản lý Muse.lnk" "`"$Goc\mo.mjs`" quan-ly"; Tot "Đã đặt ngoài màn hình"
 if ((Read-Host "  Để máy này làm máy chủ: tự bật SanSan khi mở máy, cắm điện thì không ngủ (C/K)") -match '^[cCyY]') {
   Loi-Tat "$([Environment]::GetFolderPath('Startup'))\SanSan.lnk" "`"$Goc\mo.mjs`" an"; & powercfg /change standby-timeout-ac 0; & powercfg /change hibernate-timeout-ac 0; Tot "Xong"
