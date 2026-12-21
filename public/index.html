@@ -765,6 +765,7 @@
   }
   @media (hover: none) { .theApp:first-child .taHe { grid-template-rows: 1fr; opacity: 1; } .theApp:not(:first-child) .taHe { display: none; } }
 </style>
+<style>#dangXuat[hidden] { display: none !important; }</style>
 </head>
 <body>
 <aside class="menu" id="menu">
@@ -787,6 +788,7 @@
   <div class="menuCuoi">
     <button type="button" class="muc" id="menuHd" title="Hướng dẫn từng bước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/></svg><span>Hướng dẫn từng bước</span></button>
     <button type="button" class="muc" id="thuGon" title="Thu gọn menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M16 10l-2 2 2 2"/></svg><span>Thu gọn menu</span></button>
+    <button type="button" class="muc" id="dangXuat" hidden title="Đăng xuất"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9"/></svg><span>Đăng xuất</span></button>
   </div>
 </aside>
 <div class="chao" id="chao" hidden></div>
@@ -927,6 +929,8 @@ doiTrang();
 const datHep = (co) => { document.body.classList.toggle("hep", co); $("#thuGon").title = co ? "Mở rộng menu" : "Thu gọn menu"; localStorage.setItem("menuHep", co ? "1" : "0"); };
 datHep(localStorage.getItem("menuHep") === "1");
 $("#thuGon").onclick = () => datHep(!document.body.classList.contains("hep"));
+api("/api/toi").then(({ ten }) => { if (!ten) return; $("#dangXuat").hidden = false; $("#dangXuat").title = `Đăng xuất ${ten}`; }).catch(() => {});
+$("#dangXuat").onclick = async () => { await api("/api/dang-xuat", {}).catch(() => {}); location.replace("/dang-nhap"); };
 $("#menuHd").onclick = () => hdMo();
 // Tìm: trang, video review theo tên, câu đã gõ trong Studio (gõ không dấu cũng ra)
 const khongDau = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
@@ -1120,6 +1124,7 @@ const hen = new Map();
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 async function api(duong, du) {
   const r = await fetch(duong, du === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(du) });
+  if (r.status === 401) { location.replace("/dang-nhap"); throw new Error("Đăng nhập lại"); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.loi || `Lỗi ${r.status}`);
   return j;
@@ -1422,7 +1427,7 @@ $("#rvForm").onsubmit = async (e) => {
   nut.disabled = false; veLoiTu();
 };
 const soCanhRv = (r) => (r.app ? r.soCanh : 3), tenCanhRv = (r) => APP_UI[appCua(r)].canh[soCanhRv(r)];
-const buocRv = (r) => [["clip", soCanhRv(r) > 1 ? r.app && r.dongBo ? `Muse tạo ${soCanhRv(r)} cảnh, cảnh sau theo cảnh đầu` : `Muse tạo ${soCanhRv(r)} cảnh cùng lúc` : "Muse tạo video"], ["ghep", "Ghép video"], ...(r.app && r.hieuUng !== false ? [["hieu-ung", "Vẽ hiệu ứng"]] : [])];
+const buocRv = (r) => [...(r.buoc === "cho-hang" ? [["cho-hang", "Chờ tới lượt"]] : []), ["clip", soCanhRv(r) > 1 ? r.app && r.dongBo ? `Muse tạo ${soCanhRv(r)} cảnh, cảnh sau theo cảnh đầu` : `Muse tạo ${soCanhRv(r)} cảnh cùng lúc` : "Muse tạo video"], ["ghep", "Ghép video"], ...(r.app && r.hieuUng !== false ? [["hieu-ung", "Vẽ hiệu ứng"]] : [])];
 const CHU_CANH = { cho: "Chờ gửi", "noi-vpn": "Đang chuẩn bị", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>xong rồi làm", "gui-hut": "Đang gửi lại", loi: "Lỗi", chua: "Chưa có" };
 // Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
 function chuCanhRv(r, i) {
@@ -1433,6 +1438,7 @@ function chuCanhRv(r, i) {
   return CHU_CANH[tt] || "Chờ gửi";
 }
 function ptRv(r) {
+  if (r.buoc === "cho-hang") return 2;
   if (r.buoc === "ghep") return 90;
   if (r.buoc === "hieu-ung") return 95;
   const diem = (i) => { const tt = r.canhTt?.[i]; return tt === "xong" ? 1 : tt === "cho-tai" ? .9 : tt === "dang-tao" ? .1 + .7 * (1 - Math.exp(-Math.max(0, Date.now() - (r.canhTu?.[i] || Date.now())) / 150000)) : 0; };
@@ -1481,7 +1487,7 @@ function veRv(r) {
   if (r.trangThai === "dang-chay") {
     const TEN_BUOC = buocRv(r), viTri = TEN_BUOC.findIndex((x) => x[0] === r.buoc), xong = (b) => TEN_BUOC.findIndex((x) => x[0] === b) < viTri;
     const pt = ptRv(r);
-    than = `<div class="tienDo"><div class="tdThanh"><i data-rv-thanh style="width:${pt}%"></i></div><b data-rv-pt>${pt}%</b>${r.buoc === "clip" ? `<button type="button" class="nut" data-rv-dung="${r.id}" ${r.buocPhu === "dang-dung" ? "disabled" : ""}>${r.buocPhu === "dang-dung" ? "Đang dừng…" : "Dừng"}</button>` : ""}</div><div class="buocs">${TEN_BUOC.map(([b, ten]) => {
+    than = `<div class="tienDo"><div class="tdThanh"><i data-rv-thanh style="width:${pt}%"></i></div><b data-rv-pt>${pt}%</b>${["clip", "cho-hang"].includes(r.buoc) ? `<button type="button" class="nut" data-rv-dung="${r.id}" ${r.buocPhu === "dang-dung" ? "disabled" : ""}>${r.buocPhu === "dang-dung" ? "Đang dừng…" : "Dừng"}</button>` : ""}</div><div class="buocs">${TEN_BUOC.map(([b, ten]) => {
       const lop = b === r.buoc ? "dang" : xong(b) ? "xong" : "";
       return `<div class="${lop}">${lop === "dang" ? `<span class="xoay"></span>` : `<span class="dot"></span>`}${ten}${lop === "dang" ? ` · <span data-rv-dem="${r.id}">${dinhDangGiay(giayTroiQua(r))}</span>${r.buocPhu === "doi-vpn" ? " · Đang thử lại" : r.buocPhu === "cho-dong" ? " · Chờ đóng Chrome ở tool Quản lý Chrome" : ""}` : ""}</div>`;
     }).join("")}</div>`;
@@ -1491,7 +1497,7 @@ function veRv(r) {
       <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="${appCua(r)}-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
       <button class="nut" data-rv-sua="${r.id}">Sửa lời nói</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
   }
-  return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"} miền ${{ bac: "Bắc", trung: "Trung" }[r.mien] || "Nam"}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
+  return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"} miền ${{ bac: "Bắc", trung: "Trung" }[r.mien] || "Nam"}${r.nguoi ? ` · ${esc(r.nguoi)}` : ""}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
 }
 // Trang Review chỉ hiện một việc: việc mở từ Lịch sử (#mini-app/review/<mã>), việc đang chạy, hoặc việc mới nhất chưa cất. Còn lại nằm ở trang Lịch sử.
 const maRv = () => /^#mini-app\/[a-z-]+\/([a-f0-9]+)$/.exec(location.hash)?.[1];

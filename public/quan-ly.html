@@ -41,6 +41,8 @@
   .nk { max-height: calc(100vh - 120px); overflow-y: auto; border-top: 1px solid var(--vien); } .viec { border-bottom: 1px solid var(--vien); } .viec:last-child { border-bottom: 0; } .viec > button { width: 100%; text-align: left; padding: 11px 18px; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; } .viec > button:hover { background: rgba(255,255,255,.02); }
   .viec b { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .viec time { font-size: 12px; color: var(--mo); font-variant-numeric: tabular-nums; } .viec small { grid-column: 2 / -1; font-size: 12.5px; color: var(--mo); overflow-wrap: anywhere; } .viec.tot .cham { background: var(--luc); } .viec.xau .cham { background: var(--do); } .viec.xau small { color: #ff9b9b; } .viec.chay .cham { background: var(--xanh); }
   .ct { padding: 2px 18px 13px 38px; display: grid; gap: 5px; } .ct div { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; font-size: 12.5px; color: #c4cad3; overflow-wrap: anywhere; } .ct time { font-size: 12px; }
+  .webTt { font-size: 13px; color: var(--mo); margin: -6px 0 14px; } .webTt a { color: #7db0ff; } .ndDs { display: grid; gap: 6px; margin-bottom: 14px; max-height: 300px; overflow-y: auto; } .ndDs div { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 14px; border-radius: 11px; background: var(--mat2); min-width: 0; } .ndDs b { font-weight: 600; } .ndDs small { color: var(--mo); font-size: 12.5px; margin-right: auto; }
+  #ndF { display: flex; flex-wrap: wrap; gap: 8px; } #ndF input { flex: 1 1 170px; min-width: 0; height: 40px; border-radius: 11px; background: var(--nen); border: 1px solid var(--vien); padding: 0 13px; font: inherit; color: inherit; outline: 0; } #ndF input:focus { border-color: var(--xanh); } #ndF .nut { height: 40px; } .ndDong { display: flex; justify-content: flex-end; margin-top: 16px; }
   /* Hộp thêm acc */
   dialog { margin: auto; width: min(600px, calc(100vw - 28px)); border: 1px solid var(--vien); border-radius: 20px; background: var(--mat); color: inherit; padding: 22px; } dialog::backdrop { background: rgba(0,0,0,.6); } dialog h2 { font-size: 18px; margin-bottom: 14px; } dialog textarea { width: 100%; min-height: 190px; resize: vertical; border-radius: 12px; background: var(--nen); border: 1px solid var(--vien); padding: 12px 14px; font: inherit; font-size: 13px; color: inherit; outline: 0; white-space: pre; overflow: auto; } dialog textarea:focus { border-color: var(--xanh); } dialog form > div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   @media (max-width: 1240px) { .hai { grid-template-columns: minmax(0, 1fr); } .nk { max-height: 440px; } .tq { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -58,6 +60,7 @@
   <header><h1>Quản lý Muse</h1>
     <button class="nut" id="kiem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 4v7h-7"/></svg>Kiểm tra tất cả</button>
     <a class="nut" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Website</a>
+    <button class="nut" id="web"><span class="cham" id="webCham"></span>Người dùng web</button>
     <button class="nut chinh" id="them"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Thêm acc</button></header>
   <div class="mat" id="mat" hidden>Mất kết nối với SanSan, đang nối lại</div>
   <section class="tq" id="tq" aria-label="Tổng quan"></section>
@@ -68,6 +71,8 @@
   </div>
 </div>
 <dialog id="hop" aria-label="Thêm acc"><form id="hopF"><h2>Thêm acc</h2><textarea id="ds" placeholder="mail hoặc mail|link hộp thư, mỗi dòng một acc" spellcheck="false" autocomplete="off" required aria-label="Danh sách mail của acc Muse"></textarea><div><button type="button" class="nut" id="dong">Đóng</button><button class="nut chinh">Thêm và đăng nhập</button></div></form></dialog>
+<dialog id="hopW" aria-label="Người dùng web"><h2>Người dùng web</h2><p class="webTt" id="webTt"></p><div class="ndDs" id="ndDs"></div>
+  <form id="ndF"><input id="ndTen" placeholder="Tên đăng nhập" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-label="Tên đăng nhập"><input id="ndMk" placeholder="Mật khẩu, ít nhất 8 ký tự" autocomplete="new-password" spellcheck="false" required minlength="8" aria-label="Mật khẩu"><button class="nut chinh">Lưu</button></form><div class="ndDong"><button type="button" class="nut" id="dongW">Đóng</button></div></dialog>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -144,7 +149,7 @@ function gomViec() {
   return ds.reverse();
 }
 function veNk() {
-  const ten = Object.fromEntries(d.ds.map((h) => [h.id, h.ten])), ds = gomViec(), loi = ds.filter((v) => v.tt === "xau"), hien = nkLoi ? loi : ds, dai = (v) => { const s = Math.round((v.cuoi - v.dau) / 1000); return s < 60 ? `${s} giây` : `${Math.floor(s / 60)} phút ${s % 60} giây`; };
+  const ten = { ...Object.fromEntries(d.ds.map((h) => [h.id, h.ten])), web: "Web" }, ds = gomViec(), loi = ds.filter((v) => v.tt === "xau"), hien = nkLoi ? loi : ds, dai = (v) => { const s = Math.round((v.cuoi - v.dau) / 1000); return s < 60 ? `${s} giây` : `${Math.floor(s / 60)} phút ${s % 60} giây`; };
   $("#nkLoc").innerHTML = [[false, "Tất cả", ds.length], [true, "Lỗi", loi.length]].map(([k, t, n]) => `<button class="loc ${nkLoi === k ? "bat" : ""}" data-nk="${k ? 1 : ""}">${t}<b>${n}</b></button>`).join("");
   let truoc = ""; const cuon = $("#nk").scrollTop;
   $("#nk").innerHTML = hien.map((v) => {
@@ -154,11 +159,19 @@ function veNk() {
   }).join("") || `<div class="trong" style="border:0">${nkLoi ? "Không có lỗi nào" : "Chưa có hoạt động nào"}</div>`;
   $("#nk").scrollTop = cuon;
 }
-function ve() { const ds = d.ds.map((h, i) => ({ h, i, t: xet(h) })); veTong(ds); veLam(ds); veAcc(ds); veNk(); }
+function veWeb() {
+  const w = d.web || {}, nd = w.nguoi || []; $("#webCham").style.background = w.noi ? "var(--luc)" : w.bat ? "var(--vang)" : "";
+  $("#webTt").innerHTML = `<a href="https://videoai.giauco.vn" target="_blank" rel="noopener">videoai.giauco.vn</a> · ${w.noi ? `đang mở từ ${gio(w.tu).slice(0, 5)}` : w.bat ? "đang nối tới VPS" : "chưa bật"}`;
+  $("#ndDs").innerHTML = nd.map((x) => `<div><b>${esc(x.ten)}</b><small>${x.vaoLuc ? `vào lần cuối ${ngay(x.vaoLuc)} ${gio(x.vaoLuc).slice(0, 5)}` : "chưa vào lần nào"}</small><button type="button" class="nut nho" data-nd-doi="${esc(x.ten)}">Đổi mật khẩu</button><button type="button" class="nut nho" data-nd-xoa="${esc(x.ten)}">Xoá</button></div>`).join("") || `<div><small>Chưa có ai</small></div>`;
+}
+function ve() { const ds = d.ds.map((h, i) => ({ h, i, t: xet(h) })); veTong(ds); veLam(ds); veAcc(ds); veNk(); veWeb(); }
 setInterval(() => document.querySelectorAll("[data-tu]").forEach((x) => { x.textContent = phut(Number(x.dataset.tu)); }), 1000);
 const bao = (f) => f().catch((err) => alert(err.message));
 $("#tim").oninput = () => ve(); $("#them").onclick = () => $("#hop").showModal(); $("#dong").onclick = () => $("#hop").close();
 $("#hop").onclick = (e) => { if (e.target === $("#hop")) $("#hop").close(); };
+$("#web").onclick = () => { veWeb(); $("#hopW").showModal(); }; $("#dongW").onclick = () => $("#hopW").close(); $("#hopW").onclick = (e) => { if (e.target === $("#hopW")) $("#hopW").close(); };
+$("#ndF").onsubmit = (e) => { e.preventDefault(); bao(async () => { await api("/api/nguoi-dung", { ten: $("#ndTen").value, mk: $("#ndMk").value }); e.target.reset(); }); };
+$("#ndDs").onclick = (e) => { const x = e.target.closest("[data-nd-xoa]"), o = e.target.closest("[data-nd-doi]"); if (o) { $("#ndTen").value = o.dataset.ndDoi; $("#ndMk").value = ""; $("#ndMk").focus(); } if (x && confirm(`Xoá người dùng ${x.dataset.ndXoa}?`)) bao(() => api("/api/nguoi-dung/xoa", { ten: x.dataset.ndXoa })); };
 $("#hopF").onsubmit = async (e) => {
   e.preventDefault();
   const o = $("#ds"), nut = e.target.querySelector(".chinh"); nut.disabled = true;

@@ -178,7 +178,22 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
   }
 
   // chi = số thứ tự cảnh: chỉ làm cảnh đó. Mặc định tải lại clip từ Muse (không tạo mới); taoMoi: gửi Muse tạo clip khác. Hỏng thì trả lại như cũ
+  // Mỗi lúc một video. Có việc khác đang chạy thì đứng chờ (trangThai "dang-chay", buoc "cho-hang"), bấm Dừng lúc chờ thì trả về như cũ.
+  let duoiHang = Promise.resolve(), soViec = 0;
   async function chayViec(r, chi = null, taoMoi = false) {
+    const truoc = duoiHang, cho = { tt: r.trangThai, buoc: r.buoc, huy: false }; let xong; duoiHang = new Promise((ok) => { xong = ok; });
+    try {
+      if (soViec++) {
+        dangCho.set(r.id, cho); r.trangThai = "dang-chay"; r.buoc = "cho-hang"; r.batDau = Date.now(); bao(r);
+        await truoc; dangCho.delete(r.id);
+        if (cho.huy) return;
+        r.trangThai = cho.tt; if (cho.buoc) r.buoc = cho.buoc; else delete r.buoc;
+      }
+      await lamViec(r, chi, taoMoi);
+    } finally { soViec--; xong(); }
+  }
+  const dangCho = new Map();
+  async function lamViec(r, chi = null, taoMoi = false) {
     const mot = chi !== null;
     const taiLai = mot && !taoMoi, TEN_O = ["clip", "canhUrl", "canhAcc", "canhBia", "loiGui", "canhGui"];
     const cu = { tt: r.trangThai, loiChu: r.loiChu, acc: accDangDung(), o: Object.fromEntries(TEN_O.map((k) => [k, r[k]?.[chi] ?? null])) };
@@ -348,7 +363,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
 
   // Trả true nếu đã xử lý yêu cầu.
   async function xuLy(req, res, p, { guiJson, docBody }) {
-    if (req.method === "GET" && p === "/api/review") { guiJson(res, 200, ds); return true; }
+    if (req.method === "GET" && p === "/api/review") { guiJson(res, 200, req.ngoai ? ds.filter((r) => r.nguoi === req.ngoai.ten) : ds); return true; }
 
     if (req.method === "POST" && p === "/api/review") {
       const b = await docBody(req, 60 * 1024 * 1024);
@@ -374,6 +389,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         r.nhac = `nhac.${/wav/.test(m[1]) ? "wav" : /mp4|m4a|aac/.test(m[1]) ? "m4a" : "mp3"}`;
         fs.writeFileSync(path.join(THU_MUC, r.id, r.nhac), Buffer.from(m[2], "base64"));
       }
+      if (req.ngoai) r.nguoi = req.ngoai.ten;
       ds.unshift(r); bao(r);
       guiJson(res, 200, r);
       vietLoi(r);
@@ -383,8 +399,10 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
     const m = /^\/api\/review\/([a-f0-9]+)\/(chay|xoa|lam-lai|sua-loi|chon|viet-lai|dung|tai-lai|tao-lai)$/.exec(p);
     if (req.method === "POST" && m) {
       const r = ds.find((x) => x.id === m[1]);
-      if (!r) { guiJson(res, 404, { loi: "Không thấy video review này" }); return true; }
+      if (!r || (req.ngoai && r.nguoi !== req.ngoai.ten)) { guiJson(res, 404, { loi: "Không thấy video này" }); return true; }
       if (m[2] === "dung") {                     // tắt êm; quá 8 giây chưa tắt thì cắt hẳn đúng tiến trình đó
+        const c = dangCho.get(r.id);
+        if (c) { c.huy = true; dangCho.delete(r.id); r.trangThai = c.tt; if (c.buoc) r.buoc = c.buoc; else delete r.buoc; bao(r); guiJson(res, 200, { ok: true }); return true; }
         const l = dangChay.get(r.id);
         if (!l || r.buoc !== "clip") { guiJson(res, 409, { loi: "Video này không ở khúc dừng được" }); return true; }
         l.dung = true; r.buocPhu = "dang-dung"; bao(r);
@@ -400,14 +418,12 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
           if (!p || r.canhTt?.[i] !== "cho-tai") { guiJson(res, 409, { loi: "Cảnh này chưa tới lúc tải" }); return true; }
           p.stdin.write(`tai ${i + 1}\n`); guiJson(res, 200, { ok: true }); return true;
         }
-        if (ds.some((x) => x.trangThai === "dang-chay")) { guiJson(res, 409, { loi: "Đang làm một video khác, chờ xong rồi bấm" }); return true; }
         guiJson(res, 200, { ok: true });
         chayViec(r, i); return true;
       }
       if (m[2] === "tao-lai") {                  // Muse tạo clip khác cho một cảnh, tốn lượt; xong thì tự ghép lại
         const b = await docBody(req), i = Number(b.i);
         if (!dsCanh(r).includes(i) || !r.loi?.length || !["xong", "loi", "cho-duyet"].includes(r.trangThai)) { guiJson(res, 409, { loi: "Cảnh này chưa tạo lại được lúc này" }); return true; }
-        if (ds.some((x) => x.trangThai === "dang-chay")) { guiJson(res, 409, { loi: "Đang làm một video khác, chờ xong rồi bấm" }); return true; }
         const saiChu = r.trangThai === "xong" ? "" : luuChu(r, b);
         if (saiChu) { guiJson(res, 400, { loi: saiChu }); return true; }
         guiJson(res, 200, { ok: true });
@@ -428,6 +444,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         const { ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, canh2, nhac, loi, canh, kichBan, chon, app, soCanh: so, anhDo, anhCanh, anhMon, khungCanh, hieuUng, loiGoc, hien } = r;
         const moi = { id: maMoi(), luc: gioVN(), ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, canh2, loi: [...loi], canh: [...canh], kichBan: structuredClone(kichBan), chon, trangThai: "cho-duyet", ...(app ? { app, soCanh: so, anhDo, anhCanh, anhMon, khungCanh, hieuUng, loiGoc, hien } : {}) };
         if (nhac) { fs.mkdirSync(path.join(THU_MUC, moi.id), { recursive: true }); fs.copyFileSync(path.join(THU_MUC, r.id, nhac), path.join(THU_MUC, moi.id, nhac)); moi.nhac = nhac; }
+        if (req.ngoai) moi.nguoi = req.ngoai.ten;
         ds.unshift(moi); bao(moi);
         guiJson(res, 200, moi); return true;
       }
@@ -445,7 +462,6 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         chonKb(r, Number(b.i)); bao(r);
         guiJson(res, 200, r); return true;
       }
-      if (ds.some((x) => x.trangThai === "dang-chay")) { guiJson(res, 409, { loi: "Đang làm một video khác, chờ xong rồi bấm" }); return true; }
       const b = await docBody(req);
       if (!r.loi?.length) { guiJson(res, 400, { loi: "Chọn 1 trong 3 kịch bản trước" }); return true; }
       const saiChu = luuChu(r, b);
