@@ -27,11 +27,13 @@
   .hai { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 16px; align-items: start; }
   .dau2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 13px 14px 11px 18px; } .dau2 h2 { font-size: 15px; font-weight: 600; margin-right: 10px; } .loc { padding: 5px 11px; border-radius: 8px; font-size: 13px; color: var(--mo); font-weight: 500; } .loc:hover { color: var(--chu); } .loc.bat { background: var(--mat2); color: var(--chu); } .loc b { font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; }
   .tim { margin-left: auto; width: 170px; height: 34px; border-radius: 9px; background: var(--nen); border: 1px solid var(--vien); padding: 0 12px; font: inherit; font-size: 13px; color: inherit; outline: 0; } .tim:focus { border-color: var(--xanh); }
-  .hang { display: grid; grid-template-columns: 34px minmax(0, 1.35fr) 150px minmax(130px, 1fr) 176px; gap: 16px; align-items: center; padding: 11px 14px 11px 18px; border-top: 1px solid var(--vien); min-width: 0; position: relative; } .hang:hover { background: rgba(255,255,255,.018); } .hang:last-child { border-radius: 0 0 17px 17px; } .hang.dung { background: rgba(47,123,246,.075); }
+  .hang { display: grid; grid-template-columns: 34px minmax(0, 1.2fr) 150px minmax(130px, 1fr) 128px 140px; gap: 16px; align-items: center; padding: 11px 14px 11px 18px; border-top: 1px solid var(--vien); min-width: 0; position: relative; } .hang:hover { background: rgba(255,255,255,.018); } .hang:last-child { border-radius: 0 0 17px 17px; } .hang.dung { background: rgba(47,123,246,.075); }
   .so { width: 34px; height: 34px; border-radius: 10px; background: var(--mat2); display: grid; place-items: center; font-weight: 700; font-size: 13px; } .dung .so { background: var(--xanh); }
   .ten { min-width: 0; } .ten b, .ten small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ten b { font-weight: 600; } .ten small { color: var(--mo); font-size: 12.5px; } .ten i { font-style: normal; font-size: 12px; color: #7db0ff; margin-left: 8px; font-weight: 600; }
   .tt { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mo); white-space: nowrap; } .tt .cham { background: currentColor; } .tt.tot { color: var(--luc); } .tt.xau { color: var(--do); } .tt.chay { color: #7db0ff; } .tt.vang { color: var(--vang); }
   .tk { display: grid; gap: 6px; font-size: 12.5px; color: var(--mo); min-width: 0; } .tk > span:first-child { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; } .tk b { color: var(--chu); font-weight: 600; font-variant-numeric: tabular-nums; } .thanh { height: 6px; border-radius: 3px; background: var(--mat2); overflow: hidden; } .thanh i { display: block; height: 100%; border-radius: 3px; background: var(--xanh); } .vang .thanh i { background: var(--vang); } .do .thanh i { background: var(--do); }
+  .hang.cot { padding-top: 7px; padding-bottom: 7px; font-size: 12.5px; color: var(--mo); } .hang.cot:hover { background: none; }
+  .vd { font-size: 13px; line-height: 1.4; min-width: 0; } .vd b { font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; margin-right: 4px; } .vd small { display: block; font-size: 12.5px; color: var(--mo); } .vd.khong { color: var(--mo); }
   .them2 { grid-column: 2 / -1; font-size: 13px; min-width: 0; color: var(--mo); margin-top: -4px; } .loi { color: var(--do); overflow-wrap: anywhere; } .otp { display: flex; gap: 8px; margin-top: 4px; max-width: 320px; } .otp input { flex: 1; min-width: 0; height: 34px; border-radius: 9px; background: var(--nen); border: 1px solid var(--vien); padding: 0 12px; font: inherit; color: inherit; letter-spacing: .15em; outline: 0; } .otp input:focus { border-color: var(--xanh); }
   .nuts { display: flex; gap: 6px; justify-content: flex-end; } .nuts .cham3 { width: 32px; padding: 0; } .menu { position: absolute; right: 14px; top: calc(100% - 8px); z-index: 5; min-width: 178px; padding: 6px; border-radius: 13px; background: #23272e; border: 1px solid #343a43; box-shadow: 0 16px 40px rgba(0,0,0,.5); display: grid; } .menu.len { top: auto; bottom: calc(100% - 8px); } .menu button { text-align: left; padding: 9px 12px; border-radius: 8px; font-size: 13px; } .menu button:hover { background: #2f343d; } .menu .nguy { color: var(--do); }
   .trong { padding: 34px 18px; text-align: center; color: var(--mo); border-top: 1px solid var(--vien); }
@@ -45,7 +47,7 @@
   @media (max-width: 760px) {
     .khung { padding: 16px 12px 32px; gap: 12px; } header h1 { flex: 1 1 100%; } header .nut { flex: 1 1 0; padding: 0 10px; height: 42px; } .tq { gap: 10px; } .tq .o { padding: 14px 15px; min-height: 116px; } .tq .so1 { font-size: 28px; } .tq .so1 small { font-size: 13px; margin-left: 5px; } .tq .rong { grid-column: 1 / -1; min-height: 0; }
     .dau2 { padding: 13px 12px 11px; } .dau2 h2 { flex: 1 1 100%; } .loc { padding: 7px 9px; } .tim { margin: 4px 0 0; width: 100%; height: 40px; }
-    .hang { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 9px 12px; padding: 13px 12px; } .hang > .tt { justify-self: end; } .hang > .tk { grid-column: 2 / 3; } .hang > .nuts { grid-column: 3; } .them2 { grid-column: 1 / -1; margin: 0; } .nut.nho { height: 38px; } .nuts .cham3 { width: 38px; }
+    .hang { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 9px 12px; padding: 13px 12px; } .hang > .tt { justify-self: end; } .hang > .tk { grid-column: 2 / 3; } .hang > .nuts { grid-column: 3; grid-row: 2 / 4; align-self: center; } .hang.cot { display: none; } .hang > .vd { grid-column: 2; } .vd small { display: inline; margin-left: 6px; } .them2 { grid-column: 1 / -1; margin: 0; } .nut.nho { height: 38px; } .nuts .cham3 { width: 38px; }
     .lamNe > div:first-child { flex-wrap: wrap; } .canhs { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
   }
   @media (prefers-reduced-motion: reduce) { .canhs i::after { transition: none; } }
@@ -115,7 +117,7 @@ function veAcc(ds) {
   const o = $("#acc"), q = $("#tim").value.trim().toLowerCase();
   if (o.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;      // đang gõ mã OTP
   const hien = ds.filter((x) => (!loc || x.t.nhom === loc) && (!q || `${x.h.ten} ${x.h.email || ""}`.toLowerCase().includes(q)));
-  o.innerHTML = hien.map(({ h, t, i }, k) => {
+  o.innerHTML = (hien.length ? `<div class="hang cot"><span></span><span>Acc</span><span>Tình trạng</span><span>Token tuần</span><span>Video đã xong</span><span></span></div>` : "") + (hien.map(({ h, t, i }, k) => {
     const hm = h.hanMuc, pt = hm ? Math.max(0, Math.min(100, hm.da_dung)) : 0, dung = h.id === d.dangDung, vao = h.tt?.dang_nhap, dn = t.dn, tuLay = dn?.tuDong && ["cho-otp", "sai-otp"].includes(dn.buoc), choMa = dn && !tuLay && ["cho-otp", "sai-otp"].includes(dn.buoc);
     const nut = (v, chu, lop) => `<button type="button" ${lop === undefined ? "" : `class="nut nho ${lop}"`} data-viec="${v}" data-id="${h.id}">${chu}</button>`;
     const chinh = dn || t.cho ? nut("huy", "Huỷ", "") : !h.ngoai && vao === false ? nut("dang-nhap-otp", "Đăng nhập", "chinh") : dung ? "" : nut("chon", "Dùng", "");
@@ -124,9 +126,10 @@ function veAcc(ds) {
     return `<div class="hang ${dung ? "dung" : ""}"><span class="so">${i + 1}</span><div class="ten"><b>${esc(h.ten)}${dung ? "<i>Đang dùng</i>" : ""}</b><small title="${esc(h.email || "")}">${esc(h.email || (h.ngoai ? "Nối từ tool Quản lý Chrome" : "Chưa có mail"))}</small></div>
       <span class="tt ${t.lop}"><span class="cham"></span>${t.chu}</span>
       <div class="tk ${pt >= 90 ? "do" : pt >= 70 ? "vang" : ""}">${hm ? `<span><span>Đã dùng <b>${pt}%</b></span><span>hồi ${ngayHoi(hm.hoi_lai)}</span></span><span class="thanh"><i style="width:${pt}%"></i></span>` : `<span>Chưa đọc token</span>`}</div>
+      <div class="vd ${h.video?.so ? "" : "khong"}">${h.video?.so ? `<b>${h.video.so}</b>video${h.video.ton ? `<small>~${h.video.ton}% mỗi video</small>` : ""}` : "Chưa có"}</div>
       <div class="nuts">${chinh}${phu.length ? `<button type="button" class="nut nho cham3" data-menu="${h.id}" aria-label="Thêm thao tác với ${esc(h.ten)}" aria-expanded="${menu === h.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>` : ""}</div>
       ${them ? `<div class="them2">${them}</div>` : ""}${menu === h.id && phu.length ? `<div class="menu ${k > 3 && k >= hien.length - 3 ? "len" : ""}">${phu.join("")}</div>` : ""}</div>`;
-  }).join("") || `<div class="trong">Không có acc nào</div>`;
+  }).join("") || `<div class="trong">Không có acc nào</div>`);
 }
 // Nhật ký: gom các dòng của cùng một việc thành một mục, bấm vào mới bung chi tiết
 const deHieu = (c) => (/has been closed|Target closed/i.test(c) ? "Chrome tự đóng giữa chừng" : /allocate memory|code: -12/i.test(c) ? "Máy hết bộ nhớ" : /Timeout \d+ms/i.test(c) ? "Trang Muse không phản hồi" : c);
@@ -134,9 +137,9 @@ function gomViec() {
   const ds = [], mo = {};
   for (const x of d.nhatKy || []) {
     const m = /^(.*?)(?: · (cảnh \d+))?: ([\s\S]*)$/.exec(x.chu), ten = m ? m[1] : x.chu, nd = m ? (m[2] ? `${m[2][0].toUpperCase()}${m[2].slice(1)}: ${m[3]}` : m[3]) : x.chu, kiem = ten === "Kiểm tra", khoa = kiem ? "kiem" : `${x.acc}|${ten}`;
-    let v = mo[khoa]; if (!v || nd === "bắt đầu" || x.luc - v.cuoi > (kiem ? 120e3 : 20 * 60e3) || (ten === "Đăng nhập" && v.tt)) { v = mo[khoa] = { ten, acc: x.acc, dau: x.luc, dong: [], kiem }; ds.push(v); }
+    let v = mo[khoa]; if (!v || /^bắt đầu/.test(nd) || x.luc - v.cuoi > (kiem ? 120e3 : 20 * 60e3) || (ten === "Đăng nhập" && v.tt)) { v = mo[khoa] = { ten, acc: x.acc, dau: x.luc, dong: [], kiem }; ds.push(v); }
     v.cuoi = x.luc; v.dong.push({ luc: x.luc, acc: x.acc, chu: nd }); const loi = /^lỗi|chưa đăng nhập|cảnh .* lỗi/i.test(nd);
-    if (kiem) { if (loi) v.xau = (v.xau || 0) + 1; v.tt = v.xau ? "xau" : "tot"; } else if (/^xong/.test(nd)) v.tt = loi ? "xau" : "tot"; else if (/^lỗi/.test(nd)) v.tt = "xau";
+    if (kiem) { if (loi) v.xau = (v.xau || 0) + 1; v.tt = v.xau ? "xau" : "tot"; } else if (/^xong/.test(nd)) v.tt = loi ? "xau" : "tot"; else if (/^lỗi/.test(nd)) v.tt = "xau"; else if (/^đã dừng/.test(nd)) v.tt = "dung";
   }
   return ds.reverse();
 }
@@ -146,7 +149,7 @@ function veNk() {
   let truoc = ""; const cuon = $("#nk").scrollTop;
   $("#nk").innerHTML = hien.map((v) => {
     const k = `${v.acc}${v.dau}`, bung = moViec.has(k), cuoi = v.dong.at(-1), chay = !v.tt && Date.now() - v.cuoi < 15 * 60e3, n = ngay(v.dau), nhan = n !== truoc && n !== ngay(Date.now()) ? `${n} ` : ""; truoc = n;
-    const tom = v.kiem ? `${v.dong.length} acc${v.xau ? `, ${v.xau} chưa đăng nhập` : ", đều đăng nhập"}` : `${esc(ten[v.acc] || v.acc)} · ${v.tt === "tot" ? `xong sau ${dai(v)}` : esc(deHieu(cuoi.chu.replace(/^lỗi — /, "Lỗi: ")))}`;
+    const tom = v.kiem ? `${v.dong.length} acc${v.xau ? `, ${v.xau} chưa đăng nhập` : ", đều đăng nhập"}` : `${esc(ten[v.acc] || v.acc)} · ${v.tt === "tot" ? `${/^xong cảnh/.test(cuoi.chu) ? esc(cuoi.chu) : `xong sau ${dai(v)}`}${/tốn .*$/.test(cuoi.chu) ? ` · ${esc(cuoi.chu.match(/tốn .*$/)[0])}` : ""}` : esc(deHieu(cuoi.chu.replace(/^lỗi — /, "Lỗi: ")))}`;
     return `<div class="viec ${v.tt || (chay ? "chay" : "")}"><button type="button" data-v="${k}" aria-expanded="${bung}"><span class="cham"></span><b title="${esc(v.ten)}">${esc(v.kiem ? "Kiểm tra acc" : v.ten)}</b><time>${nhan}${gio(v.cuoi).slice(0, 5)}</time><small>${tom}</small></button>${bung ? `<div class="ct">${v.dong.map((x) => `<div><time>${gio(x.luc)}</time><span>${v.kiem ? `${esc(ten[x.acc] || x.acc)}: ` : ""}${esc(x.chu)}</span></div>`).join("")}</div>` : ""}</div>`;
   }).join("") || `<div class="trong" style="border:0">${nkLoi ? "Không có lỗi nào" : "Chưa có hoạt động nào"}</div>`;
   $("#nk").scrollTop = cuon;

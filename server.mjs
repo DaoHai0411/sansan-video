@@ -142,10 +142,11 @@ const TEN_DN = { "cai-vpn": "cài VPN", "mo-muse": "mở Muse", "cho-otp": "ch�
 let henQl = null;
 function phatQl() { henQl ||= setTimeout(() => { henQl = null; phat("quan-ly", goiQl()); }, 250); }
 function goiQl() {
-  const g = goiHoSo();
+  const g = goiHoSo(), tk = appReview.thongKe();
+  for (const m of chat) if (m.vai === "may" && m.trangThai === "xong" && m.video && m.hoSo) (tk[m.hoSo] ||= { so: 0, ton: null }).so++;
   return { ...g, nhatKy: nhatKy.slice(-150), ds: g.ds.map((h) => {
     const a = accTuId(h.id), thuMuc = a ? path.join(THU_MUC_CHROME, a) : path.join(thuMucHoSo(h.id), "Default");
-    return { ...h, vpnCai: fs.existsSync(path.join(thuMuc, "Extensions", VEEPN_ID)), lam: dangLam[h.id] || null };
+    return { ...h, vpnCai: fs.existsSync(path.join(thuMuc, "Extensions", VEEPN_ID)), lam: dangLam[h.id] || null, video: tk[h.id] || { so: 0, ton: null } };
   }) };
 }                 // id → { dang_nhap, luc, loi }
 let dn = null;                     // lượt đăng nhập bằng mail + OTP đang chạy: { id, buoc, lan, p }
@@ -221,13 +222,14 @@ setInterval(() => {                 // tool Quản lý Chrome vừa thêm / bỏ
 }, 2000).unref();
 
 // Tạo video; acc hết lượt thì tự sang acc kế tiếp. choDong(true/false): đang chờ anh đóng Chrome của tool hay không.
-function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq, tienDo, nhanTienTrinh, huy = () => false, motAcc = false, ten = "" } = {}) {
+function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = async (kq) => kq, tienDo, nhanTienTrinh, huy = () => false, motAcc = false, ten = "", gop = false } = {}) {      // gop: lượt này chỉ là một phần của video, việc ghi "bắt đầu / xong" do review.mjs lo khi cả video xong
   const viec = doiSo[0] === "hoi" ? `Viết kịch bản${ten ? ` ${ten}` : ""}` : `Video ${ten || "Studio"}`;
   return chayDoiAcc({
     tu, ds: motAcc ? () => tatCaHoSo().filter((h) => h.id === tu) : tatCaHoSo, hetHan: motAcc ? {} : hetHan, tt: ttHoSo,      // motAcc: chỉ tải clip về, acc hết lượt vẫn tải được
     chay: async (id) => {
       const d = dangLam[id] = { ten: viec, tu: Date.now(), canh: {}, lan: {} };
-      ghiNk(id, `${viec}: bắt đầu`);
+      if (!gop) ghiNk(id, `${viec}: bắt đầu`);
+      const truoc = hanMuc[id]?.da_dung;
       const theo = (t) => {
         if (t.so) {
           if (d.canh[t.so] !== t.buoc || d.lan[t.so] !== t.lan) ghiNk(id, `${viec} · cảnh ${t.so}: ${TEN_BUOC[t.buoc] || t.buoc}${t.lan > 1 ? ` lần ${t.lan}` : ""}`);
@@ -238,7 +240,8 @@ function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = a
       const goi = async (them = []) => { const k = await chayMuse([...doiSo, "--ho-so", id, ...them], { hetGioMs: (doiSo[0] === "nhieu-video" ? 65 : 15) * 60_000, tienDo: theo, nhanTienTrinh }); ghiHanMuc(id, k.han_muc); return k; };
       let kq;
       try { kq = await lamLai(await goi(), goi); } finally { delete dangLam[id]; }
-      ghiNk(id, kq.status === "ok" ? `${viec}: xong${kq.canh?.some((c) => c.error) ? `, còn cảnh ${kq.canh.filter((c) => c.error).map((c) => c.so).join(", ")} lỗi (${kq.canh.find((c) => c.error).error.detail})` : ""}` : `${viec}: lỗi — ${[kq.error?.detail, kq.error?.remediation].filter(Boolean).join(". ") || "không rõ"}`);
+      const sau = kq.han_muc?.da_dung; kq.ton = Number.isFinite(truoc) && Number.isFinite(sau) && sau >= truoc ? sau - truoc : null;      // token tuần lượt này đã dùng
+      if (!gop) ghiNk(id, kq.status === "ok" ? `${viec}: xong${kq.canh?.some((c) => c.error) ? `, còn cảnh ${kq.canh.filter((c) => c.error).map((c) => c.so).join(", ")} lỗi (${kq.canh.find((c) => c.error).error.detail})` : ""}` : `${viec}: lỗi — ${[kq.error?.detail, kq.error?.remediation].filter(Boolean).join(". ") || "không rõ"}`);
       if (kq.status === "ok") { ttHoSo[id] = { dang_nhap: true, luc: Date.now() }; if (hetHan[id]) { delete hetHan[id]; luuHet(); } }
       else if (kq.exit_code === 3) ttHoSo[id] = { dang_nhap: false, luc: Date.now() };
       phatHoSo();
@@ -262,7 +265,7 @@ function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = a
 }
 
 // ─── App Review sản phẩm (review.mjs) ─────────────────────────────────────
-const appReview = taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, phat, maMoi, gioVN,
+const appReview = taoAppReview({ ghi: (acc, chu) => ghiNk(acc, chu), DATA, THU_MUC_VIDEO, THU_MUC_ANH, phat, maMoi, gioVN,
   luuAnh: (...a) => luuAnh(...a), taoVideo: (doiSo, tuyChon) => taoVideo(hoSo.dangDung, doiSo, tuyChon), accDangDung: () => hoSo.dangDung,
   chonAcc: (id) => { if (!timHoSo(id)) return false; hoSo.dangDung = id; luuHoSo(); phatHoSo(); return true; } });
 

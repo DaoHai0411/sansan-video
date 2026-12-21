@@ -103,7 +103,7 @@ async function chayNhe(doiSo, tuyChon) {
 }
 const doDai = async (tep) => Number((await chay("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", tep])).trim());
 
-export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDangDung = () => "", chonAcc = () => true, phat, luuAnh, maMoi, gioVN }) {
+export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDangDung = () => "", chonAcc = () => true, phat, luuAnh, maMoi, gioVN, ghi = () => {} }) {
   const TEP = path.join(DATA, "review.json");
   const THU_MUC = path.join(DATA, "review");
   fs.mkdirSync(THU_MUC, { recursive: true });
@@ -140,6 +140,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       for (let lan = 1; !kb; lan++) {            // Muse có lúc trả sai khuôn: hỏi lại một lần rồi mới báo (không tốn lượt video)
         try {
         const { kq } = await taoVideo(["hoi", tep], { ten: r.ten, choDong: (c) => { if (c) r.buocPhu = "cho-dong"; else delete r.buocPhu; bao(r); } });
+          congTon(r, kq);
           if (kq.status !== "ok") throw new Error(kq.error?.detail || "Muse lỗi");
           j = kq.tra;
           kb = r.app ? docKichBanApp(r, j) : docKichBanReview(r, j);
@@ -159,6 +160,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
     r.trangThai = "cho-duyet"; bao(r);
   }
 
+  const congTon = (r, kq) => { if (kq?.ton) r.ton = Math.round(((r.ton || 0) + kq.ton) * 10) / 10; };      // tổng token tuần cả video đã dùng, gồm viết kịch bản và các cảnh
   const dangChay = new Map();                       // mã việc → { dung, p } của lượt đang chạy, để bấm Dừng
   // Lưu lời và mô tả cảnh anh vừa sửa trên màn hình; trả về câu báo lỗi nếu không được
   function luuChu(r, b) {
@@ -182,6 +184,8 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
     const cu = { tt: r.trangThai, loiChu: r.loiChu, acc: accDangDung(), o: Object.fromEntries(TEN_O.map((k) => [k, r[k]?.[chi] ?? null])) };
     const luot = { dung: false, p: null }; dangChay.set(r.id, luot);
     const doDuong = !mot && r.trangThai === "loi";            // lượt trước hỏng: gửi 1 cảnh thử, ra clip mới gửi các cảnh còn lại
+    const nk = (chu) => ghi(r.canhAcc?.find(Boolean) || accDangDung(), `Video ${r.ten}: ${chu}`); let luotTon = 0;
+    ghi(accDangDung(), `Video ${r.ten}: bắt đầu${mot ? ` ${taoMoi ? "tạo lại" : "tải lại"} cảnh ${chi + 1}` : ""}`);
     r.trangThai = "dang-chay"; delete r.loiChu; delete r.canhTu; delete r.canhLai; r.batDau = Date.now(); bao(r);
     try {
       const anh = [r.anhNguoi, ...r.anhSp].map((a) => path.join(THU_MUC_ANH, a));
@@ -237,7 +241,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         ghiCanh();
         const phu = (v) => { if (v) r.buocPhu = v; else delete r.buocPhu; r.batDau = Date.now(); bao(r); };
         const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO, ...(doDuong ? ["--do-duong"] : []), ...(taiLai ? ["--chi-tai"] : [])], {
-          motAcc: chiLay, ten: r.ten,
+          motAcc: chiLay, ten: r.ten, gop: true,
           choDong: (c) => phu(c && "cho-dong"),
           huy: () => luot.dung,
           nhanTienTrinh: (p) => { luot.p = p; if (luot.dung) p.stdin.write("dung\n"); },
@@ -253,6 +257,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
           },
         });
         delete r.buocPhu; luot.p = null;
+        congTon(r, kq); luotTon += kq.ton || 0;
         if (luot.dung) throw new Error("Đã dừng. Bấm Chạy tiếp để làm nốt, cảnh nào Muse đã tạo xong thì chỉ tải về");
         for (const c of kq.canh || []) if (c.path) { r.clip[c.so - 1] = path.basename(c.path); r.canhTt[c.so - 1] = "xong"; }
         const hong = (kq.canh || []).filter((c) => c.error);
@@ -267,7 +272,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         const con = dsCanh(r).filter((i) => !r.clip[i]);
         const lech = dsCanh(r).filter((i) => r.clip[i] && ((r.loiGui?.[i] && r.loiGui[i] !== noi[i]) || (r.canhGui?.[i] && r.canhGui[i] !== r.canh[i])));
         if (cu.tt === "cho-duyet" || con.length || (cu.tt === "loi" && lech.length)) {
-          r.trangThai = cu.tt; delete r.buoc;
+          r.trangThai = cu.tt; delete r.buoc; nk(`xong cảnh ${chi + 1}, chưa ghép`);
           if (cu.tt === "loi") r.loiChu = con.length ? `Cảnh ${con.map((i) => i + 1).join(", ")} chưa có clip` : `Cảnh ${lech.map((i) => i + 1).join(", ")} đã sửa lời, chưa tạo lại`;
           bao(r); return;
         }
@@ -321,8 +326,9 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       }
       r.video = path.basename(ra); r.giay = Math.round(dVideo * 10) / 10; delete r.tempo;
       r.trangThai = "xong"; delete r.buoc; r.xongLuc = gioVN(); bao(r);
+      nk(`xong cả video${r.ton ? `, tốn ${mot && luotTon ? `thêm ${luotTon}%, tổng ` : ""}${r.ton}% token` : ""}`);
     } catch (e) {
-      r.trangThai = "loi"; r.loiChu = e.message;
+      r.trangThai = "loi"; r.loiChu = e.message; nk(luot.dung ? "đã dừng" : `lỗi — ${e.message}`);
       if (mot) {
         const noi = noiCua(r), urlMoi = taoMoi && r.canhUrl?.[chi];
         // Đã sửa lời thì clip cũ không dùng lại được; còn lại thì trả về đúng như trước khi bấm
@@ -341,7 +347,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
   }
 
   // Trả true nếu đã xử lý yêu cầu.
-  return async function xuLy(req, res, p, { guiJson, docBody }) {
+  async function xuLy(req, res, p, { guiJson, docBody }) {
     if (req.method === "GET" && p === "/api/review") { guiJson(res, 200, ds); return true; }
 
     if (req.method === "POST" && p === "/api/review") {
@@ -452,5 +458,12 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       return true;
     }
     return false;
+  }
+  // Mỗi acc: bao nhiêu video đã ghép xong, trung bình một video tốn bao nhiêu % token (chỉ tính video có số đo)
+  xuLy.thongKe = () => {
+    const tk = {};
+    for (const r of ds) { const a = r.video && r.canhAcc?.find(Boolean); if (!a) continue; const t = (tk[a] ||= { so: 0, tong: 0, n: 0 }); t.so++; if (r.ton && r.trangThai === "xong") { t.tong += r.ton; t.n++; } }
+    return Object.fromEntries(Object.entries(tk).map(([a, t]) => [a, { so: t.so, ton: t.n ? Math.round(t.tong / t.n) : null }]));
   };
+  return xuLy;
 }
