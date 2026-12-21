@@ -12,7 +12,7 @@ test("gói rồi mở ra: đủ file, y hệt từng byte, bỏ hồ sơ Chrome"
   assert.deepEqual(lietKe(A), lietKe(B)); for (const n of ["trinh-duyet", "ho-so", "may.json"]) assert.ok(!fs.existsSync(path.join(B, n)));
   assert.equal(JSON.parse(fs.readFileSync(path.join(B, "tt-ho-so.json"))) ["muse-2"].dang_nhap, false);
 });
-test("máy đã có dữ liệu thì cất sang bên, không mất", async () => { fs.writeFileSync(path.join(B, "rieng.txt"), "giu"); const r = await nhap({ tep: G, mk: MK, DATA: B }); assert.equal(fs.readFileSync(path.join(r.cu, "rieng.txt"), "utf8"), "giu"); });
+test("máy đã có dữ liệu thì cất sang bên, không mất", async () => { fs.writeFileSync(path.join(B, "rieng.txt"), "giu"); const r = await nhap({ tep: G, mk: MK, DATA: B.replaceAll("\\", "/") }); assert.equal(fs.readFileSync(path.join(r.cu, "rieng.txt"), "utf8"), "giu"); });
 test("sai mật khẩu, file hỏng, file cụt: báo lỗi và không đụng dữ liệu đang có", async () => {
   const truoc = lietKe(B); await assert.rejects(nhap({ tep: G, mk: "sai mat khau", DATA: B }), /Sai mật khẩu/);
   const b = fs.readFileSync(G), h = path.join(T, "h.goi"); for (const vt of [2_000_000, b.length - 30, b.length - 3]) { const x = Buffer.from(b); x[vt] ^= 1; fs.writeFileSync(h, x); await assert.rejects(nhap({ tep: h, mk: MK, DATA: B })); }

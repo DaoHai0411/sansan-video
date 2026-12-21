@@ -56,7 +56,7 @@ export async function goi({ DATA, ra, mk, tienDo = () => {} }) {
 }
 
 export async function nhap({ tep, mk, DATA, tienDo = () => {} }) {
-  const kt = fs.statSync(tep).size, f = await fs.promises.open(tep, "r"), dau = Buffer.alloc(36), tem = Buffer.alloc(16);
+  DATA = path.resolve(DATA); const kt = fs.statSync(tep).size, f = await fs.promises.open(tep, "r"), dau = Buffer.alloc(36), tem = Buffer.alloc(16);
   try { await f.read(dau, 0, 36, 0); await f.read(tem, 0, 16, kt - 16); } finally { await f.close(); }
   if (kt < 80 || !dau.subarray(0, 8).equals(HIEU)) throw new Error("Đây không phải file gói của SanSan");
   const cha = path.dirname(DATA); fs.mkdirSync(cha, { recursive: true }); const o = fs.statfsSync(cha); if (o.bavail * o.bsize < kt * 1.02 + 200 * KHUC) throw new Error(`Ổ đĩa không đủ chỗ, cần ${(kt / 1e9 + .2).toFixed(1)} GB trống`);
