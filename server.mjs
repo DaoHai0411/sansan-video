@@ -48,9 +48,9 @@ const khach = new Set();
 const KIN = new Set(["ho-so", "quan-ly"]);      // mail, trạng thái acc: không gửi cho người vào từ videoai.giauco.vn
 function phat(loai, du) {
   const s = `event: ${loai}\ndata: ${JSON.stringify(du)}\n\n`;
-  for (const r of khach) if (!r.ngoai || (!KIN.has(loai) && (!["review", "tin"].includes(loai) || du.nguoi === r.ngoai))) r.write(s);      // người vào từ ngoài chỉ nhận việc của chính mình
+  for (const r of khach) if (!r.ngoai || (!KIN.has(loai) && (!["review", "tin"].includes(loai) || du.chuViec === r.ngoai))) r.write(s);      // người vào từ ngoài chỉ nhận việc của chính mình
 }
-function capNhat(m) { luu(); phat("tin", m); }
+function capNhat(m) { luu(); phat("tin", m); if (m.chuViec && m.vai === "may") cuaNgoai.ghiViec(m.chuViec, { id: m.id, app: "studio", ten: chat.find((x) => x.id === m.traLoi)?.noiDung || "Video", luc: m.luc, xongLuc: m.video ? m.xongLuc || gioVN() : null, ton: 0, lam: ["cho", "dang-tao"].includes(m.trangThai) }); }
 
 // ─── Gọi CLI muse ─────────────────────────────────────────────────────────
 // Mọi lệnh CLI chạy lần lượt (CLI có khoá: gọi chồng nhau là lệnh sau bị bỏ ngang).
@@ -267,7 +267,7 @@ function taoVideo(tu, doiSo, { choDong = () => {}, doiAcc = () => {}, lamLai = a
 }
 
 // ─── App Review sản phẩm (review.mjs) ─────────────────────────────────────
-const appReview = taoAppReview({ ghi: (acc, chu) => ghiNk(acc, chu), DATA, THU_MUC_VIDEO, THU_MUC_ANH, phat, maMoi, gioVN,
+const appReview = taoAppReview({ ghi: (acc, chu) => ghiNk(acc, chu), ghiViec: (ten, v) => cuaNgoai.ghiViec(ten, v), DATA, THU_MUC_VIDEO, THU_MUC_ANH, phat, maMoi, gioVN,
   luuAnh: (...a) => luuAnh(...a), taoVideo: (doiSo, tuyChon) => taoVideo(hoSo.dangDung, doiSo, tuyChon), accDangDung: () => hoSo.dangDung,
   chonAcc: (id) => { if (!timHoSo(id)) return false; hoSo.dangDung = id; luuHoSo(); phatHoSo(); return true; } });
 
@@ -388,10 +388,11 @@ async function xuLyYeuCau(req, res) {
     if (req.method === "GET" && p.startsWith("/anh/") && tenAnToan(p.slice(5))) {
       const t = p.slice(5); return guiTep(req, res, path.join(THU_MUC_ANH, t), t.endsWith(".png") ? "image/png" : t.endsWith(".webp") ? "image/webp" : "image/jpeg");
     }
-    if (req.method === "GET" && p === "/api/lich-su") return guiJson(res, 200, req.ngoai ? { chat: chat.filter((m) => m.nguoi === req.ngoai.ten), hoSo: { ds: [], dangDung: null } } : { chat, hoSo: goiHoSo() });
+    if (req.method === "GET" && p === "/api/lich-su") return guiJson(res, 200, req.ngoai ? { chat: chat.filter((m) => m.chuViec === req.ngoai.ten), hoSo: { ds: [], dangDung: null } } : { chat, hoSo: goiHoSo() });
     if (req.method === "GET" && p === "/api/toi") return guiJson(res, 200, { ten: req.ngoai?.ten || null });
     // Người dùng web: chỉ quản lý được từ máy này, cửa ngoài không cho đường dẫn này đi qua
     if (!req.ngoai && req.method === "POST" && p === "/api/nguoi-dung") { try { await cuaNgoai.datNguoi(await docBody(req)); return guiJson(res, 200, { ok: true }); } catch (e) { return guiJson(res, 400, { loi: e.message }); } }
+    if (!req.ngoai && req.method === "POST" && p === "/api/nguoi-dung/khoa") { const b = await docBody(req); cuaNgoai.khoaNguoi(String(b.ten || ""), !!b.khoa); return guiJson(res, 200, { ok: true }); }
     if (!req.ngoai && req.method === "POST" && p === "/api/nguoi-dung/xoa") { cuaNgoai.xoaNguoi(String((await docBody(req)).ten || "")); return guiJson(res, 200, { ok: true }); }
     if (req.method === "GET" && p === "/api/trang-thai") { await layTrangThai(hoSo.dangDung, u.searchParams.has("moi")); return guiJson(res, 200, goiHoSo()); }
 
@@ -413,9 +414,9 @@ async function xuLyYeuCau(req, res) {
     if (req.method === "GET" && p === "/api/su-kien") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
       res.write(": chao\n\n");
-      res.ngoai = req.ngoai?.ten || null; khach.add(res);
+      res.ngoai = req.ngoai?.ten || null; khach.add(res); if (res.ngoai) cuaNgoai.vuaThay(res.ngoai, true);
       const giu = setInterval(() => res.write(": ping\n\n"), 25_000);
-      req.on("close", () => { clearInterval(giu); khach.delete(res); });
+      req.on("close", () => { clearInterval(giu); khach.delete(res); if (res.ngoai) cuaNgoai.vuaThay(res.ngoai, true); });
       return;
     }
 
@@ -528,7 +529,7 @@ async function xuLyYeuCau(req, res) {
       if (!noiDung) return guiJson(res, 400, { loi: "Tin nhắn trống" });
       const khung = ["9:16", "16:9", "1:1"].includes(b.khung) ? b.khung : "9:16";
       const giay = Math.max(2, Math.min(60, Number(b.giay) || 10));
-      const anh = luuAnh(b.anh), cua = req.ngoai ? { nguoi: req.ngoai.ten } : {}, goThang = b.goThang || !!req.ngoai;      // người ngoài gõ thì không đưa vào Claude trên máy này
+      const anh = luuAnh(b.anh), cua = req.ngoai ? { chuViec: req.ngoai.ten } : {}, goThang = b.goThang || !!req.ngoai;      // người ngoài gõ thì không đưa vào Claude trên máy này
       const nguoi = { id: maMoi(), vai: "nguoi", noiDung, anh, khung, giay, luc: gioVN(), ...cua };
       chat.push(nguoi); capNhat(nguoi);
       const tra = { id: maMoi(), vai: "may", traLoi: nguoi.id, anh, khung, giay, luc: gioVN(), ...cua,
@@ -546,7 +547,7 @@ async function xuLyYeuCau(req, res) {
     // Bước 2: anh duyệt (có thể sửa prompt) → vào hàng đợi.
     const mTao = /^\/api\/tin\/([\w]+)\/tao$/.exec(p);
     if (req.method === "POST" && mTao) {
-      const m = chat.find((x) => x.id === mTao[1] && x.vai === "may" && (!req.ngoai || x.nguoi === req.ngoai.ten));
+      const m = chat.find((x) => x.id === mTao[1] && x.vai === "may" && (!req.ngoai || x.chuViec === req.ngoai.ten));
       if (!m) return guiJson(res, 404, { loi: "Không thấy tin" });
       if (!["cho-duyet", "loi"].includes(m.trangThai)) return guiJson(res, 409, { loi: "Tin này đang tạo hoặc đã xong" });
       const b = await docBody(req);
@@ -562,7 +563,7 @@ async function xuLyYeuCau(req, res) {
 
     const mHuy = /^\/api\/tin\/([\w]+)\/huy$/.exec(p);
     if (req.method === "POST" && mHuy) {
-      const m = chat.find((x) => x.id === mHuy[1] && (!req.ngoai || x.nguoi === req.ngoai.ten));
+      const m = chat.find((x) => x.id === mHuy[1] && (!req.ngoai || x.chuViec === req.ngoai.ten));
       const i = hang.indexOf(m);
       if (!m || (m.trangThai !== "cho-duyet" && i < 0)) return guiJson(res, 409, { loi: "Không huỷ được tin đang tạo" });
       if (i >= 0) hang.splice(i, 1);
@@ -578,7 +579,7 @@ async function xuLyYeuCau(req, res) {
   }
 }
 const may = http.createServer(xuLyYeuCau);
-const cuaNgoai = taoCuaNgoai({ DATA, GOC, xuLy: xuLyYeuCau, guiTep, guiJson, docBody, ghi: (chu) => ghiNk("web", chu), doiTrangThai: () => phatQl(), dongKhach: (ten) => { for (const r of khach) if (r.ngoai === ten) r.end(); } });
+const cuaNgoai = taoCuaNgoai({ DATA, GOC, xuLy: xuLyYeuCau, guiTep, guiJson, docBody, ghi: (chu) => ghiNk("web", chu), doiTrangThai: () => phatQl(), dangOnline: () => new Set([...khach].map((r) => r.ngoai).filter(Boolean)), dongKhach: (ten) => { for (const r of khach) if (r.ngoai === ten) r.end(); } });
 
 may.on("error", (e) => {
   if (e.code === "EADDRINUSE") console.error(`Cổng ${CONG} đang bận: Muse Chat đã chạy ở cửa sổ khác. Tắt cửa sổ đó (Ctrl + C) rồi chạy lại.`);

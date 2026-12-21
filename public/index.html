@@ -1497,7 +1497,7 @@ function veRv(r) {
       <div class="hang"><a class="nut chinh" href="/video/${esc(r.video)}" download="${appCua(r)}-${esc(r.ten).slice(0, 40)}.mp4" style="display:inline-flex;align-items:center;text-decoration:none">Tải video</a>
       <button class="nut" data-rv-sua="${r.id}">Sửa lời nói</button><button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button><button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button><span class="demChu">${r.giay || 30} giây</span></div>`;
   }
-  return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"} miền ${{ bac: "Bắc", trung: "Trung" }[r.mien] || "Nam"}${r.nguoi ? ` · ${esc(r.nguoi)}` : ""}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
+  return `<div class="thRv" id="rv-${r.id}"><div class="dau"><div class="nho3">${anh}</div><div><b>${esc(r.ten)}</b><small>${esc(r.luc || "")} · ${r.khung} · giọng ${r.giong === "nam" ? "nam" : "nữ"} miền ${{ bac: "Bắc", trung: "Trung" }[r.mien] || "Nam"}${r.chuViec ? ` · ${esc(r.chuViec)}` : ""}</small></div><span class="nhanTT ${tt[0]}"><i></i>${tt[1]}</span></div>${than}${veCanhRv(r)}</div>`;
 }
 // Trang Review chỉ hiện một việc: việc mở từ Lịch sử (#mini-app/review/<mã>), việc đang chạy, hoặc việc mới nhất chưa cất. Còn lại nằm ở trang Lịch sử.
 const maRv = () => /^#mini-app\/[a-z-]+\/([a-f0-9]+)$/.exec(location.hash)?.[1];

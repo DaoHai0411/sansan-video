@@ -13,11 +13,23 @@ const DUONG_LAM = [/^\/api\/review$/, /^\/api\/review\/[a-f0-9]+\/(chay|xoa|lam-
 const bamPhien = (x) => crypto.createHash("sha256").update(x).digest("hex");
 const bamMk = (mk, muoi) => new Promise((ok, loi) => crypto.scrypt(mk.normalize("NFC"), muoi, 32, { N: 16384, r: 8, p: 1 }, (e, k) => (e ? loi(e) : ok(k))));
 
-export function taoCuaNgoai({ DATA, GOC, xuLy, guiTep, guiJson, docBody, dongKhach = () => {}, ghi = () => {}, doiTrangThai = () => {} }) {
-  const TEP_ND = path.join(DATA, "nguoi-dung.json"), TEP_PHIEN = path.join(DATA, "phien.json"), TEP_CH = path.join(DATA, "cua-ngoai.json"), TEP_PID = path.join(DATA, "cua-ngoai.pid");
+export function taoCuaNgoai({ DATA, GOC, xuLy, guiTep, guiJson, docBody, dongKhach = () => {}, ghi = () => {}, doiTrangThai = () => {}, dangOnline = () => new Set() }) {
+  const TEP_ND = path.join(DATA, "nguoi-dung.json"), TEP_PHIEN = path.join(DATA, "phien.json"), TEP_CH = path.join(DATA, "cua-ngoai.json"), TEP_PID = path.join(DATA, "cua-ngoai.pid"), TEP_VIEC = path.join(DATA, "viec-nguoi.json");
   const doc = (t, md) => { try { return JSON.parse(fs.readFileSync(t, "utf8")); } catch { return md; } };
   const luu = (t, d) => { fs.writeFileSync(`${t}.tmp`, JSON.stringify(d, null, 1)); fs.renameSync(`${t}.tmp`, t); };
   let nd = doc(TEP_ND, []), phien = doc(TEP_PHIEN, {});
+  // Sổ việc của từng người: { tên: { mã việc: { app, ten, luc, xongLuc, ton, lam } } }. Giữ riêng nên họ xoá video khỏi lịch sử thì số đếm vẫn đúng.
+  const viec = doc(TEP_VIEC, {}); for (const v of Object.values(viec)) for (const x of Object.values(v)) x.lam = false;
+  let henLuu = null; const luuSau = () => { henLuu ||= setTimeout(() => { henLuu = null; luu(TEP_VIEC, viec); luu(TEP_ND, nd); }, 2000); };
+  const homNay = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  function vuaThay(ten, bao = false) { const x = nd.find((y) => y.ten === ten); if (!x) return; if (bao || Date.now() - (x.cuoi || 0) > 30_000) { x.cuoi = Date.now(); luuSau(); if (bao) doiTrangThai(); } }
+  // Mỗi phút: người đang mở trang thì cộng một phút online của hôm nay (giữ 31 ngày)
+  setInterval(() => { const on = dangOnline(), n = homNay(); for (const x of nd) if (on.has(x.ten)) { x.cuoi = Date.now(); x.phut ||= {}; x.phut[n] = (x.phut[n] || 0) + 1; for (const k of Object.keys(x.phut).sort().slice(0, -31)) delete x.phut[k]; } if (on.size) { luuSau(); doiTrangThai(); } }, 60_000).unref();
+  function thongKe(x) {
+    const v = Object.values(viec[x.ten] || {}), n = homNay(), app = {}; for (const y of v) app[y.app] = (app[y.app] || 0) + 1;
+    const xong = v.filter((y) => y.xongLuc), dl = v.findLast((y) => y.lam);
+    return { app, tao: v.length, xong: xong.length, xongNay: xong.filter((y) => y.xongLuc.startsWith(n)).length, ton: Math.round(v.reduce((a, y) => a + (y.ton || 0), 0)), lam: dl ? { app: dl.app, ten: dl.ten } : null, gan: v.slice(-6).reverse().map(({ app, ten, luc, xongLuc, lam }) => ({ app, ten, luc, xongLuc, lam })) };
+  }
   const sai = new Map();              // chống dò mật khẩu: "ip|tên" và "ip" → các mốc gõ sai trong 15 phút
   const demSai = (k) => { const v = (sai.get(k) || []).filter((t) => Date.now() - t < 900_000); if (v.length) sai.set(k, v); else sai.delete(k); return v.length; };
   setInterval(() => { for (const k of sai.keys()) demSai(k); }, 300_000).unref();
@@ -25,7 +37,7 @@ export function taoCuaNgoai({ DATA, GOC, xuLy, guiTep, guiJson, docBody, dongKha
   function aiDay(req) {
     const m = /(?:^|;\s*)phien=([\w-]{40,60})(?:;|$)/.exec(req.headers.cookie || ""); if (!m) return null;
     const k = bamPhien(m[1]), p = phien[k]; if (!p) return null;
-    if (p.han < Date.now() || !nd.some((x) => x.ten === p.ten)) { delete phien[k]; luu(TEP_PHIEN, phien); return null; }
+    if (p.han < Date.now() || !nd.some((x) => x.ten === p.ten && !x.khoa)) { delete phien[k]; luu(TEP_PHIEN, phien); return null; }
     return { ten: p.ten, khoa: k };
   }
   const xoaPhien = (ten) => { for (const k in phien) if (phien[k].ten === ten) delete phien[k]; luu(TEP_PHIEN, phien); dongKhach(ten); };
@@ -45,6 +57,7 @@ export function taoCuaNgoai({ DATA, GOC, xuLy, guiTep, guiJson, docBody, dongKha
         if (demSai(k1) >= 5 || demSai(k2) >= 20 || demSai(`|${ten}`) >= 30) return guiJson(res, 429, { loi: "Sai nhiều lần quá, chờ 15 phút rồi thử lại" });
         const x = nd.find((y) => y.ten === ten), tinh = await bamMk(mk, x?.muoi || "khong-co-nguoi-nay");
         if (!x || !crypto.timingSafeEqual(tinh, Buffer.from(x.bam, "hex"))) { for (const k of [k1, k2, `|${ten}`]) sai.set(k, [...(sai.get(k) || []), Date.now()]); return guiJson(res, 401, { loi: "Tên hoặc mật khẩu chưa đúng" }); }
+        if (x.khoa) return guiJson(res, 403, { loi: "Tài khoản đang bị khoá" });
         sai.delete(k1); const ma = crypto.randomBytes(32).toString("base64url");
         for (const k in phien) if (phien[k].han < Date.now()) delete phien[k];
         phien[bamPhien(ma)] = { ten, han: Date.now() + HAN_PHIEN }; luu(TEP_PHIEN, phien); x.vaoLuc = Date.now(); luu(TEP_ND, nd); doiTrangThai();
@@ -54,7 +67,7 @@ export function taoCuaNgoai({ DATA, GOC, xuLy, guiTep, guiJson, docBody, dongKha
       if (!ai) { if (xem && p === "/") { res.writeHead(302, { location: "/dang-nhap", "cache-control": "no-store" }); return res.end(); } return guiJson(res, 401, { loi: "Đăng nhập lại" }); }
       if (!(xem ? DUONG_XEM : DUONG_LAM).some((x) => x.test(p))) return guiJson(res, 404, { loi: "Không có trang này" });
       if (p === "/api/dang-xuat") { delete phien[ai.khoa]; luu(TEP_PHIEN, phien); res.setHeader("set-cookie", "phien=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"); return guiJson(res, 200, { ok: true }); }
-      req.ngoai = { ten: ai.ten };
+      req.ngoai = { ten: ai.ten }; vuaThay(ai.ten);
       return await xuLy(req, res);
     } catch (e) { console.error("Cửa ngoài:", e.message); if (!res.headersSent) guiJson(res, 500, { loi: "Lỗi máy chủ" }); else res.end(); }
   });
@@ -81,7 +94,9 @@ export function taoCuaNgoai({ DATA, GOC, xuLy, guiTep, guiJson, docBody, dongKha
   may.listen(CONG_NGOAI, "127.0.0.1", () => { noi(); });
 
   return {
-    may, trangThai: () => ({ ...tt, nguoi: nd.map((x) => ({ ten: x.ten, luc: x.luc, vaoLuc: x.vaoLuc || null })) }),
+    may, trangThai: () => ({ ...tt, nguoi: ((on) => nd.map((x) => ({ ten: x.ten, luc: x.luc, vaoLuc: x.vaoLuc || null, cuoi: x.cuoi || null, khoa: !!x.khoa, online: on.has(x.ten), phutNay: x.phut?.[homNay()] || 0, ...thongKe(x) })))(dangOnline()) }),
+    vuaThay, ghiViec(ten, { id, ...v }) { const cu = viec[ten]?.[id]; if (cu && JSON.stringify(cu) === JSON.stringify(v)) return; (viec[ten] ||= {})[id] = v; luuSau(); if (!cu || cu.lam !== v.lam || cu.xongLuc !== v.xongLuc) doiTrangThai(); },
+    khoaNguoi(ten, khoa) { const x = nd.find((y) => y.ten === ten); if (!x) return; x.khoa = khoa; luu(TEP_ND, nd); if (khoa) xoaPhien(ten); doiTrangThai(); },
     // Chỉ gọi từ trang Quản lý trên máy này
     async datNguoi(b) {
       const ten = String(b.ten || "").trim().toLowerCase(), mk = String(b.mk || "");

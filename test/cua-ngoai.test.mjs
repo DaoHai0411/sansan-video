@@ -7,7 +7,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 const GOC = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), D = fs.mkdtempSync(path.join(os.tmpdir(), "sansan-thu-")), TRONG = "http://127.0.0.1:5290", NGOAI = "http://127.0.0.1:5291", O = "https://videoai.giauco.vn";
-const viec = (id, nguoi) => ({ id, ten: `Việc ${id}`, nguoi, luc: "2026-12-21 10:00:00", trangThai: "cho-duyet", loi: ["a", "b", "c"], canh: ["1", "2", "3"], anhNguoi: "x.jpg", anhSp: [], khung: "9:16", mien: "nam", giong: "nu" });
+const viec = (id, chuViec) => ({ id, ten: `Việc ${id}`, chuViec, nguoi: "Tóc đen dài", luc: "2026-12-21 10:00:00", trangThai: "cho-duyet", loi: ["a", "b", "c"], canh: ["1", "2", "3"], anhNguoi: "x.jpg", anhSp: [], khung: "9:16", mien: "nam", giong: "nu" });
 fs.writeFileSync(path.join(D, "review.json"), JSON.stringify([viec("aaa1", "hoa"), viec("bbb2", "lan"), viec("ccc3")]));
 fs.writeFileSync(path.join(D, "chat.json"), JSON.stringify([{ id: "t1", vai: "may", trangThai: "cho-duyet", prompt: "x" }]));
 const p = spawn(process.execPath, ["server.mjs"], { cwd: GOC, windowsHide: true, stdio: "ignore", env: { ...process.env, MUSE_DATA_DIR: D, MUSE_CHAT_PORT: "5290", PORT: "5290", MUSE_CONG_NGOAI: "5291", MUSE_CHROME_CHANNEL: "khong-co", QUAN_LY_CHROME: D } });
@@ -39,9 +39,20 @@ test("đã đăng nhập vẫn không tới được trang quản lý, không th
   assert.deepEqual((await (await goi("/api/review", { cookie })).json()).map((x) => x.id), ["aaa1"]);
   const ls = await (await goi("/api/lich-su", { cookie })).json(); assert.deepEqual(ls, { chat: [], hoSo: { ds: [], dangDung: null } });
   for (const u of ["/api/review/bbb2/xoa", "/api/review/ccc3/lam-lai", "/api/tin/t1/tao", "/api/review/ccc3/chay"]) assert.equal((await goi(u, { cookie, du: {} })).status, 404, u);
-  const l = await (await goi("/api/review/aaa1/lam-lai", { cookie, du: {} })).json(); assert.equal(l.nguoi, "hoa"); assert.equal((await (await goi("/api/review", { goc: TRONG })).json()).length, 4);
+  const l = await (await goi("/api/review/aaa1/lam-lai", { cookie, du: {} })).json(); assert.equal(l.chuViec, "hoa"); assert.equal(l.nguoi, "Tóc đen dài"); assert.equal((await (await goi("/api/review", { goc: TRONG })).json()).length, 4);
 });
 test("xoá người dùng hoặc đăng xuất thì văng ra ngay", async () => {
   const a = await vao("hoa", "mat-khau-hoa", "4.4.4.4"); await goi("/api/dang-xuat", { cookie: a.cookie, du: {} }); assert.equal((await goi("/", { cookie: a.cookie })).status, 302);
   const b = await vao("lan", "mat-khau-lan", "4.4.4.4"); await goi("/api/nguoi-dung/xoa", { goc: TRONG, origin: "", du: { ten: "lan" } }); assert.equal((await goi("/api/review", { cookie: b.cookie })).status, 401);
+});
+test("theo dõi người dùng: online, app đã dùng, khoá", async () => {
+  await taoNd("minh", "mat-khau-minh"); const { cookie } = await vao("minh", "mat-khau-minh", "5.5.5.5"), xem = async () => (await (await goi("/api/quan-ly", { goc: TRONG })).json()).web.nguoi.find((x) => x.ten === "minh"), cho = () => new Promise((r) => setTimeout(r, 400));
+  assert.equal((await xem()).online, false); const ac = new AbortController(), sk = await fetch(`${NGOAI}/api/su-kien`, { headers: { cookie }, signal: ac.signal }); await cho();
+  let x = await xem(); assert.equal(x.online, true); assert.ok(Date.now() - x.cuoi < 5000);
+  const anh = { dataUrl: "data:image/png;base64,iVBORw0KGgo=" }; for (const app of ["phong-thuy", "phong-thuy", "nau-an"]) assert.equal((await goi("/api/review", { cookie, du: { app, ten: "thử", soCanh: 1, anhNguoi: anh } })).status, 200);
+  await cho(); x = await xem(); assert.deepEqual(x.app, { "phong-thuy": 2, "nau-an": 1 }); assert.equal(x.tao, 3); assert.equal(x.xong, 0);
+  assert.equal((await (await goi("/api/review", { cookie })).json()).length, 3);
+  ac.abort(); await cho(); assert.equal((await xem()).online, false);
+  await goi("/api/nguoi-dung/khoa", { goc: TRONG, origin: "", du: { ten: "minh", khoa: true } }); assert.equal((await goi("/api/review", { cookie })).status, 401); assert.equal((await vao("minh", "mat-khau-minh", "6.6.6.6")).ma, 403);
+  assert.equal((await goi("/api/nguoi-dung/khoa", { cookie: (await vao("hoa", "mat-khau-hoa", "7.7.7.7")).cookie, du: { ten: "minh", khoa: false } })).status, 404);
 });

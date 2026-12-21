@@ -103,7 +103,7 @@ async function chayNhe(doiSo, tuyChon) {
 }
 const doDai = async (tep) => Number((await chay("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", tep])).trim());
 
-export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDangDung = () => "", chonAcc = () => true, phat, luuAnh, maMoi, gioVN, ghi = () => {} }) {
+export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDangDung = () => "", chonAcc = () => true, phat, luuAnh, maMoi, gioVN, ghi = () => {}, ghiViec = () => {} }) {
   const TEP = path.join(DATA, "review.json");
   const THU_MUC = path.join(DATA, "review");
   fs.mkdirSync(THU_MUC, { recursive: true });
@@ -119,7 +119,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
     }
   }
   const luu = () => { fs.writeFileSync(TEP + ".tmp", JSON.stringify(ds, null, 1)); fs.renameSync(TEP + ".tmp", TEP); };
-  const bao = (r) => { luu(); phat("review", r); };
+  const bao = (r) => { luu(); phat("review", r); if (r.chuViec) ghiViec(r.chuViec, { id: r.id, app: r.app || "review", ten: r.ten, luc: r.luc, xongLuc: r.video ? r.xongLuc : null, ton: r.ton || 0, lam: ["viet-loi", "dang-chay"].includes(r.trangThai) }); };
   luu();
 
   function docKichBanReview(r, j) {
@@ -363,7 +363,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
 
   // Trả true nếu đã xử lý yêu cầu.
   async function xuLy(req, res, p, { guiJson, docBody }) {
-    if (req.method === "GET" && p === "/api/review") { guiJson(res, 200, req.ngoai ? ds.filter((r) => r.nguoi === req.ngoai.ten) : ds); return true; }
+    if (req.method === "GET" && p === "/api/review") { guiJson(res, 200, req.ngoai ? ds.filter((r) => r.chuViec === req.ngoai.ten) : ds); return true; }
 
     if (req.method === "POST" && p === "/api/review") {
       const b = await docBody(req, 60 * 1024 * 1024);
@@ -389,7 +389,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         r.nhac = `nhac.${/wav/.test(m[1]) ? "wav" : /mp4|m4a|aac/.test(m[1]) ? "m4a" : "mp3"}`;
         fs.writeFileSync(path.join(THU_MUC, r.id, r.nhac), Buffer.from(m[2], "base64"));
       }
-      if (req.ngoai) r.nguoi = req.ngoai.ten;
+      if (req.ngoai) r.chuViec = req.ngoai.ten;
       ds.unshift(r); bao(r);
       guiJson(res, 200, r);
       vietLoi(r);
@@ -399,7 +399,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
     const m = /^\/api\/review\/([a-f0-9]+)\/(chay|xoa|lam-lai|sua-loi|chon|viet-lai|dung|tai-lai|tao-lai)$/.exec(p);
     if (req.method === "POST" && m) {
       const r = ds.find((x) => x.id === m[1]);
-      if (!r || (req.ngoai && r.nguoi !== req.ngoai.ten)) { guiJson(res, 404, { loi: "Không thấy video này" }); return true; }
+      if (!r || (req.ngoai && r.chuViec !== req.ngoai.ten)) { guiJson(res, 404, { loi: "Không thấy video này" }); return true; }
       if (m[2] === "dung") {                     // tắt êm; quá 8 giây chưa tắt thì cắt hẳn đúng tiến trình đó
         const c = dangCho.get(r.id);
         if (c) { c.huy = true; dangCho.delete(r.id); r.trangThai = c.tt; if (c.buoc) r.buoc = c.buoc; else delete r.buoc; bao(r); guiJson(res, 200, { ok: true }); return true; }
@@ -444,7 +444,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
         const { ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, canh2, nhac, loi, canh, kichBan, chon, app, soCanh: so, anhDo, anhCanh, anhMon, khungCanh, hieuUng, loiGoc, hien } = r;
         const moi = { id: maMoi(), luc: gioVN(), ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, canh2, loi: [...loi], canh: [...canh], kichBan: structuredClone(kichBan), chon, trangThai: "cho-duyet", ...(app ? { app, soCanh: so, anhDo, anhCanh, anhMon, khungCanh, hieuUng, loiGoc, hien } : {}) };
         if (nhac) { fs.mkdirSync(path.join(THU_MUC, moi.id), { recursive: true }); fs.copyFileSync(path.join(THU_MUC, r.id, nhac), path.join(THU_MUC, moi.id, nhac)); moi.nhac = nhac; }
-        if (req.ngoai) moi.nguoi = req.ngoai.ten;
+        if (req.ngoai) moi.chuViec = req.ngoai.ten;
         ds.unshift(moi); bao(moi);
         guiJson(res, 200, moi); return true;
       }
