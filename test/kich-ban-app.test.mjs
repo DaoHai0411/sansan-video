@@ -17,6 +17,12 @@ test("đọc kịch bản: tự viết thì giữ lời gốc, sai số cảnh t
   assert.throws(() => docKichBanApp(r(), { kichBan: [k, k, k] }));
 });
 test("tả cảnh: có quần áo, đúng lời, nấu ăn cảnh giữa quay tay", () => {
-  const m = moTaApp(r({ anhDo: ["a"] }), 0, "cảnh", "lời nè"); assert.match(m, /Ảnh thứ hai là QUẦN ÁO/); assert.match(m, /"lời nè"/); assert.doesNotMatch(m, /undefined/);
+  const m = moTaApp(r({ anhDo: ["a"] }), 0, "cảnh", "lời nè"); assert.match(m, /Ảnh thứ 2 là QUẦN ÁO/); assert.match(m, /"lời nè"/); assert.doesNotMatch(m, /undefined/);
   assert.match(moTaApp(r({ app: "nau-an" }), 1, "cảnh", "lời"), /không cần thấy mặt/); assert.doesNotMatch(moTaApp(r({ app: "nau-an", soCanh: 2 }), 1, "cảnh", "lời"), /không cần thấy mặt/);
+});
+test("khung cảnh: có chữ, có ảnh, và cảnh sau theo khung hình cảnh trước", () => {
+  const b = { khungCanh: "Phòng trà gỗ có la bàn đồng", boiCanh: ["chỗ khác"] };
+  assert.match(loiDanApp(r(b), 2026), /ĐÃ CHỌN.*Phòng trà gỗ có la bàn đồng/); assert.match(moTaApp(r(b), 0, "c", "l"), /Nơi quay: Phòng trà gỗ/); assert.match(moTaApp(r(b), 0, "c", "l"), /NGỒI sau bàn/);
+  const a = r({ anhDo: ["d"], anhCanh: ["c"], anhSp: ["d", "c"], boiCanh: ["x"] }); assert.match(loiDanApp(a, 2026), /ảnh 2 là khung cảnh nơi quay, ảnh 3 \(cuối cùng\) là người mẫu/); assert.match(moTaApp(a, 0, "c", "l"), /Ảnh thứ 3 là KHUNG CẢNH/);
+  const k = moTaApp(a, 1, "c", "l", true); assert.match(k, /Ảnh thứ 2 là KHUNG HÌNH CẮT TỪ CẢNH TRƯỚC/); assert.doesNotMatch(k, /Ảnh thứ 3|undefined/);
 });

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { CAN, CHI, canChi, cachDocNam, timNam } from "./tuoi.mjs";
+import { CAN, CHI, canChi, cachDocNam, chuHoaNam, timNam } from "./tuoi.mjs";
 
 const GOC = path.dirname(fileURLToPath(import.meta.url));
 const tach = (loi) => String(loi || "").trim().split(/\s+/).filter(Boolean);
@@ -50,15 +50,37 @@ export function timDiem(app, cacLoi, { chuDe = "", hien } = {}) {
   if (app === "dao-ly") return d.map((ds, k) => { if (ds.length) return ds.slice(0, 1); const v = cacLoi[k].split(/[.,;:!?…]+/).map((x) => x.trim()).filter((x) => { const n = tach(x).length; return n >= 5 && n <= 14; }).at(-1); return v ? [{ i: timCum(tach(cacLoi[k]).map(gon), v), dai: tach(v).length, chu: v[0].toUpperCase() + v.slice(1) }] : []; });
   let so = 0; return d.map((ds) => { let hang = 0; return ds.slice(0, 6).map((e) => (e.loai === "buoc" ? { ...e, so: ++so } : { ...e, loai: "nguyen-lieu", hang: hang++ % 4 })); });
 }
+// Nghe lại video để biết chữ nào nói ở giây nào thật (Muse có lúc nói lặp cả câu, đo 21/12 lệch hơn 1 giây). Không nghe được thì trả null, canh theo số tiếng.
+export function ngheLoi(tep, giay = 90) {
+  return new Promise((ok) => {
+    const p = spawn("python", [path.join(GOC, "nghe-loi.py"), tep], { windowsHide: true, env: { ...process.env, PYTHONIOENCODING: "utf8" } }); let ra = "";
+    p.stdout.on("data", (d) => { ra += d; }); const hen = setTimeout(() => p.kill(), giay * 1000);
+    p.on("error", () => { clearTimeout(hen); ok(null); }); p.on("close", (m) => { clearTimeout(hen); try { ok(m === 0 ? JSON.parse(ra) : null); } catch { ok(null); } });
+  });
+}
+const khongDau = (x) => gon(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+// Ghép dãy chữ trong lời với dãy chữ nghe được: moc[cảnh][chữ] = giây. Chữ nghe sai thì lấy giữa hai chữ đã khớp hai bên. Khớp dưới nửa thì bỏ.
+export function mocTuNghe(cacLoi, nghe) {
+  if (!nghe?.length) return null;
+  const loi = cacLoi.flatMap((l, n) => tach(l).map((x, i) => ({ n, i, x: khongDau(x) }))), b = [];
+  nghe.forEach(([x, t], k) => { const c = tach(chuHoaNam(x.replace(/[.,!?]+$/, ""))), sau = nghe[k + 1]?.[1] ?? t + .3; c.forEach((y, j) => b.push({ x: khongDau(y), t: t + (sau - t) * j / c.length })); });
+  const N = loi.length, M = b.length, S = Array.from({ length: N + 1 }, () => new Float32Array(M + 1)), giong = (a, c) => (a === c ? 2 : a && c && a[0] === c[0] && Math.abs(a.length - c.length) < 2 ? .4 : -1);
+  for (let i = N - 1; i >= 0; i--) for (let j = M - 1; j >= 0; j--) S[i][j] = Math.max(S[i + 1][j + 1] + giong(loi[i].x, b[j].x), S[i + 1][j] - .3, S[i][j + 1] - .05);
+  let i = 0, j = 0, khop = 0; const moc = cacLoi.map((l) => Array(tach(l).length).fill(null));
+  while (i < N && j < M) { const g = giong(loi[i].x, b[j].x); if (g > 0 && S[i][j] <= S[i + 1][j + 1] + g + 1e-4) { moc[loi[i].n][loi[i].i] = b[j].t; if (g === 2) khop++; i++; j++; } else if (S[i][j] <= S[i][j + 1] - .05 + 1e-4) j++; else i++; }
+  if (khop < N / 2) return null;
+  for (const ds of moc) ds.forEach((v, k) => { if (v !== null) return; let a = k - 1, c = k + 1; while (c < ds.length && ds[c] === null) c++; if (a >= 0 && ds[a] !== null) ds[k] = c < ds.length ? ds[a] + (ds[c] - ds[a]) / (c - a) : ds[a] + .28; });
+  return moc;
+}
 // Chữ thứ i nói ở giây nào: chia đều theo số tiếng trên phần có tiếng nói, bỏ qua các khoảng lặng. canh: [{ loi, lang: [[đầu, cuối]], cuoi, dau, batDau, dai }]
-export function canhGio(app, diem, canh, dVideo) {
+export function canhGio(app, diem, canh, dVideo, moc = null) {
   const ds = [];
   canh.forEach((k, n) => {
     const tieng = []; let a = 0; for (const [s, e] of [...k.lang, [k.cuoi, k.cuoi]]) { if (Math.min(s, k.cuoi) - a > .05) tieng.push([a, Math.min(s, k.cuoi)]); a = Math.max(a, e); if (a >= k.cuoi) break; }
     const V = tieng.reduce((x, [s, e]) => x + e - s, 0), N = tach(k.loi).length || 1;
     const giay = (i) => { let v = V * i / N; for (const [s, e] of tieng) { if (v <= e - s) return s + v; v -= e - s; } return k.cuoi; };
     const het = k.batDau + k.dai;
-    for (const e of diem[n] || []) { const tu = k.batDau + giay(e.i) - k.dau - .12; ds.push({ ...e, tu: Math.max(.05, tu), keo: giay(e.i + e.dai) - giay(e.i), het }); }
+    for (const e of diem[n] || []) { const uoc = (i) => k.batDau + giay(i) - k.dau, that = (i) => moc?.[n]?.[i] ?? uoc(i), tu = that(e.i); ds.push({ ...e, tu: Math.max(.05, tu - .12), keo: Math.max(.2, that(e.i + e.dai) - tu), het }); }
   });
   ds.sort((a, b) => a.tu - b.tu);
   if (app === "phong-thuy") {

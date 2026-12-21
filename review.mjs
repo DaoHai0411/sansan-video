@@ -5,8 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { MIEN, taGiong } from "./giong.mjs";
-import { APP, chiaLoi, loiDanApp, docKichBanApp, canhMacDinhApp, moTaApp } from "./kich-ban-app.mjs";
-import { timDiem, canhGio, veLenVideo } from "./hieu-ung.mjs";
+import { APP, chiaLoi, loiDanApp, docKichBanApp, canhMacDinhApp, moTaApp, laTay } from "./kich-ban-app.mjs";
+import { timDiem, canhGio, ngheLoi, mocTuNghe, veLenVideo } from "./hieu-ung.mjs";
 import { chuHoaNam } from "./tuoi.mjs";
 
 // Đồng bộ 3 cảnh: ba clip tạo riêng nên mỗi clip phải nhận y nguyên một đoạn tả người, đồ mặc, nơi quay, giọng (19/12: không có đoạn này thì cảnh 1 vest đen, cảnh 3 đồ kem).
@@ -95,6 +95,12 @@ function chay(lenh, doiSo, { hetGioMs = 300_000, cwd, gomLoi = false } = {}) {
     p.on("close", (ma) => { clearTimeout(hen); ma === 0 ? ok(gomLoi ? ra + e : ra) : loi(new Error((e || ra || `${lenh} thoát mã ${ma}`).trim().split("\n").slice(-3).join(" ").slice(0, 400))); });
   });
 }
+async function chayNhe(doiSo, tuyChon) {
+  for (let lan = 1; ; lan++) {
+    try { return await chay("ffmpeg", ["-filter_complex_threads", "2", ...doiSo], tuyChon); }
+    catch (e) { if (lan >= 4 || !/allocate memory|error code: -12|Resource temporarily/i.test(e.message)) throw /allocate memory|code: -12/i.test(e.message) ? new Error("Máy đang hết bộ nhớ, đóng bớt phần mềm rồi bấm Chạy tiếp") : e; await new Promise((r) => setTimeout(r, 15_000)); }
+  }
+}
 const doDai = async (tep) => Number((await chay("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", tep])).trim());
 
 export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDangDung = () => "", chonAcc = () => true, phat, luuAnh, maMoi, gioVN }) {
@@ -129,13 +135,13 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
     try {
       const thuMuc = path.join(THU_MUC, r.id), tep = path.join(thuMuc, "hoi.json");
       fs.mkdirSync(thuMuc, { recursive: true });
-      fs.writeFileSync(tep, JSON.stringify({ tin: r.app ? loiDanApp(r, Number(gioVN().slice(0, 4))) : loiDan(r), anh: [...r.anhSp, ...(r.dongBo ? [r.anhNguoi] : [])].map((a) => path.join(THU_MUC_ANH, a)) }));
+      fs.writeFileSync(tep, JSON.stringify({ tin: r.app ? loiDanApp(r, Number(gioVN().slice(0, 4))) : loiDan(r), anh: [...r.anhSp, ...(r.dongBo || r.app ? [r.anhNguoi] : [])].map((a) => path.join(THU_MUC_ANH, a)) }));
       const { kq } = await taoVideo(["hoi", tep], { ten: r.ten, choDong: (c) => { if (c) r.buocPhu = "cho-dong"; else delete r.buocPhu; bao(r); } });
       if (kq.status !== "ok") throw new Error(kq.error?.detail || "Muse lỗi");
       const j = kq.tra;
       const kb = r.app ? docKichBanApp(r, j) : docKichBanReview(r, j);
       r.kichBan = kb;
-      for (const k of ["nguoi", "doMac"]) if (r.dongBo && j[k]) r[k] = String(j[k]).trim().replace(/\.$/, "").slice(0, 300);
+      for (const k of ["nguoi", "doMac"]) if ((r.dongBo || r.app) && j[k]) r[k] = String(j[k]).trim().replace(/\.$/, "").slice(0, 300);
     } catch (e) {
       if (r.app) { r.kichBan = r.loiGoc ? [canhMacDinhApp(r)] : []; r.canhBao = r.loiGoc ? "Muse chưa tả được cảnh, đang dùng cảnh có sẵn" : "Muse chưa viết được, bấm Viết 3 hướng khác để thử lại"; }
       else {
@@ -180,8 +186,19 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       const thuMuc = path.join(THU_MUC, r.id);
       fs.mkdirSync(thuMuc, { recursive: true });
       const noi = noiCua(r);
+      // App mới, bật Đồng bộ: làm một cảnh trước, lấy khung hình cảnh đó làm ảnh mẫu cho các cảnh còn lại ⇒ cùng tóc, cùng đồ, cùng phòng (anh Hải 21/12)
+      const dongHinh = r.app && r.dongBo && soCanh(r) > 1, tepKhung = path.join(thuMuc, "khung.jpg");
+      const coClip = (i) => r.clip[i] && fs.existsSync(path.join(THU_MUC_VIDEO, r.clip[i]));
+      let khung = false;
+      const layKhung = async (con) => {
+        if (!dongHinh) return;
+        const m = dsCanh(r).filter((i) => coClip(i) && !con.includes(i)).sort((a, b) => laTay(r, a) - laTay(r, b))[0];
+        khung = m !== undefined;
+        if (khung) await chay("ffmpeg", ["-v", "error", "-y", "-ss", "1.5", "-i", path.join(THU_MUC_VIDEO, r.clip[m]), "-frames:v", "1", "-q:v", "2", tepKhung]);
+      };
+      const anhCanh = () => (khung ? [anh[0], tepKhung, ...(r.anhMon || []).map((a) => path.join(THU_MUC_ANH, a))] : anh).slice(0, 4);
       const thieu = () => dsCanh(r).filter((i) => (!mot || i === chi) && !(r.clip[i] && fs.existsSync(path.join(THU_MUC_VIDEO, r.clip[i]))));
-      const moTaCanh = (i, canh = r.canh[i], loi = noi[i], tay = i === 1 && r.canh2 !== "nguoi") => r.app ? moTaApp(r, i, canh, loi) : [
+      const moTaCanh = (i, canh = r.canh[i], loi = noi[i], tay = i === 1 && r.canh2 !== "nguoi") => r.app ? moTaApp(r, i, canh, loi, khung) : [
         `Ảnh đính kèm thứ nhất là người mẫu: giữ đúng khuôn mặt, kiểu tóc. ${r.anhSp.length > 1 ? `${r.anhSp.length} ảnh sau` : "Ảnh thứ hai"} là sản phẩm "${r.ten}": giữ đúng bao bì, nhãn chữ, màu sắc, hình dáng.`,
         tay ? "Cảnh này chỉ cần sản phẩm và bàn tay, không cần thấy mặt người mẫu." : "",
         canh,
@@ -205,9 +222,13 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
           con = con.filter((i) => r.canhUrl?.[i] && r.canhAcc?.[i] === acc);      // lấy clip có sẵn của acc này trước, cảnh còn lại để vòng sau
         } else for (const i of con) if (r.canhUrl) r.canhUrl[i] = null;             // không rõ của acc nào thì không dùng được
         const chiLay = !!acc;
+        if (!chiLay) {
+          await layKhung(con);
+          if (dongHinh && !khung && con.length > 1) { for (const i of con.slice(1)) r.canhTt[i] = "cho-luot"; con = con.slice(0, 1); bao(r); }
+        }
         if (taiLai && !chiLay) throw new Error("Cảnh này chưa có clip trên Muse để tải");
         const tepCanh = path.join(thuMuc, "canh.json");
-        const ghiCanh = () => fs.writeFileSync(tepCanh, JSON.stringify(con.map((i) => ({ so: i + 1, moTa: chiLay ? moTaCanh(i, r.canhGui?.[i], r.loiGui?.[i]) : moTaCanh(i), anh: anh.slice(0, 4), url: r.canhUrl?.[i] || undefined, boQua: r.canhUrl?.[i] ? undefined : r.chatCu })), null, 1));      // boQua: tạo mới thì không nhận nhầm đoạn chat cũ cùng lời (20/12)
+        const ghiCanh = () => fs.writeFileSync(tepCanh, JSON.stringify(con.map((i) => ({ so: i + 1, moTa: chiLay ? moTaCanh(i, r.canhGui?.[i], r.loiGui?.[i]) : moTaCanh(i), anh: anhCanh(), url: r.canhUrl?.[i] || undefined, boQua: r.canhUrl?.[i] ? undefined : r.chatCu })), null, 1));      // boQua: tạo mới thì không nhận nhầm đoạn chat cũ cùng lời (20/12)
         ghiCanh();
         const phu = (v) => { if (v) r.buocPhu = v; else delete r.buocPhu; r.batDau = Date.now(); bao(r); };
         const { kq } = await taoVideo(["nhieu-video", tepCanh, "--khung", r.khung, "--giay", "10", "--ra", THU_MUC_VIDEO, ...(doDuong ? ["--do-duong"] : []), ...(taiLai ? ["--chi-tai"] : [])], {
@@ -268,7 +289,7 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
 
       const [W, H] = KICH_THUOC[r.khung] || KICH_THUOC["9:16"];
       const vao = [];
-      for (const c of r.clip) vao.push("-i", path.join(THU_MUC_VIDEO, c));
+      for (const c of r.clip) vao.push("-threads", "2", "-i", path.join(THU_MUC_VIDEO, c));
       const batDau = dClip.map((_, i) => dClip.slice(0, i).reduce((a, b) => a + b - CHUYEN, 0));
       const loc = r.clip.flatMap((_, i) => [
         `[${i}:v]trim=start=${dau[i].toFixed(3)}:duration=${dClip[i].toFixed(3)},setpts=PTS-STARTPTS,scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=24,setsar=1,format=yuv420p[v${i}]`,
@@ -283,12 +304,12 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       } else loc.push(`${tiengs}amix=inputs=${N}:duration=longest:normalize=0,alimiter=limit=0.9[a]`);
       const coHu = r.app && r.hieuUng !== false;      // ghép ra bản nền trước, rồi vẽ hiệu ứng đè lên
       const ra = path.join(THU_MUC_VIDEO, `${r.app || "review"}-${r.id}-${Date.now().toString(36)}.mp4`);
-      await chay("ffmpeg", ["-v", "error", "-y", ...vao, "-filter_complex", loc.join(";"), "-map", "[v]", "-map", "[a]",
+      await chayNhe(["-v", "error", "-y", ...vao, "-filter_complex", loc.join(";"), "-map", "[v]", "-map", "[a]",
         "-t", dVideo.toFixed(3), "-c:v", "libx264", "-crf", coHu ? "14" : "19", "-preset", "veryfast", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", coHu ? path.join(thuMuc, "nen.mp4") : ra],
         { hetGioMs: 600_000 });
       if (coHu) {
         r.buoc = "hieu-ung"; r.batDau = Date.now(); bao(r);
-        const diem = canhGio(r.app, timDiem(r.app, noi, { chuDe: r.ten, hien: r.hien }), dem.map((x, i) => ({ ...x, batDau: batDau[i] })), dVideo);
+        const diem = canhGio(r.app, timDiem(r.app, noi, { chuDe: r.ten, hien: r.hien }), dem.map((x, i) => ({ ...x, batDau: batDau[i] })), dVideo, mocTuNghe(noi, await ngheLoi(path.join(thuMuc, "nen.mp4"))));
         await veLenVideo({ app: r.app, diem, vao: path.join(thuMuc, "nen.mp4"), ra, W, H, dai: dVideo });
         fs.rmSync(path.join(thuMuc, "nen.mp4"), { force: true });
       }
@@ -328,11 +349,12 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       if (loiGoc && soChu(loiGoc) > so * CHU_TOI_DA) { guiJson(res, 400, { loi: `Lời dài ${soChu(loiGoc)} chữ, ${so * 10} giây nói được tối đa ${so * CHU_TOI_DA} chữ. ${so < 3 ? "Chọn thời lượng dài hơn hoặc cắt bớt lời" : "Anh cắt bớt lời"}` }); return true; }
       if (loiGoc && soChu(loiGoc) < so * 8) { guiJson(res, 400, { loi: `Lời mới có ${soChu(loiGoc)} chữ, ít quá so với ${so * 10} giây. Chọn thời lượng ngắn hơn hoặc viết thêm` }); return true; }
       const [anhNguoi] = luuAnh([b.anhNguoi]);
-      const anhDo = app ? luuAnh((b.anhDo || []).slice(0, app === "nau-an" ? 1 : 2)) : [], anhMon = app === "nau-an" ? luuAnh((b.anhMon || []).slice(0, 2)) : [];
-      const anhSp = app ? [...anhDo, ...anhMon] : luuAnh(b.anhSp.slice(0, 3));
+      const anhCanh = app ? luuAnh((b.anhCanh || []).slice(0, 1)) : [], anhMon = app === "nau-an" ? luuAnh((b.anhMon || []).slice(0, 1)) : [];
+      const anhDo = app ? luuAnh((b.anhDo || []).slice(0, app === "nau-an" ? 1 : 2)) : [], khungCanh = app ? String(b.khungCanh || "").replace(/\s+/g, " ").trim().replace(/\.$/, "").slice(0, 500) : "";
+      const anhSp = app ? [...anhDo, ...anhCanh, ...anhMon] : luuAnh(b.anhSp.slice(0, 3));
       const r = { id: maMoi(), luc: gioVN(), ten,
-        giong: b.giong === "nam" ? "nam" : "nu", mien: MIEN[b.mien] ? b.mien : "nam", khung: b.khung === "16:9" ? "16:9" : "9:16", anhNguoi, anhSp, dongBo: app ? true : b.dongBo !== false, trangThai: "viet-loi",
-        ...(app ? { app, soCanh: so, anhDo, anhMon, hieuUng: b.hieuUng !== false, ...(loiGoc ? { loiGoc: chiaLoi(loiGoc, so, CHU_TOI_DA) } : {}) } : {}) };
+        giong: b.giong === "nam" ? "nam" : "nu", mien: MIEN[b.mien] ? b.mien : "nam", khung: b.khung === "16:9" ? "16:9" : "9:16", anhNguoi, anhSp, dongBo: b.dongBo !== false, trangThai: "viet-loi",
+        ...(app ? { app, soCanh: so, anhDo, anhCanh, anhMon, khungCanh, hieuUng: b.hieuUng !== false, ...(loiGoc ? { loiGoc: chiaLoi(loiGoc, so, CHU_TOI_DA) } : {}) } : {}) };
       if (b.nhac?.dataUrl) {
         const m = /^data:audio\/(mpeg|mp3|wav|x-wav|mp4|x-m4a|aac);base64,(.+)$/.exec(b.nhac.dataUrl);
         if (!m) { guiJson(res, 400, { loi: "Nhạc nền phải là MP3/WAV/M4A" }); return true; }
@@ -391,8 +413,8 @@ export function taoAppReview({ DATA, THU_MUC_VIDEO, THU_MUC_ANH, taoVideo, accDa
       }
       if (m[2] === "lam-lai") {                  // bản mới cùng ảnh, lời và cảnh; bản cũ giữ nguyên
         if (!r.loi?.length || r.trangThai === "dang-chay") { guiJson(res, 409, { loi: "Video này đang chạy, chờ xong rồi làm lại" }); return true; }
-        const { ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, canh2, nhac, loi, canh, kichBan, chon, app, soCanh: so, anhDo, anhMon, hieuUng, loiGoc, hien } = r;
-        const moi = { id: maMoi(), luc: gioVN(), ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, canh2, loi: [...loi], canh: [...canh], kichBan: structuredClone(kichBan), chon, trangThai: "cho-duyet", ...(app ? { app, soCanh: so, anhDo, anhMon, hieuUng, loiGoc, hien } : {}) };
+        const { ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, canh2, nhac, loi, canh, kichBan, chon, app, soCanh: so, anhDo, anhCanh, anhMon, khungCanh, hieuUng, loiGoc, hien } = r;
+        const moi = { id: maMoi(), luc: gioVN(), ten, giong, mien, khung, anhNguoi, anhSp, dongBo, nguoi, doMac, boiCanh, canh2, loi: [...loi], canh: [...canh], kichBan: structuredClone(kichBan), chon, trangThai: "cho-duyet", ...(app ? { app, soCanh: so, anhDo, anhCanh, anhMon, khungCanh, hieuUng, loiGoc, hien } : {}) };
         if (nhac) { fs.mkdirSync(path.join(THU_MUC, moi.id), { recursive: true }); fs.copyFileSync(path.join(THU_MUC, r.id, nhac), path.join(THU_MUC, moi.id, nhac)); moi.nhac = nhac; }
         ds.unshift(moi); bao(moi);
         guiJson(res, 200, moi); return true;

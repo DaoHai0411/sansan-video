@@ -5,8 +5,8 @@ import { duKien } from "./tuoi.mjs";
 
 export const APP = {
   "phong-thuy": { oTen: "chủ đề", chu: [30, 34], nghe: "người chia sẻ kiến thức phong thủy, tử vi dân gian",
-    noi: "nơi quay hợp chủ đề và ấm cúng: phòng khách có bàn trà gỗ và cây xanh, bàn làm việc gọn, hiên nhà có chậu kim ngân, phòng ngủ sáng… Không bày bàn thờ, không nhang khói, không áo thầy cúng",
-    canh: "người mẫu nói chuyện với máy quay từ ngực trở lên, tay ra hiệu theo lời; phần dưới khung hình để thoáng vì sẽ đặt hình minh họa vào đó",
+    noi: "nơi quay hợp chủ đề và ấm cúng: phòng khách có bàn trà gỗ và cây xanh, bàn làm việc gọn, hiên nhà có chậu kim ngân, phòng ngủ sáng… Có bàn phong thủy bày vài món gọn gàng. Không bàn thờ, không nhang khói, không áo thầy cúng",
+    canh: "người mẫu ngồi sau bàn phong thủy, nói chuyện với máy quay, tay ra hiệu theo lời, có lúc chỉ hoặc chạm nhẹ vào một món trên bàn hợp với lời",
     loi: (r, nam) => { const d = duKien(r.ten, nam); return `DỮ KIỆN ĐÃ TÍNH SẴN, chỉ được dùng đúng những điều này khi nói về tuổi, mệnh, con giáp, hướng, màu; KHÔNG tự tính, KHÔNG nói điều trái với bảng này:
 ${d.chu}
 Đoạn đầu trả lời thẳng vào câu hỏi hoặc gợi tò mò đúng câu hỏi đó; các đoạn sau nói rõ từng ý, có lý do ngắn gọn.
@@ -14,7 +14,7 @@ Nhắc con giáp thì viết hoa và có chữ "tuổi" phía trước (tuổi Q
 Nói rõ một lần đây là theo quan niệm dân gian. KHÔNG hứa chắc giàu có, khỏi bệnh, đổi vận; KHÔNG dọa xui rủi, chết chóc, ly tan; tuổi kỵ thì nói nhẹ nhàng là nên nhường nhịn, tìm hiểu kỹ. KHÔNG bán vật phẩm.`; } },
   "dao-ly": { oTen: "chủ đề", chu: [26, 31], nghe: "người từng trải, kể chuyện đời và chiêm nghiệm",
     noi: "nơi quay yên tĩnh, có chiều sâu: hiên nhà lúc chiều, quán cà phê vắng, bờ sông hoàng hôn, bên cửa sổ có mưa, ghế đá công viên…",
-    canh: "người mẫu ngồi hoặc đứng nói chậm rãi với máy quay, ánh mắt chân thành, có lúc nhìn xa rồi quay lại ống kính; phần dưới khung hình để thoáng vì sẽ đặt chữ vào đó",
+    canh: "người mẫu ngồi hoặc đứng nói chậm rãi với máy quay, ánh mắt chân thành, có lúc nhìn xa rồi quay lại ống kính",
     loi: () => `Đoạn đầu mở bằng một tình huống đời thật rất cụ thể, ai nghe cũng thấy mình trong đó; đoạn cuối chốt bằng một câu đắt, ngắn, dễ nhớ.
 Nói như người trong nhà tâm sự, không lên lớp, không ra lệnh "hãy", "phải"; không chép câu nói nổi tiếng, không gán câu nói cho nhân vật có thật.
 "hien" của mỗi đoạn: đúng 1 mục là câu hoặc vế đắt nhất trong đoạn đó, 5–14 chữ, "khi" chép nguyên văn từ "loi", "chu" giống hệt "khi" và viết hoa chữ đầu, "loai": "cau".` },
@@ -38,14 +38,18 @@ export function chiaLoi(chu, n, max = 36) {
   return cat.map((b) => { const x = tu.slice(a, b).join(" "); a = b; return x; });
 }
 
-const taAnh = (r) => { const ds = []; let n = 0; if (r.anhDo?.length) ds.push(`${r.anhDo.length > 1 ? `Ảnh 1 đến ${n = r.anhDo.length}` : `Ảnh ${n = 1}`} là quần áo muốn mặc`); if (r.anhMon?.length) ds.push(`${r.anhMon.length > 1 ? `ảnh ${n + 1} và ${n + 2}` : `ảnh ${n + 1}`} là món ăn thành phẩm`); ds.push("ảnh CUỐI CÙNG là người mẫu"); return `${ds.join(", ")}.`; };
+// Ảnh gửi kèm: quần áo, khung cảnh, món ăn. Lúc viết kịch bản thì ảnh người mẫu để cuối, lúc tạo clip thì để đầu.
+const TEN_VAI = { do: "quần áo muốn mặc", canh: "khung cảnh nơi quay", mon: "món ăn thành phẩm" };
+export const vaiAnh = (r) => [...(r.anhDo || []).map(() => "do"), ...(r.anhCanh || []).map(() => "canh"), ...(r.anhMon || []).map(() => "mon")];
+const taAnh = (r) => { const v = vaiAnh(r); return v.length ? `Có ${v.length + 1} ảnh đính kèm: ${v.map((x, i) => `ảnh ${i + 1} là ${TEN_VAI[x]}`).join(", ")}, ảnh ${v.length + 1} (cuối cùng) là người mẫu. Nhìn kỹ từng ảnh rồi mới tả.` : "Tin này có MỘT ảnh đính kèm: đó là người mẫu. Nhìn kỹ ảnh rồi mới tả."; };
+const NGOI = (r) => (r.app === "phong-thuy" ? "Người mẫu NGỒI sau bàn, mặt bàn và đồ trên bàn nằm ở phía trước, thấy rõ; ngồi yên một chỗ suốt video, không đứng dậy, không đi lại." : "");
 export function loiDanApp(r, namNay) {
   const a = APP[r.app], n = r.soCanh, m = MIEN[r.mien] || MIEN.nam, [it, nhieu] = a.chu, tuViet = !!r.loiGoc;
   const canh = r.app === "nau-an" ? (n === 3 ? "cảnh 1 người mẫu đứng ở bếp cạnh nguyên liệu nói với máy quay; cảnh 2 cận cảnh BÀN TAY đang nấu đúng bước trong lời, thấy rõ đồ ăn trong nồi chảo, không thấy mặt; cảnh 3 người mẫu cầm hoặc đứng cạnh món đã xong, mỉm cười" : "người mẫu vừa nấu vừa nói với máy quay, thấy rõ nguyên liệu hoặc món ăn đúng với lời; cảnh cuối thấy món đã xong") : `mỗi cảnh ${a.canh}`;
   return `Chỉ trả lời bằng chữ: KHÔNG tạo video, KHÔNG tạo ảnh, KHÔNG tạo tệp, không hỏi lại. Viết ngay trong tin trả lời này.
 Bạn là ${a.nghe}, viết kịch bản video ${n * 10} giây kiểu TikTok/Reels, người mẫu ${r.giong === "nam" ? "nam" : "nữ"} tự nói trước máy quay.
 ${r.app === "nau-an" ? "Tên món" : "Chủ đề"}: ${r.ten}
-${taAnh(r)} Tả người mẫu và bộ đồ để các cảnh quay giống hệt nhau, chỉ tả cái thấy rõ trong ảnh.
+${taAnh(r)} Tả người mẫu và bộ đồ để các cảnh quay giống hệt nhau. Chỉ tả ĐÚNG cái thấy trong ảnh (tóc thẳng hay xoăn, dài tới đâu, áo màu gì, kiểu gì), không đoán, không tô thêm; bỏ qua đồ vật đang cầm.
 ${tuViet ? `LỜI NÓI ĐÃ CÓ SẴN, GIỮ NGUYÊN TỪNG CHỮ, không sửa, không thêm bớt:
 ${r.loiGoc.map((x, i) => `Đoạn ${i + 1}: "${x}"`).join("\n")}
 Việc của bạn là tả cảnh quay hợp với từng đoạn${r.app === "phong-thuy" ? "" : ` và điền "hien"`}. Chỉ trả về 1 hướng.` : `Viết 3 HƯỚNG kịch bản khác hẳn nhau về cách mở đầu và góc nhìn. ${m.viet}
@@ -53,12 +57,12 @@ Lời nói:
 ${a.loi(r, namNay)}`}
 ${tuViet && r.app !== "phong-thuy" ? a.loi(r, namNay).split("\n").at(-1) : ""}
 Trả về DUY NHẤT một JSON đúng cú pháp, đặt trong khối mã, dạng:
-{"nguoi": "kiểu tóc, màu tóc, trang điểm, 10–20 chữ", "doMac": "${r.anhDo?.length ? "từng món trong ảnh quần áo muốn mặc" : "từng món người mẫu đang mặc"}: loại, màu, kiểu cổ, kiểu tay, chi tiết, 15–35 chữ", "kichBan": [{"ten": "tên hướng, 2–4 chữ", "boiCanh": ["nơi quay cảnh 1: ở đâu, phía sau có gì, ánh sáng từ đâu, 15–30 chữ"${n > 1 ? ", …" : ""}], ${tuViet ? "" : `"loi": ["đoạn 1"${n > 1 ? ", …" : ""}], `}"canh": ["cảnh 1"${n > 1 ? ", …" : ""}]${r.app === "phong-thuy" ? "" : `, "hien": [[{"khi": "cụm chữ trong đoạn 1", "chu": "chữ hiện lên", "loai": "…"}]${n > 1 ? ", …" : ""}]`}}${tuViet ? "" : ", …đủ 3 hướng"}]}
-Mỗi mảng "boiCanh", "canh"${tuViet ? "" : `, "loi"`}${r.app === "phong-thuy" ? "" : `, "hien"`} có ĐÚNG ${n} phần tử.
+{"nguoi": "kiểu tóc, màu tóc, trang điểm, 10–20 chữ", "doMac": "${r.anhDo?.length ? "từng món trong ảnh quần áo muốn mặc" : "từng món người mẫu đang mặc"}: loại, màu, kiểu cổ, kiểu tay, chi tiết, 15–35 chữ", "kichBan": [{"ten": "tên hướng, 2–4 chữ", "boiCanh": "MỘT nơi quay duy nhất cho cả video: phòng gì hoặc chỗ nào, màu tường, từng đồ vật phía sau và nằm bên nào, ánh sáng từ đâu, 25–40 chữ", ${tuViet ? "" : `"loi": ["đoạn 1"${n > 1 ? ", …" : ""}], `}"canh": ["cảnh 1"${n > 1 ? ", …" : ""}]${r.app === "phong-thuy" ? "" : `, "hien": [[{"khi": "cụm chữ trong đoạn 1", "chu": "chữ hiện lên", "loai": "…"}]${n > 1 ? ", …" : ""}]`}}${tuViet ? "" : ", …đủ 3 hướng"}]}
+Mỗi mảng "canh"${tuViet ? "" : `, "loi"`}${r.app === "phong-thuy" ? "" : `, "hien"`} có ĐÚNG ${n} phần tử.
 ${tuViet ? "" : `Mỗi đoạn "loi" nói trong một cảnh 10 giây, BẮT BUỘC từ ${it} đến ${nhieu} chữ (mỗi tiếng là một chữ), ít hơn thì clip bị im lặng, nhiều hơn thì nói không kịp. Đếm lại từng đoạn trước khi trả lời.
 Lời là LỜI NÓI MIỆNG, mỗi đoạn là một mạch nói liền hơi, các ý nối bằng từ nối (mà, thì, tại vì, nên là…), không câu cụt, không dấu ba chấm, tối đa 3 dấu phẩy. Các đoạn nối nhau thành một câu chuyện. Số viết bằng chữ. Không dùng từ tiếng Anh. Không nghe như đọc quảng cáo.
 Ví dụ giọng kể đúng kiểu (chỉ học cách nói, đừng chép): "${m.mau}"
-`}"canh" là mô tả cho AI tạo clip 10 giây: ${canh}. Mỗi cảnh 1–2 câu: hành động, ánh sáng, chuyển động máy quay, khớp với lời của đoạn đó. Nơi quay: ${a.noi}; các cảnh nên cùng một nơi, đổi góc máy.
+`}"canh" là mô tả cho AI tạo clip 10 giây: ${canh}. Mỗi cảnh 1–2 câu: hành động, ánh sáng, chuyển động máy quay, khớp với lời của đoạn đó. Nơi quay: ${a.noi}. ${r.khungCanh ? `Nơi quay ĐÃ CHỌN, "boiCanh" chép lại đúng ý này, không đổi: ${r.khungCanh}.` : r.anhCanh?.length ? `Nơi quay ĐÃ CHỌN là đúng chỗ trong ảnh khung cảnh, "boiCanh" tả lại ảnh đó thật kỹ: đồ vật nào nằm bên nào, màu gì.` : `Tự nghĩ khung cảnh đẹp, hợp với chủ đề và từng hướng${r.app === "phong-thuy" ? ", BẮT BUỘC có bàn phong thủy: kể rõ 4–6 món trên bàn (la bàn phong thủy, tượng linh vật nhỏ, ấm trà, cây nhỏ, đá, sách cổ…), món nào nằm bên nào" : ""}; "boiCanh" được dài tới 60 chữ.`} ${NGOI(r)} Mọi cảnh ở đúng nơi ghi trong "boiCanh", "canh" không tả lại nơi quay.
 "canh" KHÔNG nhắc quần áo, kiểu tóc, không nhắc chữ hay hình vẽ trên màn hình. Chỉ in ra JSON, không thêm câu nào khác.`.replace(/\n{2,}/g, "\n");
 }
 
@@ -71,27 +75,30 @@ export function docKichBanApp(r, j) {
 }
 export function canhMacDinhApp(r) {
   const noi = { "phong-thuy": "Phòng khách ấm cúng có bàn trà gỗ, cây xanh phía sau, ánh sáng dịu từ cửa sổ bên trái", "dao-ly": "Hiên nhà yên tĩnh buổi chiều, phía sau có cây xanh, nắng vàng nhạt chiếu nghiêng", "nau-an": "Gian bếp gia đình sáng sủa, phía sau có kệ gia vị và rổ rau, ánh sáng ban ngày" }[r.app];
-  return { ten: "Lời tự viết", loi: [...r.loiGoc], boiCanh: [noi], hien: docHien(null, r.soCanh),
+  return { ten: "Lời tự viết", loi: [...r.loiGoc], boiCanh: [r.khungCanh || noi], hien: docHien(null, r.soCanh),
     canh: r.loiGoc.map((_, i) => (laTay(r, i) ? `Cận cảnh bàn tay đang nấu món ${r.ten} trong nồi chảo trên bếp, thấy rõ đồ ăn, máy quay đẩy chậm vào.` : r.app === "nau-an" ? `Người mẫu đứng ở bếp cạnh món ${r.ten}, vừa làm vừa nói với máy quay, máy quay đứng yên ngang ngực.` : "Người mẫu nói chuyện với máy quay từ ngực trở lên, tay ra hiệu nhẹ theo lời, máy quay tiến rất chậm.")) };
 }
 
 // Lời gửi Muse để tạo clip một cảnh
-export function moTaApp(r, i, canh, loi) {
-  const a = APP[r.app], n = r.soCanh, tay = laTay(r, i), nDo = r.anhDo?.length || 0, nMon = r.anhMon?.length || 0, cham = r.app === "dao-ly";
-  const noi = [r.boiCanh].flat().filter(Boolean), nam = r.giong === "nam";
+// khung = true: có ảnh chụp từ cảnh đã làm xong kèm theo, cảnh này phải giống hệt ảnh đó (chữ tả thôi thì Muse đổi tóc, đổi phòng, đo 21/12)
+export function moTaApp(r, i, canh, loi, khung = false) {
+  const n = r.soCanh, tay = laTay(r, i), cham = r.app === "dao-ly", v = khung ? ["khung", ...(r.anhMon || []).map(() => "mon")] : vaiAnh(r);
+  const noi = r.khungCanh || (r.anhCanh?.length ? "" : [r.boiCanh].flat().filter(Boolean)[0]) || "", nam = r.giong === "nam", nDo = v.includes("do"), nCanh = v.includes("canh");
+  const NOI_ANH = { do: "là QUẦN ÁO cần mặc: người mẫu mặc đúng bộ này, đúng màu, đúng kiểu; chỉ lấy bộ đồ, không lấy người hay phông nền trong ảnh đó", canh: "là KHUNG CẢNH nơi quay: quay đúng chỗ này, đúng từng đồ vật và vị trí của nó", mon: `là món "${r.ten}" lúc hoàn thành: món ăn trong video phải giống vậy`,
+    khung: "là KHUNG HÌNH CẮT TỪ CẢNH TRƯỚC của chính video này: clip mới phải trông như quay tiếp ngay sau đó, GIỐNG HỆT về khuôn mặt, kiểu tóc, độ thẳng hay xoăn và độ dài tóc, quần áo, căn phòng, bàn và từng món đồ, vị trí đồ vật, ánh sáng, màu hình" };
   return [
-    `Ảnh đính kèm thứ nhất là người mẫu: giữ đúng khuôn mặt, kiểu tóc.${nDo ? ` ${nDo > 1 ? "Ảnh thứ 2 và thứ 3" : "Ảnh thứ hai"} là QUẦN ÁO cần mặc: người mẫu mặc đúng bộ này, đúng màu, đúng kiểu; chỉ lấy bộ đồ, không lấy người hay phông nền trong ảnh đó.` : ""}${nMon ? ` ${nMon > 1 ? "Hai ảnh cuối" : "Ảnh cuối"} là món "${r.ten}" lúc hoàn thành: món ăn trong video phải giống vậy.` : ""}`,
+    `Ảnh đính kèm thứ nhất là người mẫu: giữ đúng khuôn mặt, kiểu tóc.${v.map((x, k) => ` Ảnh thứ ${k + 2} ${NOI_ANH[x]}.`).join("")}`,
     tay ? "Cảnh này chỉ cần bàn tay và đồ ăn, không cần thấy mặt người mẫu." : "",
     canh,
-    r.app === "nau-an" ? "Đồ ăn trông thật, đúng nguyên liệu, tươi ngon, có hơi nóng khi đang nấu. Tay cầm dao, muỗng, đũa đúng cách." : "Người mẫu ở nửa trên khung hình, thấy rõ mặt; phần ba dưới khung hình thoáng, không có đồ vật nổi bật.",
+    r.app === "nau-an" ? "Đồ ăn trông thật, đúng nguyên liệu, tươi ngon, có hơi nóng khi đang nấu. Tay cầm dao, muỗng, đũa đúng cách." : `${r.app === "phong-thuy" ? "Khung hình lấy từ mặt bàn trở lên: mặt người mẫu ở nửa trên và thấy rõ, mặt bàn cùng đồ trên bàn ở phần dưới." : "Khung hình từ ngực trở lên, mặt người mẫu ở nửa trên khung hình và thấy rõ, hai tay để thấp."} ${NGOI(r)} Hình phủ kín khung, không có dải màu hay khoảng trống.`,
     [n > 1 ? "QUAN TRỌNG: clip này là một đoạn của MỘT video quay liền một lần với các clip khác, nên phải giống hệt nhau:" : "Yêu cầu:",
-      `- Người: đúng người trong ảnh thứ nhất${r.nguoi ? `: ${r.nguoi}` : ""}. Giữ nguyên khuôn mặt, kiểu tóc, trang điểm.`,
-      `- Quần áo: ${nDo ? "mặc ĐÚNG bộ đồ trong ảnh quần áo" : "mặc ĐÚNG bộ đồ đang mặc trong ảnh thứ nhất"}${r.doMac ? `: ${r.doMac}` : ""}. Không đổi kiểu, không đổi màu, không thêm trang sức.${tay ? " Thấy tay áo thì phải là tay áo của bộ này." : ""}`,
-      noi.length ? `- Nơi quay: ${noi[i] || noi[0]}. Cùng ánh sáng, cùng tông màu với các clip khác.` : "",
+      `- Người: đúng người trong ảnh thứ nhất${r.nguoi ? `: ${r.nguoi}` : ""}. Giữ nguyên khuôn mặt, kiểu tóc, độ thẳng hay xoăn của tóc, trang điểm; chữ tả khác ảnh thì theo ảnh.`,
+      `- Quần áo: ${khung ? "mặc ĐÚNG bộ đồ trong khung hình cắt từ cảnh trước" : nDo ? "mặc ĐÚNG bộ đồ trong ảnh quần áo" : "mặc ĐÚNG bộ đồ đang mặc trong ảnh thứ nhất"}${r.doMac ? `: ${r.doMac}` : ""}. Không đổi kiểu, không đổi màu, không thêm trang sức.${tay ? " Thấy tay áo thì phải là tay áo của bộ này." : ""}`,
+      khung || nCanh || noi ? `- Nơi quay: ${khung ? "đúng căn phòng trong khung hình cắt từ cảnh trước" : nCanh ? "đúng chỗ trong ảnh khung cảnh" : ""}${(khung || nCanh) && noi ? ": " : ""}${noi}. Đúng một chỗ này, cùng đồ vật phía sau, cùng ánh sáng, cùng tông màu với các clip khác.` : "",
       `- Giọng: cùng MỘT người nói, ${nam ? "giọng nam trung trầm vừa" : "giọng nữ trung, không the thé"}, ${cham ? "tốc độ chậm rãi khoảng 3,3 chữ mỗi giây" : "tốc độ vừa phải khoảng 4 chữ mỗi giây"}, cùng độ cao và độ ấm từ đầu tới cuối, thu bằng cùng một micro gần miệng.`,
       "Nếu mô tả cảnh ở trên nói khác về quần áo hay nơi quay thì theo đoạn này."].filter(Boolean).join("\n"),
     tay ? "Video có tiếng: chính người mẫu vừa nấu vừa nói bằng tiếng Việt, không thấy mặt, tiếng nói gần máy như quay thật." : "Video có tiếng: người mẫu nhìn thẳng ống kính và TỰ NÓI thành tiếng bằng tiếng Việt, miệng cử động khớp từng chữ.",
-    `Nói đúng nguyên văn, không thêm bớt, không lặp:\n"${loi}"`,
+    `Nói đúng nguyên văn, không thêm bớt, không nói lặp lại câu nào, nói đúng MỘT lần:\n"${loi}"`,
     `Giọng: ${taGiong(r)}. ${cham ? "Đang tâm sự với người thân, trầm, ấm, từ tốn, có sức nặng ở câu cuối, có hơi thở thật" : "Đang kể cho bạn thân nghe, KHÔNG phải đọc kịch bản: có hơi thở thật, chỗ nhanh chỗ chậm, lên xuống giọng theo cảm xúc, nhấn vào chữ quan trọng, hơi cười trong giọng"}, các chữ nối vào nhau tự nhiên. Không đọc rời từng chữ, không ngắt đều sau mỗi dấu phẩy, không giọng quảng cáo, không giọng đọc máy.`,
     tay ? "" : `Mặt và tay cử động theo lời: chớp mắt, nhướn mày, gật nhẹ, ${cham ? "ánh mắt chân thành, cử chỉ ít và chậm" : "tay ra hiệu tự nhiên"}, không đứng yên một dáng.`,
     `Bắt đầu nói ngay từ khung hình đầu tiên và nói LIỀN MẠCH suốt clip: các câu nối sát nhau, chỗ dấu chấm dấu phẩy chỉ lấy hơi ngắn, không dừng quá nửa giây. Lời kéo tới khoảng giây thứ 9 mới hết, xong lời trước khi hết clip. Hết câu cuối thì ${tay ? "im lặng" : cham ? "nhìn ống kính, im lặng" : "ngậm miệng mỉm cười, im lặng"} tới hết clip, tuyệt đối không nói thêm chữ nào ngoài lời trên.`,

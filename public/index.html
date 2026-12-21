@@ -357,6 +357,10 @@
   .tkLoi { font-size: 13px; line-height: 1.5; color: var(--do); overflow-wrap: anywhere; } .tkNut { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
   #hmNut, .muc[href="#tai-khoan"] { display: none !important; }      /* token và tài khoản xem ở tool Quản lý Muse (/quan-ly) */
   [data-app][hidden] { display: none !important; }
+  .khungChu { font-size: 13px; line-height: 1.55; color: var(--mo); padding: 0 2px 4px; }
+  .oCanhQuay { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: stretch; } #rvCanhChu { width: 100%; box-sizing: border-box; min-height: 104px; resize: vertical; border-radius: 12px; background: var(--mat2); border: 1px solid var(--vien); padding: 11px 13px; font: inherit; font-size: 13px; line-height: 1.5; color: inherit; outline: 0; } #rvCanhChu:focus { border-color: var(--xanhMuse); }
+  .goiY svg { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; }
+  .goiY button.bat { background: #3a3e46; color: var(--chu); }
   .goiY { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .goiY button { padding: 6px 11px; border-radius: 9px; background: var(--mat2); font-size: 12px; color: var(--mo); text-align: left; line-height: 1.35; } .goiY button:hover { color: var(--chu); }
   #rvTuViet { margin-top: 10px; } #rvTuViet[hidden] { display: none; } #rvLoi { width: 100%; box-sizing: border-box; min-height: 130px; resize: vertical; border-radius: 12px; background: var(--mat2); border: 1px solid var(--vien); padding: 12px 14px; font: inherit; font-size: 14px; line-height: 1.55; color: inherit; outline: 0; } #rvLoi:focus { border-color: var(--xanhMuse); } #rvLoiDem { display: block; margin-top: 6px; }
   .oCanh.mot { grid-template-columns: minmax(0, 240px); } .oCanh.hai { grid-template-columns: repeat(2, minmax(0, 240px)); }
@@ -851,6 +855,7 @@
         </div>
         <div class="nhom"><span class="soNhom">2</span><span id="rvNhom2">Sản phẩm</span></div>
         <div class="truong"><label for="rvTen" id="rvTenNhan">Tên sản phẩm</label><input id="rvTen" maxlength="120" placeholder="VD: Combo Glutathione + Vitamin C kẽm"><div class="goiY" id="rvGoiY" data-app="phong-thuy dao-ly nau-an"></div></div>
+        <div class="truong" data-app="phong-thuy dao-ly nau-an"><label for="rvCanhChu" id="rvCanhNhan">Khung cảnh</label><div class="oCanhQuay"><div class="oAnh" id="rvCanh" data-tha="canh"></div><textarea id="rvCanhChu" maxlength="500" rows="4"></textarea></div><div class="goiY" id="rvCanhMau"></div></div>
         <div class="truong" data-app="phong-thuy dao-ly nau-an"><label>Thời lượng</label><div class="doan"><button type="button" class="chip" data-giay="1">10 giây</button><button type="button" class="chip" data-giay="2">20 giây</button><button type="button" class="chip bat" data-giay="3">30 giây</button></div></div>
         <div class="truong" data-app="phong-thuy dao-ly nau-an"><label>Kịch bản</label><div class="doan"><button type="button" class="chip bat" data-kieu="goi-y">Gợi ý 3 kịch bản</button><button type="button" class="chip" data-kieu="tu-viet">Tự viết</button></div>
           <div id="rvTuViet" hidden><textarea id="rvLoi" rows="6" maxlength="2000" placeholder="Dán hoặc gõ lời muốn người mẫu nói" aria-label="Lời tự viết"></textarea><span class="demChu" id="rvLoiDem"></span></div></div>
@@ -861,7 +866,7 @@
           <div class="truong rong2"><label>Miền</label><div class="doan"><button type="button" class="chip" data-mien="bac">Bắc</button><button type="button" class="chip" data-mien="trung">Trung</button><button type="button" class="chip bat" data-mien="nam">Nam</button></div></div>
         </div>
         <label class="gat" data-app="phong-thuy dao-ly nau-an"><span id="rvHuNhan">Hiệu ứng</span><input type="checkbox" id="rvHieuUng" role="switch" checked><i></i></label>
-        <label class="gat" data-app="review"><span>Đồng bộ giọng nói, nhân vật, quần áo</span><input type="checkbox" id="rvDongBo" role="switch" checked><i></i></label>
+        <label class="gat"><span id="rvDongNhan">Đồng bộ giọng nói, nhân vật, quần áo</span><input type="checkbox" id="rvDongBo" role="switch" checked><i></i></label>
         <div class="truong"><label>Nhạc nền (tuỳ chọn)</label><div><button type="button" class="chip" id="rvNhacNut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Chọn file nhạc</button><span class="nhacTen" id="rvNhacTen"></span></div></div>
         <input type="file" id="rvTep" accept="image/png,image/jpeg,image/webp" hidden>
         <input type="file" id="rvTepNhac" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,.mp3,.wav,.m4a" hidden>
@@ -896,9 +901,9 @@ const $ = (s) => document.querySelector(s);
 // ─── Menu trái: chuyển trang theo #hash, thu gọn nhớ trong máy ───────────────
 const APP_UI = {
   review: { ten: "Review sản phẩm", nhom: "Sản phẩm", nhan: "Tên sản phẩm", vd: "VD: Combo Glutathione + Vitamin C kẽm", trong: "Thêm ảnh người mẫu, ảnh sản phẩm, tên sản phẩm rồi bấm Viết 3 kịch bản", canh: { 3: ["Người mẫu giới thiệu", "Dùng thử sản phẩm", "Người mẫu khuyên dùng"] } },
-  "phong-thuy": { ten: "Phong Thủy", nhom: "Chủ đề", nhan: "Muốn nói về điều gì", vd: "VD: Sinh năm 2003 nên kết hôn với tuổi nào", hu: "Hiệu ứng phong thủy", trong: "Thêm ảnh người mẫu, gõ chủ đề rồi bấm Viết 3 kịch bản", goiY: ["Sinh năm 2003 nên kết hôn với tuổi nào", "Sinh năm 1995 hợp màu gì, kỵ màu gì", "Nữ sinh năm 1990 nên kê giường hướng nào"], canh: { 1: ["Cả video"], 2: ["Mở đầu", "Giải thích"], 3: ["Mở đầu", "Giải thích", "Lời khuyên"] } },
-  "dao-ly": { ten: "Đạo Lý", nhom: "Chủ đề", nhan: "Muốn nói về điều gì", vd: "VD: Cha mẹ già đi nhanh hơn mình tưởng", hu: "Hiện câu đắt nhất", trong: "Thêm ảnh người mẫu, gõ chủ đề rồi bấm Viết 3 kịch bản", goiY: ["Cha mẹ già đi nhanh hơn mình tưởng", "Tiền bạc và tình nghĩa anh em", "Im lặng đúng lúc cũng là khôn ngoan"], canh: { 1: ["Cả video"], 2: ["Câu chuyện", "Điều rút ra"], 3: ["Câu chuyện", "Ngẫm lại", "Điều rút ra"] } },
-  "nau-an": { ten: "Nấu Ăn", nhom: "Món ăn", nhan: "Tên món", vd: "VD: Thịt kho tàu nước dừa", hu: "Hiện nguyên liệu và bước nấu", trong: "Thêm ảnh người mẫu, gõ tên món rồi bấm Viết 3 kịch bản", goiY: ["Thịt kho tàu nước dừa", "Canh chua cá lóc", "Gà chiên nước mắm"], canh: { 1: ["Cả video"], 2: ["Nguyên liệu", "Nấu và thành phẩm"], 3: ["Nguyên liệu", "Đang nấu", "Thành phẩm"] } },
+  "phong-thuy": { ten: "Phong Thủy", nhom: "Chủ đề", nhan: "Muốn nói về điều gì", vd: "VD: Sinh năm 2003 nên kết hôn với tuổi nào", hu: "Hiệu ứng phong thủy", canhNhan: "Khung cảnh, bàn phong thủy", canhMau: [["Phòng trà gỗ", "Phòng khách tường gỗ nâu ấm, sau lưng là kệ gỗ có bình gốm và cây xanh, đèn vàng dịu bên trái. Người mẫu ngồi sau bàn gỗ gụ, trên bàn có la bàn phong thủy bằng đồng ở giữa, tượng tỳ hưu nhỏ bên trái, ấm trà gốm nâu với hai chén bên phải, chuỗi hạt gỗ đặt cạnh"], ["Thư phòng", "Thư phòng yên tĩnh, sau lưng là tủ sách gỗ sẫm và tranh núi, ánh sáng cửa sổ bên trái. Người mẫu ngồi sau bàn gỗ rộng, trên bàn có quyển sách cổ mở, la bàn phong thủy bằng đồng, quả cầu đá xanh trên đế gỗ, ống bút lông và chậu kim ngân nhỏ"], ["Phòng sáng hiện đại", "Phòng khách sáng tường màu kem, sau lưng có rèm trắng và chậu cây lớn bên phải, ánh sáng ban ngày. Người mẫu ngồi sau bàn đá trắng, trên bàn có la bàn phong thủy nhỏ, chậu sen đá, đài phun nước mini, tượng ba con voi và tách trà"]], trong: "Thêm ảnh người mẫu, gõ chủ đề rồi bấm Viết 3 kịch bản", goiY: ["Sinh năm 2003 nên kết hôn với tuổi nào", "Sinh năm 1995 hợp màu gì, kỵ màu gì", "Nữ sinh năm 1990 nên kê giường hướng nào"], canh: { 1: ["Cả video"], 2: ["Mở đầu", "Giải thích"], 3: ["Mở đầu", "Giải thích", "Lời khuyên"] } },
+  "dao-ly": { ten: "Đạo Lý", nhom: "Chủ đề", nhan: "Muốn nói về điều gì", vd: "VD: Cha mẹ già đi nhanh hơn mình tưởng", hu: "Hiện câu đắt nhất", canhNhan: "Khung cảnh", canhMau: [["Hiên nhà chiều", "Hiên nhà gỗ lúc chiều, sau lưng là vườn cây xanh, nắng vàng chiếu nghiêng từ bên phải. Người mẫu ngồi ghế mây cạnh bàn gỗ nhỏ có tách trà nóng và quyển sổ"], ["Quán cà phê vắng", "Góc quán cà phê yên tĩnh, tường gạch nâu, đèn vàng treo thấp, sau lưng là cửa kính có mưa. Người mẫu ngồi sau bàn gỗ có ly cà phê phin"], ["Bờ sông hoàng hôn", "Ghế đá bên bờ sông lúc hoàng hôn, sau lưng là mặt nước ánh vàng và hàng cây xa, nắng ấm chiếu từ bên trái"]], trong: "Thêm ảnh người mẫu, gõ chủ đề rồi bấm Viết 3 kịch bản", goiY: ["Cha mẹ già đi nhanh hơn mình tưởng", "Tiền bạc và tình nghĩa anh em", "Im lặng đúng lúc cũng là khôn ngoan"], canh: { 1: ["Cả video"], 2: ["Câu chuyện", "Điều rút ra"], 3: ["Câu chuyện", "Ngẫm lại", "Điều rút ra"] } },
+  "nau-an": { ten: "Nấu Ăn", nhom: "Món ăn", nhan: "Tên món", vd: "VD: Thịt kho tàu nước dừa", hu: "Hiện nguyên liệu và bước nấu", canhNhan: "Khung cảnh, gian bếp", canhMau: [["Bếp nhà ấm cúng", "Gian bếp gia đình tủ gỗ sáng, sau lưng có kệ gia vị và rổ rau, ánh sáng cửa sổ bên trái. Mặt bếp có thớt gỗ, nồi, chảo, các chén nguyên liệu xếp gọn"], ["Bếp hiện đại", "Bếp hiện đại tủ trắng mặt đá xám, đèn dưới tủ sáng ấm, sau lưng có lò nướng và chậu rau thơm. Trên mặt đá có thớt, dao, các chén thủy tinh đựng nguyên liệu"], ["Bếp quê", "Bếp quê nền gạch tàu, sau lưng là vách gỗ treo nồi đất và rổ tre, nắng chiếu qua cửa. Trên bàn tre có thớt gỗ, rau tươi và chén gia vị"]], trong: "Thêm ảnh người mẫu, gõ tên món rồi bấm Viết 3 kịch bản", goiY: ["Thịt kho tàu nước dừa", "Canh chua cá lóc", "Gà chiên nước mắm"], canh: { 1: ["Cả video"], 2: ["Nguyên liệu", "Nấu và thành phẩm"], 3: ["Nguyên liệu", "Đang nấu", "Thành phẩm"] } },
 };
 const appHash = () => { const a = location.hash.split("/")[1]; return location.hash.startsWith("#mini-app/") && Object.hasOwn(APP_UI, a) ? a : ""; };
 const appCua = (r) => r.app || "review", hashRv = (r) => `#mini-app/${appCua(r)}/${r.id}`;
@@ -1321,22 +1326,25 @@ cot.addEventListener("click", async (e) => {
 
 
 // ─── App: Review sản phẩm ────────────────────────────────────────────────────
-let rvDs = [], rvNhac = null, rvGiong = "nu", rvMien = "nam", rvKhung = "9:16", rvChon = "nguoi", rvGiay = 3, rvTu = false, appDang = "review";
-const rvAnh = { nguoi: [], sp: [], do: [], mon: [] }, RV_TOI_DA = { nguoi: 1, sp: 3, do: 2, mon: 2 };
+let rvDs = [], rvNhac = null, rvGiong = "nu", rvMien = "nam", rvKhung = "9:16", rvChon = "nguoi", rvGiay = 3, rvTu = false, rvDaDat = false, appDang = "review";
+const rvAnh = { nguoi: [], sp: [], do: [], canh: [], mon: [] }, RV_TOI_DA = { nguoi: 1, sp: 3, do: 2, canh: 1, mon: 1 };
 const toiDaAnh = (l) => (l === "do" && appDang === "nau-an" ? 1 : RV_TOI_DA[l]);
 const docTep = (f) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
 function veORv() {
   const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const IC = { nguoi: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), sp: ic('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>'),
+    canh: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-9 9"/>'),
     do: ic('<path d="m8 3-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>'), mon: ic('<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 20h8M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/>') };
-  for (const [l, o] of [["nguoi", "#rvNguoi"], ["sp", "#rvSp"], ["do", "#rvDo"], ["mon", "#rvMon"]])
+  for (const [l, o] of [["nguoi", "#rvNguoi"], ["sp", "#rvSp"], ["do", "#rvDo"], ["canh", "#rvCanh"], ["mon", "#rvMon"]])
     $(o).innerHTML = rvAnh[l].map((a, i) => `<div class="anh"><img src="${a}" alt=""><button type="button" data-bong="${i}" data-loai="${l}" aria-label="Bỏ ảnh">×</button></div>`).join("")
       + (rvAnh[l].length < toiDaAnh(l) ? `<button type="button" class="them1" data-them="${l}">${IC[l]}<span>${rvAnh[l].length ? "Thêm" : "Thêm ảnh"}</span></button>` : "");
 }
 async function themAnhRv(l, tep) {
   for (const f of tep) if (/^image\/(png|jpeg|webp)$/.test(f.type) && rvAnh[l].length < toiDaAnh(l)) rvAnh[l].push(await docTep(f));
   veORv();
+  if (l === "canh" && rvAnh.canh.length && APP_UI[appDang].canhMau?.some((x) => x[1] === $("#rvCanhChu").value)) { $("#rvCanhChu").value = ""; veCanhMau(); }      // đã có ảnh thì quay theo ảnh
 }
+function veCanhMau() { const v = $("#rvCanhChu").value; document.querySelectorAll("[data-canh-mau]").forEach((x) => { const k = x.dataset.canhMau; x.classList.toggle("bat", k === "ai" ? !v.trim() && !rvAnh.canh.length : APP_UI[appDang].canhMau[k][1] === v); }); $("#rvCanhChu").placeholder = rvAnh.canh.length ? "Quay theo ảnh khung cảnh" : "AI tự tạo khung cảnh hợp với chủ đề"; }
 const demTu = (x) => x.split(/\s+/).filter(Boolean).length;
 function veLoiTu() { const n = demTu($("#rvLoi").value), max = rvGiay * 36; $("#rvTuViet").hidden = !rvTu; $("#rvLoiDem").textContent = `${n}/${max} chữ`; $("#rvLoiDem").style.color = n > max ? "#ff6961" : ""; $("#rvGui").firstElementChild.textContent = rvTu ? "Tiếp tục" : "Viết 3 kịch bản"; }
 // Đổi app: cùng một khuôn, chỉ hiện ô của app đó
@@ -1345,24 +1353,27 @@ function datApp(a) {
   document.querySelectorAll("#appReview [data-app]").forEach((o) => { o.hidden = !o.dataset.app.split(" ").includes(a); });
   $("#rvTieuDe").textContent = u.ten; $("#rvNhom2").textContent = u.nhom; $("#rvTenNhan").textContent = u.nhan; $("#rvTen").placeholder = u.vd; $("#rvHuNhan").textContent = u.hu || "";
   $("#rvGoiY").innerHTML = (u.goiY || []).map((x) => `<button type="button" data-goi-y>${esc(x)}</button>`).join("");
+  if (u.canhMau) { $("#rvCanhNhan").textContent = u.canhNhan; $("#rvCanhMau").innerHTML = u.canhMau.map((x, i) => `<button type="button" data-canh-mau="${i}">${esc(x[0])}</button>`).join("") + `<button type="button" data-canh-mau="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>AI tự tạo</button>`; if (doi || !rvDaDat) { rvDaDat = true; rvAnh.canh = []; $("#rvCanhChu").value = u.canhMau[0][1]; } }
+  $("#rvDongNhan").textContent = a === "review" ? "Đồng bộ giọng nói, nhân vật, quần áo" : "Đồng bộ tóc, quần áo, khung cảnh, giọng nói";
   if (a === "review") rvTu = false;
   if (doi) { $("#rvTen").value = ""; $("#rvLoi").value = ""; rvAnh.do.splice(toiDaAnh("do")); }
   document.querySelectorAll("[data-kieu]").forEach((x) => x.classList.toggle("bat", (x.dataset.kieu === "tu-viet") === rvTu));
-  veORv(); veLoiTu();
+  veORv(); veLoiTu(); if (u.canhMau) veCanhMau();
 }
 $("#rvForm").addEventListener("click", (e) => {
   const lay = (x) => e.target.closest(`[${x}]`), bat = (x, el) => document.querySelectorAll(`#rvForm [${x}]`).forEach((o) => o.classList.toggle("bat", o === el));
-  const t = lay("data-them"), b = lay("data-bong"), g = lay("data-giong"), k = lay("data-rvkhung"), mi = lay("data-mien"), gi = lay("data-giay"), ki = lay("data-kieu"), gy = lay("data-goi-y");
+  const t = lay("data-them"), b = lay("data-bong"), g = lay("data-giong"), k = lay("data-rvkhung"), mi = lay("data-mien"), gi = lay("data-giay"), ki = lay("data-kieu"), gy = lay("data-goi-y"), cm = lay("data-canh-mau");
   if (mi) { rvMien = mi.dataset.mien; bat("data-mien", mi); }
   if (t) { rvChon = t.dataset.them; $("#rvTep").multiple = toiDaAnh(rvChon) > 1; $("#rvTep").click(); }
-  if (b) { rvAnh[b.dataset.loai].splice(Number(b.dataset.bong), 1); veORv(); }
+  if (b) { rvAnh[b.dataset.loai].splice(Number(b.dataset.bong), 1); veORv(); if (b.dataset.loai === "canh") veCanhMau(); }
   if (g) { rvGiong = g.dataset.giong; bat("data-giong", g); }
   if (k) { rvKhung = k.dataset.rvkhung; bat("data-rvkhung", k); }
   if (gi) { rvGiay = Number(gi.dataset.giay); bat("data-giay", gi); veLoiTu(); }
   if (ki) { rvTu = ki.dataset.kieu === "tu-viet"; bat("data-kieu", ki); veLoiTu(); if (rvTu) $("#rvLoi").focus(); }
+  if (cm) { rvAnh.canh = []; veORv(); $("#rvCanhChu").value = cm.dataset.canhMau === "ai" ? "" : APP_UI[appDang].canhMau[cm.dataset.canhMau][1]; veCanhMau(); }
   if (gy) { $("#rvTen").value = gy.textContent; $("#rvTen").focus(); }
 });
-$("#rvLoi").oninput = veLoiTu;
+$("#rvLoi").oninput = veLoiTu; $("#rvCanhChu").oninput = veCanhMau;
 $("#rvTep").onchange = async (e) => { const ds = [...e.target.files]; e.target.value = ""; await themAnhRv(rvChon, ds); };
 document.querySelectorAll("[data-tha]").forEach((o) => {
   o.addEventListener("dragover", (e) => { e.preventDefault(); o.classList.add("keo"); });
@@ -1403,16 +1414,16 @@ $("#rvForm").onsubmit = async (e) => {
   if (rvTu && !$("#rvLoi").value.trim()) return $("#rvLoi").focus();
   const nut = $("#rvGui"), goi = (l) => rvAnh[l].map((d) => ({ dataUrl: d })), a = appDang; nut.disabled = true; nut.firstElementChild.textContent = "Đang gửi…";
   try {
-    const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: goi("nguoi")[0], nhac: rvNhac,
-      ...(a === "review" ? { anhSp: goi("sp"), dongBo: $("#rvDongBo").checked } : { app: a, soCanh: rvGiay, anhDo: goi("do"), anhMon: a === "nau-an" ? goi("mon") : [], hieuUng: $("#rvHieuUng").checked, loiGoc: rvTu ? $("#rvLoi").value : "" }) });
+    const r = await api("/api/review", { ten: $("#rvTen").value, giong: rvGiong, mien: rvMien, khung: rvKhung, anhNguoi: goi("nguoi")[0], nhac: rvNhac, dongBo: $("#rvDongBo").checked,
+      ...(a === "review" ? { anhSp: goi("sp") } : { app: a, anhCanh: goi("canh"), khungCanh: $("#rvCanhChu").value, soCanh: rvGiay, anhDo: goi("do"), anhMon: a === "nau-an" ? goi("mon") : [], hieuUng: $("#rvHieuUng").checked, loiGoc: rvTu ? $("#rvLoi").value : "" }) });
     if (maRv()) location.hash = `#mini-app/${a}`;
     capNhatRv(r);
   } catch (err) { alert(err.message); }
   nut.disabled = false; veLoiTu();
 };
 const soCanhRv = (r) => (r.app ? r.soCanh : 3), tenCanhRv = (r) => APP_UI[appCua(r)].canh[soCanhRv(r)];
-const buocRv = (r) => [["clip", soCanhRv(r) > 1 ? `Muse tạo ${soCanhRv(r)} cảnh cùng lúc` : "Muse tạo video"], ["ghep", "Ghép video"], ...(r.app && r.hieuUng !== false ? [["hieu-ung", "Vẽ hiệu ứng"]] : [])];
-const CHU_CANH = { cho: "Chờ gửi", "noi-vpn": "Đang chuẩn bị", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>ra clip rồi gửi", "gui-hut": "Đang gửi lại", loi: "Lỗi", chua: "Chưa có" };
+const buocRv = (r) => [["clip", soCanhRv(r) > 1 ? r.app && r.dongBo ? `Muse tạo ${soCanhRv(r)} cảnh, cảnh sau theo cảnh đầu` : `Muse tạo ${soCanhRv(r)} cảnh cùng lúc` : "Muse tạo video"], ["ghep", "Ghép video"], ...(r.app && r.hieuUng !== false ? [["hieu-ung", "Vẽ hiệu ứng"]] : [])];
+const CHU_CANH = { cho: "Chờ gửi", "noi-vpn": "Đang chuẩn bị", "dang-tao": "Muse đang tạo", "cho-tai": "Đã tạo xong<br>đang lấy clip", "cho-lai": "Muse quá tải", "cho-luot": "Chờ cảnh kia<br>xong rồi làm", "gui-hut": "Đang gửi lại", loi: "Lỗi", chua: "Chưa có" };
 // Dòng chữ của một cảnh đang làm: đã chạy bao lâu, gửi lại lần mấy, còn bao lâu
 function chuCanhRv(r, i) {
   const tt = r.canhTt?.[i], l = r.canhLai?.[i], tu = r.canhTu?.[i];
@@ -1461,6 +1472,7 @@ function veRv(r) {
     than = `${r.loiChu ? `<div class="loi">${esc(loiGon(r.loiChu))}</div>` : ""}${r.canhBao ? `<div class="canh">${esc(r.canhBao)}</div>` : ""}${veKichBan(r)}
       ${!r.loi?.length ? "" : `<div class="muc2">Lời nói <span class="demChu" data-dem-chu="${r.id}" style="text-transform:none">${demChuRv(r, r.loi)}</span></div>
       ${(r.loi || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-loi="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}
+      ${r.app && !r.khungCanh && r.boiCanh?.[0] ? `<div class="muc2">Khung cảnh</div><div class="khungChu">${esc(r.boiCanh[0])}</div>` : ""}
       <div class="muc2">${soCanhRv(r)} cảnh Muse tạo${r.clip?.some(Boolean) ? " · cảnh đã có clip mà không sửa thì giữ nguyên" : ""}</div>
       ${(r.canh || []).map((c, i) => `<div class="cau"><i>${i + 1}</i><textarea data-canh="${r.id}" rows="2">${esc(c)}</textarea></div>`).join("")}`}
       <div class="hang">${r.loi?.length ? `<button class="nut chinh" data-rv-chay="${r.id}">${r.trangThai === "loi" ? "Chạy tiếp" : "Tạo video"}</button>` : ""}${!r.canhTt || r.kichBan ? `<button class="nut" data-rv-viet="${r.id}">${r.loiGoc ? "Tả cảnh khác" : "Viết 3 hướng khác"}</button>` : ""}${r.trangThai === "loi" ? `<button class="nut" data-rv-lai="${r.id}">Làm lại từ đầu</button>` : ""}<button class="nut" data-rv-cat="${r.id}">Cất vào lịch sử</button><button class="nut" data-rv-xoa="${r.id}">Xoá</button>
@@ -1493,7 +1505,7 @@ function catRv(r) { const k = khoaCat(appCua(r)); if ((r.luc || "") > (localStor
 // Làm mới: ô nhập trống, lựa chọn về mặc định, việc đang hiện nằm lại trong Lịch sử (đang chạy thì vẫn chạy tiếp ngầm)
 $("#rvMoi").onclick = () => {
   for (const l in rvAnh) rvAnh[l] = []; rvNhac = null; veORv();
-  $("#rvTen").value = ""; $("#rvLoi").value = ""; $("#rvHieuUng").checked = true; $("#rvNhacTen").textContent = "";
+  $("#rvTen").value = ""; $("#rvLoi").value = ""; $("#rvHieuUng").checked = true; if (APP_UI[appDang].canhMau) { $("#rvCanhChu").value = APP_UI[appDang].canhMau[0][1]; veCanhMau(); } $("#rvNhacTen").textContent = "";
   $("#rvDongBo").checked = true;
   ["[data-giong=nu]", "[data-mien=nam]", '[data-rvkhung="9:16"]', "[data-giay='3']", "[data-kieu=goi-y]"].forEach((x) => $(x).click());
   const cua = rvCuaApp(), chay = cua.find(dangLam); if (chay) localStorage.setItem("rvAnChay", chay.id);
