@@ -1,6 +1,6 @@
 # Muse Chat
 
-Web chat tạo video bằng muse.ai, chạy trên máy anh Hải. Gồm 2 phần tự viết:
+Web chat tạo video bằng muse.ai, chạy trên máy Windows. Cài đặt: xem `CAI-MAY-MOI.md`. Gồm 2 phần tự viết:
 
 - `cli/muse.mjs`: CLI `muse` điều khiển muse.ai bằng Google Chrome có sẵn trên máy, qua playwright-core. Dùng hồ sơ Chrome riêng ở `data/trinh-duyet`.
 - `server.mjs` + `public/index.html`: web chat ở http://127.0.0.1:5200, chỉ máy này vào được.

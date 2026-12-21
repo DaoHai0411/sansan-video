@@ -53,9 +53,9 @@ if (-not $Goi) {
   $Goi = @((Join-Path $Goc "goi\sansan-du-lieu.goi"), (Join-Path $Goc "sansan-du-lieu.goi"), (Join-Path ([Environment]::GetFolderPath("Desktop")) "sansan-du-lieu.goi"), (Join-Path $env:USERPROFILE "Downloads\sansan-du-lieu.goi")) | Where-Object { Test-Path $_ } | Select-Object -First 1
 }
 if (-not $Goi -and (Test-Path "$Goc\data\ho-so.json")) { Tot "Máy này có dữ liệu rồi" } elseif ($ChiKiem) { Write-Host "  File gói: $Goi" } else {
-  if (-not $Goi) { $Goi = (Read-Host "  Kéo file sansan-du-lieu.goi thả vào đây rồi Enter").Trim().Trim('"') }
-  if (-not (Test-Path $Goi)) { Dung "Không thấy file gói" }
-  if ((Test-Path "$Goc\data\ho-so.json") -and (Read-Host "  Máy này có dữ liệu rồi. Nhập lại từ file gói? Dữ liệu đang có sẽ được cất sang bên (C/K)") -notmatch '^[cCyY]') { Tot "Giữ dữ liệu đang có" } else {
+  if (-not $Goi) { $Goi = (Read-Host "  Có file sansan-du-lieu.goi thì kéo thả vào đây rồi Enter. Không có thì bấm Enter để dùng mới").Trim().Trim('"') }
+  if (-not $Goi) { Tot "Dùng mới, thêm acc trong Quản lý Muse" } elseif (-not (Test-Path $Goi)) { Dung "Không thấy file gói" }
+  if (-not $Goi) { } elseif ((Test-Path "$Goc\data\ho-so.json") -and (Read-Host "  Máy này có dữ liệu rồi. Nhập lại từ file gói? Dữ liệu đang có sẽ được cất sang bên (C/K)") -notmatch '^[cCyY]') { Tot "Giữ dữ liệu đang có" } else {
     for ($i = 1; $i -le 3; $i++) {
       $mk = Read-Host "  Mật khẩu file gói" -AsSecureString; $env:SANSAN_MK = (New-Object Net.NetworkCredential("", $mk)).Password
       & node chuyen-may.mjs nhap $Goi; $ma = $LASTEXITCODE; $env:SANSAN_MK = $null; if ($ma -eq 0) { break }; if ($i -eq 3) { Dung "Chưa nhập được dữ liệu" }
